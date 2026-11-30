@@ -1508,6 +1508,21 @@ main,.top>.in{max-width:1080px}
 .gx-troca:hover{background:color-mix(in srgb,var(--c-ink) 7%,transparent)}
 .gx-troca .gx-hs{display:none}
 @media (max-width:640px){.gx-troca .gx-hl{display:none}.gx-troca .gx-hs{display:inline}.gx-troca{padding:6px 12px;min-height:36px;font-size:13px}}
+.cad-nota{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--c-gold) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--c-gold) 45%,var(--bord));border-radius:var(--r-card);padding:14px 16px;margin:0 0 12px}
+.cad-nota .cad-ic{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font:700 .8rem var(--font-body);font-style:italic}
+.cad-nota strong{display:block;font-size:.92rem;margin-bottom:3px}.cad-nota p{margin:0 0 8px;font-size:.86rem;line-height:1.5;color:var(--ink2)}
+.cad-nota strong{color:var(--ink)}
+.cad-link{display:inline-flex;align-items:center;min-height:36px;padding:7px 16px;border-radius:var(--r-pill);background:var(--ink);color:var(--surface)!important;font:600 .85rem var(--font-body);text-decoration:none}
+.cad-link:hover{opacity:.88}
+.upl-drop{appearance:none;width:100%;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;padding:16px 18px;border:1.5px dashed var(--bord);border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;transition:border-color .15s,background .15s}
+.upl-drop svg{flex:none;color:var(--c-gold)}.upl-drop span{display:flex;flex-direction:column;gap:2px}.upl-drop b{font-weight:600;font-size:.92rem}.upl-drop small{color:var(--ink2);font-size:.78rem}
+.upl-drop:hover,.upl-drop.ov{border-color:var(--c-gold);background:color-mix(in srgb,var(--c-gold) 10%,var(--surface))}.upl-drop:disabled{opacity:.6;cursor:progress}.upl-drop.ld svg{animation:uplg 1s linear infinite}
+@keyframes uplg{50%{opacity:.35}}
+.upl-chip{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1.5px solid var(--ok);border-radius:var(--r-card);background:color-mix(in srgb,var(--ok) 8%,var(--surface));color:var(--ink)}
+.upl-chip svg{flex:none;color:var(--ok)}.upl-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:.9rem}
+.upl-x{appearance:none;flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--bord);background:var(--surface);color:var(--ink);font:400 1.1rem/1 var(--font-body);cursor:pointer}.upl-x:hover{border-color:var(--bad);color:var(--bad)}
+.upl-chip[hidden],.upl-drop[hidden]{display:none}.upl-st.er{color:var(--bad)}
+.fx .f.bad .upl-drop{border-color:var(--bad);background:var(--bad-soft)}
 </style>
 </head>
 <body>
@@ -3366,7 +3381,7 @@ var SEC=[
     {t:'chk',k:'lim_financeiro',v:'SIM',l:'Estou com dificuldades financeiras no momento',sub:[
       {t:'info',k:'soc_info',l:'Valor reduzido (Emotiss Social)',hint:'As vagas são limitadas e dependem de análise da equipe. Marcar esta opção não garante o desconto. Estas informações servem só para definir o valor e a ordem de atendimento.'},
       {row:[T('soc_renda','Renda mensal somada da casa (R$)',{req:1,mask:'money',im:'decimal',ph:'Ex.: 3200'}),T('soc_pessoas','Pessoas que vivem dessa renda',{req:1,mask:'num',im:'numeric'})]},
-      {t:'yn',k:'soc_cadunico',l:'Tem inscrição no CadÚnico?'},
+      {t:'yn',k:'soc_cadunico',l:'Tem inscrição no CadÚnico?',sub:[{t:'nota',k:'soc_cad_nota'},T('soc_cad_num','Número do CadÚnico (NIS ou código familiar)',{req:1,mask:'num',im:'numeric',ph:'11 dígitos'}),{t:'upl',k:'soc_cad_arq',req:1,l:'Comprovante de inscrição (PDF)',hint:'Somente PDF, até 5 MB.'}]},
       {t:'sel',k:'soc_trabalho',l:'Situação de trabalho',o:TRAB},
       {t:'info',k:'soc_c_tit',l:'Algo mais pesa no seu orçamento? (opcional)'},
       {t:'chk',k:'soc_c_deficiencia',v:'SIM',l:'Pessoa com deficiência ou doença crônica na casa'},
@@ -3436,7 +3451,7 @@ function fichaView(fi){
       var terc=!!d.titular&&d.titular!==TIT[0],v=String(d[f.k]),sn=/^(sim|não|nao)$/i.test(v),longo=v.length>64||f.t==='area',rot=f.l3||f.l;
       if(f.o&&(f.ol||f.ol3)){var oi=f.o.indexOf(v);if(oi>=0)v=((terc&&f.ol3)||f.ol||f.o)[oi]}
       if(terc){if(f.k==='telefone')rot='Telefone do responsável (WhatsApp)';else if(f.k==='email')rot='E-mail do responsável'}
-      return h('div',{class:'fvx-i'+(longo?' wide':'')},h('dt',{},rot.replace(/^\d+\)\s*/,'')),h('dd',{},sn?h('span',{class:'fvx-p '+(/^sim$/i.test(v)?'s':'n')},v.toUpperCase()):v));
+      return h('div',{class:'fvx-i'+(longo?' wide':'')},h('dt',{},rot.replace(/^\d+\)\s*/,'')),h('dd',{},f.t==='upl'?(d.soc_cad_id?h('button',{type:'button',class:'btn small',onclick:function(ev){abrirArquivo(d.soc_cad_id,v,ev.currentTarget)}},'Abrir '+v):v):sn?h('span',{class:'fvx-p '+(/^sim$/i.test(v)?'s':'n')},v.toUpperCase()):v));
     }));
     secs.push(h('section',{class:'fvx-s'},h('h4',{},h('span',{class:'fvx-n'},String(secs.length+1)),sc.h),g));
   });
@@ -3490,6 +3505,41 @@ function buildFicha(){
     }else if(f.t==='yn'){
       w.append(ad(mk('span','q',f.l),f.l,f.l3));w.append(pills({k:f.k,l:f.l,o:SN},'yn'));
       if(f.sub){var sb=mk('div','sub');sb.dataset.when=f.k;f.sub.forEach(function(x){build(x,sb)});w.append(sb)}
+    }else if(f.t==='nota'){
+      w.className+=' cad-nota';
+      w.append(h('div',{class:'cad-ic','aria-hidden':'true'},'i'),h('div',{},h('strong',{},'Não sabe o seu número ou não tem o comprovante?'),
+        h('p',{},'Você mesmo emite e consulta os dois no site oficial do CadÚnico. Entre com a sua conta gov.br, consulte a sua inscrição e baixe o comprovante em PDF.'),
+        h('a',{class:'cad-link',href:'https://cadunico.dataprev.gov.br/#/home',target:'_blank',rel:'noopener noreferrer'},'Abrir o site do CadÚnico ↗')));
+    }else if(f.t==='upl'){
+      w.append(lab(f,id));
+      var nm=mk('input');nm.type='hidden';nm.id=id;nm.name=f.k;
+      var fi=mk('input');fi.type='file';fi.accept='application/pdf,.pdf';fi.hidden=true;
+      var IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+      var drop=mk('button','upl-drop');drop.type='button';
+      drop.innerHTML=IC+'<path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span><b>Toque para anexar o PDF</b><small>ou arraste o arquivo para cá</small></span>';
+      var chipNome=mk('span','upl-n'),bR=mk('button','upl-x','×');bR.type='button';bR.setAttribute('aria-label','Remover comprovante');bR.title='Remover';
+      var chip=mk('div','upl-chip');chip.innerHTML=IC+'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 15 2 2 4-4"/></svg>';chip.append(chipNome,bR);
+      var st=mk('p','hint upl-st');st.setAttribute('role','status');
+      function atualizaUpl(){var tem=!!nm.value;chip.hidden=!tem;drop.hidden=tem;chipNome.textContent=nm.value}
+      nm.addEventListener('input',atualizaUpl);atualizaUpl();
+      async function envia(arq){
+        if(!arq)return;st.className='hint upl-st';
+        if(!/\.pdf$/i.test(arq.name)){st.textContent='Envie o comprovante em PDF.';st.classList.add('er');return}
+        drop.disabled=true;drop.classList.add('ld');st.textContent='Enviando…';
+        try{var a=await lerArquivo(arq);await api('enviarCadUnico',ctx(),a);nm.value=arq.name;nm.dispatchEvent(new Event('input',{bubbles:true}));st.textContent='';w.classList.remove('bad')}
+        catch(e){st.textContent='';if(!srvAntigo(e))toast(e.message,'Atenção')}
+        drop.disabled=false;drop.classList.remove('ld');atualizaUpl();
+      }
+      drop.addEventListener('click',function(){fi.click()});
+      fi.addEventListener('change',function(){var a=fi.files[0];fi.value='';envia(a)});
+      ['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('ov')})});
+      ['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('ov');if(n==='drop'&&e.dataTransfer)envia(e.dataTransfer.files[0])})});
+      bR.addEventListener('click',async function(){
+        bR.disabled=true;try{await api('enviarCadUnico',ctx(),null);nm.value='';nm.dispatchEvent(new Event('input',{bubbles:true}));st.textContent=''}catch(e){toast(e.message,'Atenção')}
+        bR.disabled=false;
+      });
+      w.append(nm,drop,chip,fi,st);
+      if(f.hint)w.append(hint(f));
     }else if(f.t==='info'){
       w.className+=' info';w.append(ad(mk('span','q',f.l),f.l,f.l3));if(f.hint)w.append(hint(f));
     }else if(f.t==='chk'){
@@ -3616,7 +3666,7 @@ function buildFicha(){
   function limpaRascunho(){clearTimeout(tm);try{localStorage.removeItem(RK())}catch(x){}}
   function restaura(){
     try{var r=JSON.parse(localStorage.getItem(RK())||'null');if(!r||!r.d)return;
-      Object.keys(r.d).forEach(function(n){form.querySelectorAll('[name="'+n+'"]').forEach(function(x){if(x.type==='radio'||x.type==='checkbox')x.checked=x.value===r.d[n];else x.value=r.d[n];tick(x)})});
+      Object.keys(r.d).forEach(function(n){form.querySelectorAll('[name="'+n+'"]').forEach(function(x){if(x.type==='radio'||x.type==='checkbox')x.checked=x.value===r.d[n];else x.value=r.d[n];if(x.closest('.f[data-k="soc_cad_arq"]'))x.dispatchEvent(new Event('input'));tick(x)})});
       refresh();cur=Math.min(+r.s||0,STEPS.length-1)}catch(x){}
   }
   function preSocial(){if(!PRE_SOCIAL)return;var c=form.querySelector('[name="lim_financeiro"]');if(c&&!c.checked){c.checked=true;refresh()}PRE_SOCIAL=false;try{sessionStorage.removeItem('siage-social')}catch(e){}}
@@ -3659,12 +3709,14 @@ function buildFicha(){
     if(d.servico===SERV[1])obrig.push('pagamento_neuro');
     if(d.pagamento===PAGQ[2])obrig.push('pagamento_dia');
     if(d.lim_financeiro==='SIM')obrig.push('soc_renda','soc_pessoas','soc_cadunico','soc_trabalho','soc_aceite');
+    if(d.lim_financeiro==='SIM'&&d.soc_cadunico==='SIM')obrig.push('soc_cad_num','soc_cad_arq');
     var falta=obrig.filter(function(k){return no(k)&&!d[k]});
     if(falta.length){falta.forEach(marca);return {k:falta[0],m:falta.length===1&&falta[0]==='lgpd'?'Para enviar, confirme o consentimento.':'Faltam '+falta.length+' pergunta(s) obrigatória(s), marcadas em vermelho. Preencha para continuar.'}}
     var tests=[['cep',function(c){return dig(c).length===8},'CEP inválido. Informe os 8 números.'],['cpf',cpfOk,'CPF inválido. Confira os números.'],['nascimento',dataOk,'Data de nascimento inválida. Use dd/mm/aaaa.'],['email',emailOk,'E-mail inválido. Use o formato nome@exemplo.com.']];
     if(d.titular&&d.titular!==TIT[0])tests.push(['resp_cpf',cpfOk,'CPF do responsável inválido.']);
     tests.push(['pac_telefone',function(v){return dig(v).length>=10},'Telefone do paciente inválido. Informe o DDD e o número.'],['pac_email',emailOk,'E-mail do paciente inválido. Use o formato nome@exemplo.com.']);
     if(d.recibo===REC[1])tests.push(['recibo_cpf',cpfOk,'CPF do pagador inválido.']);
+    if(d.lim_financeiro==='SIM'&&d.soc_cadunico==='SIM')tests.push(['soc_cad_num',function(v){return dig(v).length===11},'Número do CadÚnico inválido. Informe os 11 dígitos.']);
     if(d.lim_financeiro==='SIM')tests.push(['soc_renda',function(v){var n=socNum(v);return !isNaN(n)&&n>=0},'Renda inválida. Use só números, por exemplo 3200.'],['soc_pessoas',function(v){return +v>=1},'Informe quantas pessoas vivem dessa renda (mínimo 1).']);
     if(no('pagamento_dia')&&d.pagamento===PAGQ[2]&&!(+d.pagamento_dia>=1&&+d.pagamento_dia<=28)){marca('pagamento_dia');return {k:'pagamento_dia',m:'Informe um dia do mês entre 1 e 28.'}}
     for(var i=0;i<tests.length;i++){var t=tests[i];if(no(t[0])&&d[t[0]]&&!t[1](d[t[0]])){marca(t[0]);return {k:t[0],m:t[2]}}}
