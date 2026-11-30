@@ -1523,6 +1523,7 @@ main,.top>.in{max-width:1080px}
 .upl-x{appearance:none;flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--bord);background:var(--surface);color:var(--ink);font:400 1.1rem/1 var(--font-body);cursor:pointer}.upl-x:hover{border-color:var(--bad);color:var(--bad)}
 .upl-chip[hidden],.upl-drop[hidden]{display:none}.upl-st.er{color:var(--bad)}
 .fx .f.bad .upl-drop{border-color:var(--bad);background:var(--bad-soft)}
+.upl-w{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:8px}.upl-lista{display:flex;flex-direction:column;gap:6px}.upl-lista[hidden]{display:none}.upl-t{flex:none;color:var(--ink2);font-size:.75rem}.upl-lista .upl-chip{padding:9px 12px}
 </style>
 </head>
 <body>
@@ -1901,6 +1902,43 @@ async function abrirArquivo(id,nome,botao){
   botao.disabled=false;
 }
 
+/* ---------- campo de envio de arquivo (padrão único do sistema) ----------
+   Mantém o <input type=file> como fonte dos arquivos (hidden) e desenha por cima: área de toque/arrastar + cartões dos arquivos. */
+var UP_IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+function upBonito(inp,o){
+  o=o||{};var multi=!!inp.multiple;inp.hidden=true;
+  var drop=h('button',{type:'button',class:'upl-drop'}),lista=h('div',{class:'upl-lista'}),w=h('div',{class:'upl-w'},inp,drop,lista);
+  function tam(n){return n<1024*1024?Math.max(1,Math.round(n/1024))+' KB':(n/1024/1024).toFixed(1).replace('.',',')+' MB'}
+  function desenha(){
+    var fs=Array.prototype.slice.call(inp.files||[]);
+    drop.innerHTML=UP_IC+'<path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span><b>'+(o.t||(multi?(fs.length?'Adicionar mais arquivos':'Toque para anexar os arquivos'):'Toque para anexar o arquivo'))+'</b><small>'+(o.s||'ou arraste para cá')+'</small></span>';
+    drop.hidden=!multi&&fs.length>0&&!o.noChip;
+    lista.textContent='';lista.hidden=!fs.length||!!o.noChip;
+    fs.forEach(function(f,i){
+      var chip=h('div',{class:'upl-chip'}),x=h('button',{type:'button',class:'upl-x','aria-label':'Remover '+f.name,title:'Remover'},'×');
+      chip.innerHTML=UP_IC+'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 15 2 2 4-4"/></svg>';
+      chip.append(h('span',{class:'upl-n'},f.name),h('small',{class:'upl-t'},tam(f.size)),x);
+      x.addEventListener('click',function(ev){ev.preventDefault();var dt=new DataTransfer();fs.forEach(function(g,j){if(j!==i)dt.items.add(g)});inp.files=dt.files;desenha()});
+      lista.append(chip);
+    });
+  }
+  function poe(novos){
+    novos=Array.prototype.slice.call(novos||[]);if(!novos.length)return;
+    var dt=new DataTransfer();
+    if(multi)Array.prototype.forEach.call(inp.files||[],function(g){dt.items.add(g)});
+    (multi?novos:novos.slice(0,1)).forEach(function(g){dt.items.add(g)});
+    inp.files=dt.files;desenha();inp.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  /* quando o código limpa o campo (value=''), a tela acompanha */
+  var dv=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  Object.defineProperty(inp,'value',{get:function(){return dv.get.call(inp)},set:function(v){dv.set.call(inp,v);desenha()},configurable:true});
+  inp.addEventListener('change',desenha);
+  drop.addEventListener('click',function(ev){ev.preventDefault();inp.click()});
+  ['dragenter','dragover'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add('ov')})});
+  ['dragleave','drop'].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove('ov');if(n==='drop'&&e.dataTransfer)poe(e.dataTransfer.files)})});
+  desenha();return w;
+}
+
 /* ---------- dados derivados ---------- */
 function porCodigo(){var m={};S.d.pacientes.forEach(function(p){m[p.codigo]=p});return m}
 function nomeDe(codigo,iniciais){var p=porCodigo()[codigo];return p?p.nome:(iniciais||codigo)}
@@ -1988,7 +2026,7 @@ function contratoCard(m){
     },'primary small');
     kids.push(h('div',{class:'govbr'},h('b',{},'Ainda não recebemos o contrato assinado. '),'Assine o documento pelo ',h('a',{href:'https://www.gov.br/governodigital/pt-br/assinatura-eletronica',target:'_blank',rel:'noopener noreferrer'},'Gov.br'),' e envie o arquivo assinado aqui (ou na aba ',h('b',{},'Documentos'),', em “Área de envios”).'));
     kids.push(h('div',{class:'actions'},arquivosDe(m)));
-    kids.push(h('div',{class:'ctr-up'},inp,ok),msg);
+    kids.push(h('div',{class:'ctr-up'},upBonito(inp),ok),msg);
   }
   return h('article',{class:'item ctr '+(ass?'ok':'pend')},kids);
 }
@@ -2672,7 +2710,7 @@ function buildMateriais(){
   f.msg=h('p',{class:'meta'});
   var ok=h('button',{type:'submit',class:'btn primary'},'Publicar material');
   var form=h('form',{class:'card panel-form'},h('h2',{},'Enviar documento ou material'),
-    h('div',{class:'fields'},field('Para',f.para),field('Tipo',f.cat),field('Título',f.titulo),field('Link (opcional)',f.link),field('Arquivos (pode selecionar vários)',f.file),field('Orientações',f.desc,true)),
+    h('div',{class:'fields'},field('Para',f.para),field('Tipo',f.cat),field('Título',f.titulo),field('Link (opcional)',f.link),field('Arquivos (pode selecionar vários)',upBonito(f.file)),field('Orientações',f.desc,true)),
     h('p',{class:'meta'},'Arquivos aceitos: PDF, imagem, texto ou documento do Office, até 5 MB.'),f.msg,h('div',{class:'actions'},ok));
   form.addEventListener('submit',async function(ev){
     ev.preventDefault();ok.disabled=true;f.msg.textContent='Enviando…';
@@ -3107,7 +3145,7 @@ function buildPDocs(){
   f.status=h('p',{class:'meta'});
   var ok=h('button',{type:'submit',class:'btn primary'},'Enviar à clínica');
   var form=h('form',{class:'card panel-form'},h('h2',{},'Área de envios'),
-    h('div',{class:'fields'},field('Assunto',f.titulo),field('Arquivos (pode selecionar vários)',f.file),field('Link (opcional)',f.link),field('Recado',f.msg,true)),
+    h('div',{class:'fields'},field('Assunto',f.titulo),field('Arquivos (pode selecionar vários)',upBonito(f.file)),field('Link (opcional)',f.link),field('Recado',f.msg,true)),
     h('p',{class:'meta'},'Arquivos aceitos: PDF, imagem, texto ou documento do Office, até 5 MB.'),f.status,h('div',{class:'actions'},ok));
   form.addEventListener('submit',async function(ev){
     ev.preventDefault();ok.disabled=true;f.status.textContent='Enviando…';
@@ -3853,7 +3891,7 @@ function buildProfissionais(){
   };
   f.cancel.addEventListener('click',f.limpar);
   var form=h('form',{class:'panel-form mt-12'},
-    h('div',{class:'fields'},field('Nome',f.nome),field('E-mail',f.email),field('Telefone / WhatsApp',f.tel),field('Foto',f.arq),field('CRP (aparece no contrato)',f.crp),field('Endereço do atendimento presencial (preenche o contrato)',f.end,true),field('Apresentação',f.desc,true)),
+    h('div',{class:'fields'},field('Nome',f.nome),field('E-mail',f.email),field('Telefone / WhatsApp',f.tel),field('Foto',upBonito(f.arq,{noChip:1,t:'Escolher uma foto',s:'JPG ou PNG, será recortada em quadrado'})),field('CRP (aparece no contrato)',f.crp),field('Endereço do atendimento presencial (preenche o contrato)',f.end,true),field('Apresentação',f.desc,true)),
     f.prev,h('div',{class:'step'},h('h3',{},'Recebimento por Pix'),h('p',{class:'meta'},'Cada profissional recebe na própria chave. Deixe a chave em branco para remover o Pix deste profissional. A chave só aparece para o paciente dentro de uma cobrança dele.'),
       h('div',{class:'fields'},field('Chave Pix',f.pixc),field('Nome do titular',f.pixn),field('Cidade',f.pixcid))),
     h('div',{class:'step'},h('h3',{},'Serviços que atende e valor da sessão'),h('p',{class:'meta'},'Marque os serviços e informe o valor de cada sessão. Com valor preenchido, a cobrança é criada sozinha quando a sessão é agendada. Sem valor (ex.: avaliação neuropsicológica, que depende do total de sessões), nada é cobrado automaticamente e o item aparece no painel Hoje como valor a definir.'),f.svc),
@@ -4048,7 +4086,7 @@ function cobrancaPCard(c){
         ta,btn('Copiar código Pix',function(){copiarTexto(c.pix,msg)},'small'),msg)));
       kids.push(h('div',{class:'cb-up'},h('b',{},'2. Envie o comprovante'),
         h('p',{class:'meta'},'O pagamento só é considerado pago depois que você enviar o comprovante e a clínica confirmar.'),
-        h('div',{class:'ctr-up'},inp,env),m2));
+        h('div',{class:'ctr-up'},upBonito(inp),env),m2));
     }else{
       kids.push(h('p',{class:'govbr'},'Os dados de pagamento desta cobrança ainda não estão disponíveis. ',btnEquipe('Olá! Preciso dos dados para pagar a cobrança "'+(c.descricao||'')+'".','small')));
     }
