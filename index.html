@@ -1629,6 +1629,53 @@ body.mges .pfoot{display:block;margin-top:auto;background:#F4EFE5;border-top:1px
 body.mges .pfoot[hidden]{display:none}
 @media (max-width:720px){body.mges{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}body.mges main{padding-bottom:24px}body.mges .pfoot{padding-bottom:76px}}
 @media (max-width:640px){body.mges .pfoot{padding:16px}}
+
+.phd img.phd-ini{object-fit:cover;border:0}
+@media (max-width:640px){
+  /* celular: mesma estrutura do desktop (logo e pílula na primeira linha; saudação e código embaixo, alinhados à esquerda) */
+  body.mpac .top{padding:18px 16px 72px}
+  body.mpac .phd{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l p" "g g";align-items:center;gap:18px 10px}
+  body.mpac .phd-l{display:contents}
+  body.mpac .phd .sg-img{grid-area:l;--sh:50px;justify-self:start}
+  body.mpac .phd-div{display:none}
+  body.mpac .phd-pill{grid-area:p;width:auto;min-height:46px;margin:0;padding:2px 2px 2px 6px}
+  body.mpac .phd-sd{grid-area:g;text-align:left}
+  body.mpac .phd-h{font-size:1.6rem}
+  body.mpac .phd-c{justify-content:flex-start;margin-top:10px;font-size:.88rem}
+  body.mpac .phd-perfil{flex:none;font-size:.88rem;padding:0 6px 0 0;gap:8px}
+  body.mpac .phd-ini{width:32px;height:32px}
+  body.mpac .phd-sino{width:44px}
+  body.mpac .tabs.ptabs{margin-top:-40px}
+}
+/* ===== primeiros passos (tutorial do paciente) ===== */
+.tour-card{padding:18px;display:flex;flex-direction:column;gap:10px}
+.tour-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tour-hd h2{margin:0;font-size:1.25rem}
+.tour-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.tour-bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.tour-li{display:flex;gap:12px;align-items:flex-start;padding:10px 0 0;border-top:1px solid var(--line)}
+.tour-n{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.tour-li.ok .tour-n{background:var(--band);border-color:var(--band);color:var(--gold)}
+.tour-li.ok .tour-tx b{color:var(--muted)}
+.tour-li.espera .tour-n{border-style:dashed;color:var(--muted)}
+.tour-tx{flex:1;min-width:0}.tour-tx b{display:block}.tour-tx p{margin:2px 0 8px}
+.tour-sl{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.tour-sl h4{margin:0;font-size:1.25rem}.tour-sl p{margin:0}
+.tour-ic{width:60px;height:60px;border-radius:50%;background:var(--band);color:var(--gold);display:grid;place-items:center}
+.tour-dots{display:flex;gap:6px;margin:4px 0}.tour-dots span{width:8px;height:8px;border-radius:50%;background:var(--line)}.tour-dots span.on{background:var(--gold);width:22px;border-radius:99px}
+.tour-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+/* passeio guiado (primeiro acesso): destaque no item real + balão com seta */
+.tr-ov{position:fixed;inset:0;z-index:9996}
+.tr-spot{position:absolute;box-shadow:0 0 0 100vmax rgba(23,18,13,.6);border:2px solid #E8C98A;pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+.tr-pop{position:absolute;background:#fff;color:#17130f;border-radius:20px;padding:18px 20px 14px;box-shadow:0 18px 44px rgba(0,0,0,.35);transition:left .25s,top .25s}
+.tr-pop h4{margin:0 0 6px;font-size:1.15rem;line-height:1.25;color:#17130f}
+.tr-pop p{margin:0 0 12px;line-height:1.45;color:#4A4036}
+.tr-arrow{position:absolute;width:18px;height:18px;background:#fff;transform:rotate(45deg)}
+.tr-ft{display:flex;align-items:center;gap:6px}
+.tr-n{flex:1;color:#6b6152;font-size:.95rem}
+.tr-skip{appearance:none;background:none;border:0;cursor:pointer;color:#6b6152;font:inherit;min-height:44px;padding:0 12px;border-radius:999px}
+.tr-skip:hover{text-decoration:underline}
+.tr-pop .btn.primary{background:#17130f;border-color:#17130f;color:#fff}
+@media (prefers-reduced-motion:reduce){.tr-spot,.tr-pop{transition:none}}
 </style>
 </head>
 <body>
@@ -1680,6 +1727,7 @@ function add(e,kid){
   e.append(kid.nodeType?kid:document.createTextNode(String(kid)));
 }
 var ICO={
+ camera:'<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>',
  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H10v-5.5h4v5.5h3.5a1 1 0 0 0 1-1V10"/>',
  lock:'<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
  unlock:'<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
@@ -1916,7 +1964,7 @@ function renderVinculo(){
   var desde='';if(m.desde){var d=parse(m.desde);desde='desde '+mon(d)+'/'+d.getFullYear()}
   var serv=m.ref.servico?svcNome(m.ref.servico):'';
   P.pVinc.replaceChildren(
-    h('div',{class:'vc-av'},avIni({nome:pf.nome},58,'p'),avIni(t,58,'t')),
+    h('div',{class:'vc-av'},avIni({nome:pf.nome,foto:pf.foto},58,'p'),avIni(t,58,'t')),
     h('h2',{},'Você e '+tn),
     h('p',{class:'meta'},[serv,desde].filter(Boolean).join(' · ')),
     h('div',{class:'vc-btn'},btn('Conhecer '+tn,function(){perfilTerapeuta(t,m.ref)},'primary small'),btnEquipe('Olá! Sou '+(primeiroNome()||'paciente')+' e preciso de ajuda com o meu atendimento.','small','Mensagem')));
@@ -1924,6 +1972,20 @@ function renderVinculo(){
 function btnPerfil(){
   var pf=S.d.perfil||{};
   return h('button',{type:'button',class:'hd-perfil','aria-label':'Meu perfil',onclick:function(){go('perfil')}},avIni({nome:pf.nome},38));
+}
+/* foto do paciente: opcional, recortada em quadrado no aparelho e guardada no cadastro */
+function atualizaFotoP(){renderPPerfil();renderPHd();if(typeof renderVinculo==='function')renderVinculo()}
+async function salvarFotoP(u){
+  try{await api('salvarFotoPaciente',ctx(),u);if(S.d.perfil)S.d.perfil.foto=u;atualizaFotoP();toast(u?'Foto atualizada.':'Foto removida.')}
+  catch(e){if(!srvAntigo(e))falha(e)}
+}
+function escolherFotoP(){
+  var inp=h('input',{type:'file',accept:'image/*',hidden:true});
+  inp.addEventListener('change',async function(){
+    var f=inp.files[0];inp.remove();if(!f)return;
+    try{var u=await reduzirFoto(f);await salvarFotoP(u)}catch(e){toast(e.message,'Atenção')}
+  });
+  document.body.append(inp);inp.click();
 }
 function buildPPerfil(){
   var el=h('section',{class:'stack',role:'tabpanel'});
@@ -1936,9 +1998,12 @@ function renderPPerfil(){
   var linha=function(ic,txt,fn,cls){return h('button',{type:'button',class:'pf-row '+(cls||''),onclick:fn},ico(ic,18),h('span',{},txt),h('span',{class:'pf-go','aria-hidden':'true'},'›'))};
   var m=meuTerapeuta();
   P.pfBox.replaceChildren(
-    h('div',{class:'pf-topo'},avIni({nome:pf.nome},64,'p'),h('div',{},h('b',{},pf.nome||'Paciente'),h('p',{class:'meta'},'Seu código '+S.codigo))),
+    h('div',{class:'pf-topo'},avIni({nome:pf.nome,foto:pf.foto},64,'p'),h('div',{},h('b',{},pf.nome||'Paciente'),h('p',{class:'meta'},'Seu código '+S.codigo))),
     h('div',{class:'pf-lista'},
       m?linha('heart','Conhecer '+primeiroDe(m.t.nome),function(){perfilTerapeuta(m.t,m.ref)}):null,
+      linha('camera',pf.foto?'Trocar minha foto':'Adicionar uma foto (opcional)',function(){escolherFotoP()}),
+      pf.foto?linha('lock','Remover minha foto',function(){salvarFotoP('')}):null,
+      linha('sparkles','Ver o passo a passo para começar',function(){tourAbrir()}),
       linha('clip','Minha ficha e dados',function(){go('ficha')}),
       linha('chat','Falar com a equipe',function(){window.open(waUrl('Olá! Sou '+(primeiroNome()||'paciente')+' e preciso de ajuda com o meu atendimento.'),'_blank','noopener')}),
       linha('sparkles','Atualizar a página',function(){recarregar()},'rf'),
@@ -2232,11 +2297,9 @@ function buildGate(){
   }
   function cab(){
     var eq=G.view==='equipe';
-    var tr=h('a',{class:'gx-troca',href:eq?'#':'#equipe'},h('span',{class:'gx-hl'},eq?'Área do paciente':'Acesso da equipe'),h('span',{class:'gx-hs'},eq?'Paciente':'Equipe'));
-    tr.addEventListener('click',function(ev){ev.preventDefault();mostrar(eq?base():'equipe',true)});
     return h('div',{class:'gx-head'},
       h('div',{class:'gx-brand'},logoSvg()),
-      h('div',{class:'gx-hlinks'},tr,
+      h('div',{class:'gx-hlinks'},
       h('a',{class:'gx-help',href:waUrl(ZAP),target:'_blank',rel:'noopener noreferrer'},h('span',{class:'gx-hl'},'Precisa de ajuda? Fale com a equipe'),h('span',{class:'gx-hs'},'Ajuda'))));
   }
   function rodape(){
@@ -3005,7 +3068,7 @@ function byNew(a,b){return (b.criadoEm||'').localeCompare(a.criadoEm||'')}
 
 function buildPSessoes(){
   var el=h('section',{class:'stack',role:'tabpanel'});
-  P.pTiles=h('div',{class:'tiles'});P.pNudge=h('div',{class:'nudge'});P.pAlert=h('div',{class:'card alerta',hidden:true});
+  P.pTiles=h('div',{class:'tiles'});P.pNudge=h('div',{class:'nudge'});P.pTour=h('div',{class:'card tour-card',hidden:true});P.pAlert=h('div',{class:'card alerta',hidden:true});
   P.pSess=h('div',{class:'list'});P.pHist=h('div',{class:'list'});P.pFalta=h('section',{class:'falta',hidden:true,'aria-label':'Falta você fazer'});
   P.pSessSum=h('summary',{},'Próximas sessões');
   S.tlInv=false;S.tlRec=false;
@@ -3033,7 +3096,7 @@ function buildPSessoes(){
   },'primary');
   P.bkMsg=h('div',{});
   P.bkWrap=h('div',{class:'stack'},h('div',{class:'row bk-head'},h('h2',{},'Agendamento'),P.bkTog),P.bkMsg,P.bkBox);
-  el.append(P.pAlert,P.pTiles,P.pNudge,P.pFalta,P.pSessD,P.bkWrap,
+  el.append(P.pAlert,P.pTour,P.pTiles,P.pNudge,P.pFalta,P.pSessD,P.bkWrap,
     h('details',{class:'card fold'},h('summary',{},'Histórico'),h('div',{style:'margin-top:10px'},P.pHist)));
   return el;
 }
@@ -3467,6 +3530,7 @@ function renderPaciente(){
   if(P.bkBloq!==undefined&&P.bkBloq!==bl){S.bkAberto=undefined;S.bk=novoBk();renderBooking()}
   P.bkBloq=bl;
   renderFalta();
+  renderTour();tourAuto();
   avisoLiberado();
   P.fxRender();renderDocs();renderContratosP();renderAvisos();renderAlertaP();
 }
@@ -4893,13 +4957,94 @@ function renderPHd(){
   if(S.modo!=='paciente'){el.hidden=true;return}
   el.hidden=false;
   var pf=S.d.perfil||{},pn=primeiroNome(),n=avPend();
-  var perfil=h('button',{type:'button',class:'phd-perfil'+(S.tab==='perfil'?' on':''),'aria-label':'Meu perfil',onclick:function(){go('perfil')}},h('span',{class:'phd-ini','aria-hidden':'true'},iniciaisDe(pf.nome)),h('span',{class:'phd-pt'},'Meu perfil'));
+  var perfil=h('button',{type:'button',class:'phd-perfil'+(S.tab==='perfil'?' on':''),'aria-label':'Meu perfil',onclick:function(){go('perfil')}},(pf.foto?h('img',{class:'phd-ini',src:pf.foto,alt:'','aria-hidden':'true'}):h('span',{class:'phd-ini','aria-hidden':'true'},iniciaisDe(pf.nome))),h('span',{class:'phd-pt'},'Meu perfil'));
   var sino=h('button',{type:'button',class:'phd-sino'+(S.tab==='avisos'?' on':''),'aria-label':'Avisos'+(n?', '+n+(n===1?' pendente':' pendentes'):''),onclick:function(){go('avisos')}},ico('bell',24),n?h('span',{class:'phd-b','aria-hidden':'true'},n>99?'99+':String(n)):null);
   el.replaceChildren(
     h('div',{class:'phd-l'},siageImg(true),h('span',{class:'phd-div','aria-hidden':'true'}),
       h('div',{class:'phd-sd'},h('p',{class:'phd-h'},saudacao()+(pn?', ':''),pn?h('span',{class:'phd-nm'},pn):null,'!'),
         h('p',{class:'phd-c'},h('span',{},'Seu código'),h('span',{class:'phd-code'},S.codigo)))),
     h('div',{class:'phd-pill'},perfil,sino));
+}
+
+/* ---------- primeiros passos: tutorial guiado do paciente ---------- */
+function tourChave(x){return 'siage_tour'+(x||'')+'_'+S.codigo}
+function tourPassos(){
+  var d=S.d,ag=d.agenda||[],cons=(d.materiais||[]).filter(function(m){return m.categoria==='contrato'}),cobs=(d.cobrancas||[]).filter(function(c){return c.status!=='cancelada'});
+  var tem=ag.some(function(a){return a.status!=='cancelada'&&a.status!=='reagendada'});
+  return [
+    {id:'ficha',ic:'clip',t:'Preencha a sua ficha',x:'Leva cerca de 5 minutos e prepara o primeiro encontro. Só a equipe Emotiss tem acesso às informações.',ok:!!d.ficha,irt:'Abrir a ficha',ir:function(){go('inicio')}},
+    {id:'horario',ic:'calendar',t:'Escolha o dia e o horário',x:'Em Minhas sessões, escolha o serviço, o profissional e o horário que melhor cabem na sua rotina.',ok:tem,irt:'Escolher horário',ir:function(){go('sessoes');setTimeout(function(){try{P.bkWrap.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},120)}},
+    {id:'contrato',ic:'file',t:'Assine o contrato',x:cons.length?'Assine pelo Gov.br e devolva o arquivo assinado em Documentos, na aba Aceite.':'Depois do agendamento, a equipe envia o contrato aqui. Você assina pelo Gov.br e devolve o arquivo.',ok:cons.length>0&&cons.every(function(m){return !!assinadoDe(m)}),espera:!cons.length,irt:'Ir para o Aceite',ir:function(){go('aceite')}},
+    {id:'pagamento',ic:'wallet',t:'Pague pelo Pix',x:cobs.length?'Pague por Pix em Pagamentos e envie o comprovante.':'A cobrança aparece em Pagamentos depois do agendamento. Você paga por Pix e envia o comprovante.',ok:cobs.some(function(c){return c.status==='pago'||c.status==='comprovante'}),espera:!cobs.length,irt:'Ver pagamentos',ir:function(){go('pagamentos')}},
+    {id:'foto',ic:'camera',opt:true,t:'Adicione uma foto (opcional)',x:'Se preferir, coloque uma foto no seu perfil. Você pode trocar ou remover quando quiser.',ok:!!(d.perfil&&d.perfil.foto),irt:'Adicionar foto',ir:function(){escolherFotoP()}}
+  ];
+}
+function tourFim(){lsSet(tourChave(),'1')}
+function tourAbrir(){
+  var tabs=function(n){return function(){return document.querySelectorAll('#tabs .tab')[n]}};
+  var pas=[
+    {el:tabs(0),t:'Aqui fica o seu início',x:'Preencha a ficha cadastral e veja o que falta para começar o acompanhamento.'},
+    {el:tabs(1),t:'Aqui ficam as suas sessões',x:'Veja o que está marcado e agende a próxima sem trocar mensagens.'},
+    {el:tabs(2),t:'Aqui você paga',x:'Pague por Pix e envie o comprovante. A cobrança aparece depois do agendamento.'},
+    {el:tabs(3),t:'Aqui ficam os documentos',x:'O contrato chega aqui para você assinar pelo Gov.br e devolver o arquivo.'},
+    {el:function(){return document.querySelector('.phd-pill')},t:'Seu perfil e seus avisos',x:'Adicione uma foto, se quiser, e confira os avisos da clínica no sino.'}
+  ].filter(function(p){var e=p.el();return e&&e.getBoundingClientRect().width>0});
+  if(!pas.length){tourFim();return}
+  var i=0,ov=h('div',{class:'tr-ov',role:'dialog','aria-modal':'true','aria-label':'Passo a passo para começar'}),
+      spot=h('div',{class:'tr-spot'}),pop=h('div',{class:'tr-pop'}),seta=h('span',{class:'tr-arrow','aria-hidden':'true'});
+  ov.append(spot,pop);
+  function fecha(){ov.remove();document.removeEventListener('keydown',tecla);window.removeEventListener('resize',pos);tourFim()}
+  function tecla(e){if(e.key==='Escape')fecha();else if(e.key==='ArrowRight'||e.key==='Enter'){}}
+  function pos(){
+    var p=pas[i],el=p.el();if(!el)return;
+    var r=el.getBoundingClientRect(),pd=6,vw=window.innerWidth,vh=window.innerHeight;
+    spot.style.left=(r.left-pd)+'px';spot.style.top=(r.top-pd)+'px';spot.style.width=(r.width+pd*2)+'px';spot.style.height=(r.height+pd*2)+'px';
+    spot.style.borderRadius=Math.min((r.height+pd*2)/2,30)+'px';
+    var pw=Math.min(340,vw-24);pop.style.width=pw+'px';
+    var ph=pop.offsetHeight,abaixo=r.bottom+pd+16+ph<=vh-8;
+    var top=abaixo?r.bottom+pd+14:r.top-pd-14-ph;
+    var left=Math.max(12,Math.min(r.left+r.width/2-pw/2,vw-pw-12));
+    pop.style.left=left+'px';pop.style.top=top+'px';
+    var ax=Math.max(22,Math.min(r.left+r.width/2-left-9,pw-40));
+    seta.style.left=ax+'px';seta.style.top=abaixo?'-8px':'auto';seta.style.bottom=abaixo?'auto':'-8px';
+  }
+  function pinta(){
+    var p=pas[i],ult=i===pas.length-1;
+    pop.replaceChildren(seta,h('h4',{},p.t),h('p',{},p.x),
+      h('div',{class:'tr-ft'},h('span',{class:'tr-n'},(i+1)+' de '+pas.length),
+        ult?null:h('button',{type:'button',class:'tr-skip',onclick:fecha},'Pular'),
+        btn(ult?'Concluir':'Próximo',function(){if(ult)fecha();else{i++;pinta()}},'primary pillb')));
+    pos();
+    var f=pop.querySelector('.btn.primary');if(f)f.focus({preventScroll:true});
+  }
+  window.scrollTo(0,0);
+  document.body.append(ov);document.addEventListener('keydown',tecla);window.addEventListener('resize',pos);
+  setTimeout(pinta,60);
+}
+function tourAuto(){
+  if(S.modo!=='paciente'||P.tourVisto)return;
+  P.tourVisto=1;
+  var novo=!(S.d.ficha&&(S.d.agenda||[]).length);
+  if(novo&&!lsGet(tourChave()))setTimeout(tourAbrir,700);
+}
+function renderTour(){
+  if(!P.pTour)return;
+  var ps=tourPassos(),obr=ps.filter(function(p){return !p.opt}),feitos=obr.filter(function(p){return p.ok}).length;
+  P.pTour.hidden=S.modo!=='paciente'||feitos===obr.length||!!lsGet(tourChave('x'));
+  if(P.pTour.hidden)return;
+  var prox=obr.filter(function(p){return !p.ok&&!p.espera})[0];
+  P.pTour.replaceChildren(
+    h('div',{class:'tour-hd'},h('h2',{},'Primeiros passos'),h('span',{class:'meta'},feitos+' de '+obr.length+' concluídos')),
+    h('div',{class:'tour-bar',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(obr.length),'aria-valuenow':String(feitos)},h('i',{style:'width:'+Math.round(feitos/obr.length*100)+'%'})),
+    obr.map(function(p,k){
+      var atual=p===prox;
+      return h('div',{class:'tour-li'+(p.ok?' ok':'')+(p.espera&&!p.ok?' espera':'')},
+        h('span',{class:'tour-n','aria-hidden':'true'},p.ok?'✓':String(k+1)),
+        h('div',{class:'tour-tx'},h('b',{},p.t+(p.ok?' (feito)':'')),
+          p.ok?null:h('p',{class:'meta'},p.x),
+          atual?btn(p.irt,p.ir,'primary small pillb'):null));
+    }),
+    h('div',{class:'actions'},btn('Ver passo a passo',function(){tourAbrir()},'small pillb'),btn('Dispensar',function(){lsSet(tourChave('x'),'1');renderTour()},'small pillb')));
 }
 function renderPFoot(){
   var el=document.getElementById('pfoot');if(!el)return;
