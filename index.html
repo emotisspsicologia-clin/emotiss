@@ -4233,7 +4233,7 @@ function buildProfissionais(){
 function valoresLimpos(f){var o={};f.sel.forEach(function(id){var v=String(f.valores[id]||'').trim();if(v)o[id]=v});return o}
 function valorProf(p,sid){var m={};try{m=JSON.parse(p.valores||'{}')}catch(e){}return m[sid]||''}
 /* valores são guardados como texto em reais (ex.: "150,00"); converte para número sem virar NaN */
-function numVal(v){var t=String(v==null?'':v).trim();if(!t)return 0;var n=t.indexOf(',')>=0?Number(t.replace(/\./g,'').replace(',','.')):Number(t);return isFinite(n)&&n>0?n:0}
+function numVal(v){var t=String(v==null?'':v).replace(/[^\d.,]/g,'').trim();if(!t)return 0;var n=t.indexOf(',')>=0?Number(t.replace(/\./g,'').replace(',','.')):Number(t);return isFinite(n)&&n>0?n:0}
 function valorFmt(v){var n=numVal(v);return n?brl(n):'a definir'}
 /* valor mostrado ao paciente: vem do cadastro de cada profissional; se o serviço tem mais de um, mostra a faixa */
 function valorSvcTxt(s,profNome){
@@ -4276,7 +4276,7 @@ function renderProfs(){
     if(p.email)contatos.push(h('a',{href:'mailto:'+p.email},p.email));
     if(p.telefone)contatos.push(h('span',{},p.telefone));
     if(dig.length>=10)contatos.push(h('a',{href:'https://wa.me/55'+dig,target:'_blank',rel:'noopener noreferrer'},'WhatsApp'));
-    var tags=profServ(p).map(function(id){var v=valorProf(p,id);return h('span',{class:'pill tag'},(svcNome(id)||id)+(v?' · R$ '+v:' · valor a definir'))});
+    var tags=profServ(p).map(function(id){var v=valorProf(p,id);return h('span',{class:'pill tag'},(svcNome(id)||id)+(numVal(v)?' · '+brl(numVal(v)):' · valor a definir'))});
     return h('article',{class:'item'},h('div',{class:'prof'},avatar(p,64),h('div',{class:'stack',style:'flex:1;gap:6px'},
       h('div',{class:'row'},h('h3',{},dot(p.cor||'#6b6358'),p.nome),
         h('div',{class:'actions'},h('span',{class:'pill '+(p.ativo==='nao'?'tag':'confirmada')},p.ativo==='nao'?'Inativo':'Ativo'),h('span',{class:'pill '+(p.pixChave?'confirmada':'tag')},p.pixChave?'Pix ativo ✓':'Sem Pix'),p.crp?h('span',{class:'pill tag'},'CRP '+p.crp):h('span',{class:'pill tag'},'Sem CRP'),h('span',{class:'pill '+(p.endereco?'confirmada':'tag')},p.endereco?'Endereço presencial ✓':'Sem endereço presencial'),h('span',{class:'pill tag'},fut+' sessão(ões) futura(s)'))),
@@ -4379,7 +4379,7 @@ var QR=(function(){
 })();
 
 /* ================= PAGAMENTOS (Pix) ================= */
-function brl(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function brl(v){v=Number(v);if(!isFinite(v))v=0;return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function dbr(s){return String(s||'').split('-').reverse().join('/')}
 function cbStatus(c){
   if(c.status==='pendente')return c.vencimento&&c.vencimento<todayKey?'vencida':'pendente';
