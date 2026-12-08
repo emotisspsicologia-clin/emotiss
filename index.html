@@ -1440,6 +1440,43 @@ main,.top>.in{max-width:1080px}
 .id-seg{display:inline-flex;background:color-mix(in srgb,var(--c-cream) 14%,transparent);border-radius:var(--r-pill);padding:3px}
 .id-seg button{background:none;border:0;color:var(--xcdc5b6);font:inherit;font-weight:600;font-size:.86rem;padding:6px 16px;border-radius:var(--r-pill);cursor:pointer;min-height:34px}
 .id-seg button.on{background:var(--c-gold);color:var(--c-ink)}
+/* ===== Hoje: Meus / Geral ===== */
+.hj{display:grid;gap:18px}
+.hj-back{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.hj-cols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start}
+.hj-main{display:grid;gap:14px;min-width:0;align-content:start}
+.hj-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:var(--s4)}
+.hj-perfil{display:grid;gap:14px;position:sticky;top:12px}
+.hj-id{display:grid;justify-items:center;text-align:center;gap:6px}.hj-id h3,.hj-id p{margin:0}
+.hj-lb{margin:0 0 6px;font-size:.78rem;font-weight:600;color:var(--muted)}
+.hj-tx{margin:0;font-size:.92rem;line-height:1.45;overflow-wrap:anywhere}
+.hj-chip{display:inline-block;border:1px solid var(--line);background:var(--surface-2);border-radius:var(--r-pill);padding:3px 10px;font-size:.8rem;margin:0 4px 4px 0}
+.hj-val{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;margin-bottom:4px}
+.hj-sech{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.hj-sech h3{margin:0}
+.hj-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.hj-dy{font:inherit;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);padding:8px 2px;text-align:center;cursor:pointer;color:var(--muted);font-size:.78rem;min-height:48px}
+.hj-dy b{display:block;font:700 1.1rem var(--font-display);color:var(--fg)}
+.hj-dy.on{background:var(--band);border-color:var(--band);color:var(--xcdc5b6)}.hj-dy.on b{color:var(--on-band)}
+.hj-chips{display:flex;gap:8px;flex-wrap:wrap}
+.hj-fc{font:inherit;font-size:.84rem;font-weight:600;background:var(--surface);color:var(--fg);border:1.5px solid var(--line);border-radius:var(--r-pill);padding:6px 14px;min-height:36px;cursor:pointer}
+.hj-fc.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.hj-links{display:flex;gap:8px;flex-wrap:wrap}
+.hj-pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.hj-pc{text-align:left;font:inherit;color:inherit;display:grid;gap:10px;cursor:pointer;width:100%}
+.hj-pc:hover{border-color:var(--accent)}
+.hj-r{display:flex;align-items:center;gap:12px}.hj-g{display:flex;flex-direction:column;flex:1;min-width:0}.hj-g b{font-family:var(--font-display)}
+.hj-p{background:var(--ok-soft);color:var(--ok);border-radius:var(--r-pill);padding:3px 10px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.hj-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line)}.hj-bar i{display:block;height:100%}
+.hj-ab{font-size:.85rem;font-weight:700}
+.hj-mx{display:grid;gap:6px;overflow-x:auto}
+.hj-mr{display:grid;grid-template-columns:minmax(96px,150px) repeat(7,minmax(34px,1fr));gap:6px;align-items:center}
+.hj-mh{text-align:center;font-size:.76rem;font-weight:600;color:var(--muted);border-radius:var(--r-pill);padding:4px 0;white-space:nowrap}.hj-mh.on{background:var(--band);color:var(--on-band)}
+.hj-mn{display:flex;align-items:center;gap:8px;background:none;border:0;font:inherit;font-weight:600;font-size:.9rem;color:var(--fg);cursor:pointer;padding:0;text-align:left;min-width:0}
+.hj-c{font:700 .95rem var(--font-display);min-height:40px;border:0;border-radius:var(--r-ctl);cursor:pointer;color:var(--fg)}
+.hj-n0{background:var(--surface-2);color:var(--muted)}.hj-n1{background:var(--surface-2)}.hj-n2{background:var(--gold-soft)}.hj-n3{background:var(--band);color:var(--on-band)}
+.hj-mt{border-top:1px solid var(--line);padding-top:8px}.hj-ct{text-align:center;font-family:var(--font-display)}
+@media (max-width:860px){.hj-cols{grid-template-columns:minmax(0,1fr)}.hj-perfil{position:static}.hj-mx{padding:12px}.hj-mr{grid-template-columns:minmax(64px,92px) repeat(7,minmax(32px,1fr));gap:4px}.hj-mn span{display:none}}
+
 .quem{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .quem-i{display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 12px;color:var(--fg);font:inherit;cursor:pointer}
 .quem-i.on{border:2px solid var(--c-ink);padding:8px 11px;background:color-mix(in srgb,var(--gold) 30%,var(--surface))}
@@ -1969,8 +2006,8 @@ function renderIdent(){
   var quem=h('button',{type:'button',class:'id-quem',onclick:menuPerfil,'aria-label':'Meu perfil'},
     p?avIni(p,46):h('span',{class:'av2',style:'width:46px;height:46px;font-size:15px','aria-hidden':'true'},'CL'),
     h('span',{class:'id-tx'},h('b',{},saudacao()+(pn?', '+pn:'')),h('small',{},sub)));
-  var seg=p?h('div',{class:'id-seg',role:'group','aria-label':'Mostrar'},[['meus','Meus'],['clinica','Clínica']].map(function(o){
-    return h('button',{type:'button',class:S.escopo===o[0]?'on':'','aria-pressed':S.escopo===o[0]?'true':'false',onclick:function(){S.escopo=o[0];lsSet('siage-escopo',o[0]);aplicarEscopo(true)}},o[1])})):null;
+  var seg=p?h('div',{class:'id-seg',role:'group','aria-label':'Mostrar página de Hoje'},[['meus','Meus'],['clinica','Geral']].map(function(o){
+    return h('button',{type:'button',class:S.escopo===o[0]?'on':'','aria-pressed':S.escopo===o[0]?'true':'false',onclick:function(){S.escopo=o[0];S.hjOutra='';S.hjFiltro='tudo';lsSet('siage-escopo',o[0]);aplicarEscopo(false);go('hoje')}},o[1])})):null;
   el.replaceChildren.apply(el,[quem,seg].filter(Boolean));
 }
 function meuTerapeuta(){
@@ -2631,7 +2668,7 @@ async function retomarSessao(){
 }
 function sair(msg){
   sesLimpar();S.longo=false;
-  ckFechar();novoFechar();S.alertaVisto=false;S.pacAberto=null;S.prev=null;S.ultSub={};if(P.fab)P.fab.hidden=true;setTimeout(atualizaFabX,0);document.title='SiAGE | Sistema de Agendamento e Gestão Emotiss';
+  ckFechar();novoFechar();S.alertaVisto=false;S.pacAberto=null;S.prev=null;S.ultSub={};S.hjOutra='';S.hjFiltro='tudo';if(P.fab)P.fab.hidden=true;setTimeout(atualizaFabX,0);document.title='SiAGE | Sistema de Agendamento e Gestão Emotiss';
   clearInterval(S.timer);if(P.fxReset)P.fxReset();S.modo=null;S.token='';S.ptoken='';S.d={config:S.d.config,pacientes:[],agenda:[],materiais:[],mensagens:[],disponibilidade:[],contratos:[],fichas:[],ficha:null,perfil:null};
   PANELS.gate.hidden=false;
   Object.keys(PANELS).forEach(function(k){if(k!=='gate')PANELS[k].hidden=true});
@@ -4971,8 +5008,8 @@ function renderPacienteG(){
 /* ================= PROPOSTA B: painel Hoje ================= */
 function buildHoje(){
   var el=h('section',{class:'stack',role:'tabpanel'});
-  P.hjTiles=h('div',{class:'tiles'});P.hjFila=h('div',{class:'list'});P.hjSess=h('div',{class:'stack'});
-  el.append(h('div',{class:'nt-head'},h('h2',{},'Hoje'),h('p',{class:'meta'},'O que precisa de ação agora. Cada linha leva direto ao item.')),P.hjTiles,h('h3',{},'Precisa de ação'),P.hjFila,h('h3',{},'Sessões de hoje'),P.hjSess);
+  P.hjBody=h('div',{class:'hj'});
+  el.append(P.hjBody);
   return el;
 }
 function semValor(){
@@ -4988,26 +5025,115 @@ function semValor(){
   });
   return out;
 }
-function renderHoje(){
-  if(!P.hjFila)return;
-  var ses=S.d.agenda.filter(function(a){return a.data===todayKey&&a.status!=='cancelada'&&(!escopoMeus()||a.profissional===S.eu)}).sort(function(a,b){return String(a.hora).localeCompare(String(b.hora))});
-  var conf=aConferir(),venc=cobrancasG().filter(function(c){return c.status==='pendente'&&c.vencimento&&String(c.vencimento)<todayKey}),rec=itensRecepcao().filter(function(x){return x.k!=='semficha'}),nl=naoLidas();
-  var sv=semValor();
-  var nct=rec.filter(function(x){return x.k==='contrato'}).length,nass=rec.filter(function(x){return x.k==='assinatura'}).length;
-  P.hjTiles.replaceChildren.apply(P.hjTiles,tiles([
-    {l:'Sessões hoje',v:ses.length},{l:'Comprovantes a conferir',v:conf.length},{l:'Contratos a enviar',v:nct},{l:'Aguardando assinatura',v:nass},{l:'Cobranças vencidas',v:venc.length}]));
+/* ---- Hoje: página da profissional (Meus) e visão da clínica (Geral) ---- */
+function codsDe(pn){var m={},n=0,tem={};(S.d.agenda||[]).forEach(function(a){tem[a.codigo]=1;if(a.profissional===pn&&!m[a.codigo]){m[a.codigo]=1;n++}});return {m:m,n:n,tem:tem}}
+function hjAlvo(){var o=S.hjOutra?profPor(S.hjOutra):null;return o||(escopoMeus()?euProf():null)}
+function hjViva(a){return a.status!=='cancelada'&&a.status!=='reagendada'}
+function hjAbrirProf(p){S.hjOutra=p.nome;S.hjFiltro='tudo';renderHoje();window.scrollTo(0,0)}
+function hjVoltarGeral(){S.hjOutra='';S.hjFiltro='tudo';renderHoje();window.scrollTo(0,0)}
+function hjVerComoPaciente(p){
+  dialogo({titulo:p.nome,tipo:'info',corpo:[h('p',{class:'meta'},'É assim que o paciente vê esta apresentação.'),h('div',{class:'pf-topo'},avIni(p,72),h('div',{},h('b',{},p.crp?'CRP '+p.crp:'Profissional da Emotiss'))),
+    p.descricao?h('p',{class:'pf-desc'},p.descricao):h('p',{class:'meta'},'A apresentação ainda não foi preenchida. Use "Editar perfil" para escrever.')],botoes:[{t:'Fechar'}]});
+}
+function hjPerfil(p){
+  var servs=profServ(p);
+  return h('aside',{class:'hj-card hj-perfil','aria-label':'Perfil de '+p.nome},
+    h('div',{class:'hj-id'},avIni(p,88),h('h3',{},p.nome),h('p',{class:'meta'},p.crp?'CRP '+p.crp:'Profissional da Emotiss')),
+    h('div',{},h('p',{class:'hj-lb'},'Apresentação'),p.descricao?h('p',{class:'hj-tx'},p.descricao):h('p',{class:'meta'},'Ainda não preenchida.')),
+    h('div',{},h('p',{class:'hj-lb'},'Serviços que atende'),servs.length?h('div',{},servs.map(function(s){return h('span',{class:'hj-chip'},svcNome(s)||s)})):h('p',{class:'meta'},'Nenhum serviço marcado.')),
+    servs.length?h('div',{},h('p',{class:'hj-lb'},'Valor da sessão'),servs.map(function(s){var v=valorProf(p,s);return h('div',{class:'hj-val'},h('span',{},svcNome(s)||s),h('b',{},v?brl(v):'a definir'))})):null,
+    btn(S.eu===p.nome?'Editar meu perfil':'Editar perfil',function(){go('profissionais');setTimeout(function(){try{editarProf(p)}catch(e){}},80)},'primary'),
+    btn('Ver como o paciente vê',function(){hjVerComoPaciente(p)}));
+}
+function hjContaDia(pn,key){return (S.d.agenda||[]).filter(function(a){return a.data===key&&hjViva(a)&&(!pn||a.profissional===pn)}).length}
+function hjDias(){var seg=mondayOf(new Date()),o=[],i;for(i=0;i<7;i++)o.push(addDays(seg,i));return o}
+function hjSemana(pn){
+  return h('div',{class:'hj-wk',role:'group','aria-label':'Sessões por dia da semana'},hjDias().map(function(d){
+    var k=ymd(d),n=hjContaDia(pn,k);
+    return h('button',{type:'button',class:'hj-dy'+(k===todayKey?' on':''),'aria-label':wd(d)+', dia '+d.getDate()+': '+n+(n===1?' sessão':' sessões'),onclick:function(){go('agenda')}},h('span',{},wd(d)),h('b',{},n));
+  }));
+}
+function hjNivel(n){return n===0?'hj-n0':n<=3?'hj-n1':n<=5?'hj-n2':'hj-n3'}
+function hjMatriz(lista){
+  var dias=hjDias(),tot=dias.map(function(){return 0});
+  var cab=h('div',{class:'hj-mr'},h('span',{}),dias.map(function(d){return h('span',{class:'hj-mh'+(ymd(d)===todayKey?' on':'')},wd(d)+' '+d.getDate())}));
+  var linhas=lista.map(function(p){
+    return h('div',{class:'hj-mr'},h('button',{type:'button',class:'hj-mn',onclick:function(){hjAbrirProf(p)}},avIni(p,30),h('span',{},primeiroDe(p.nome))),
+      dias.map(function(d,i){var n=hjContaDia(p.nome,ymd(d));tot[i]+=n;return h('button',{type:'button',class:'hj-c '+hjNivel(n),'aria-label':p.nome+', '+wd(d)+': '+n,onclick:function(){go('agenda')}},String(n))}));
+  });
+  var rod=h('div',{class:'hj-mr hj-mt'},h('b',{},'Clínica toda'),tot.map(function(n){return h('b',{class:'hj-ct'},String(n))}));
+  return h('div',{class:'hj-card hj-mx'},cab,linhas,rod);
+}
+function hjCartao(p){
+  var hoje=(S.d.agenda||[]).filter(function(a){return a.data===todayKey&&hjViva(a)&&a.profissional===p.nome}).sort(function(a,b){return String(a.hora).localeCompare(String(b.hora))});
+  var agora=pad(new Date().getHours())+':'+pad(new Date().getMinutes());
+  var prox=hoje.filter(function(a){return String(a.hora)>=agora})[0];
+  var conf=hoje.filter(function(a){return a.status==='confirmada'}).length,ag=hoje.filter(function(a){return a.status==='agendada'}).length,t=hoje.length||1;
+  var aConf=(S.d.agenda||[]).filter(function(a){return a.profissional===p.nome&&a.status==='agendada'&&a.data>=todayKey}).length;
+  return h('button',{type:'button',class:'hj-card hj-pc',onclick:function(){hjAbrirProf(p)},'aria-label':'Abrir a página de '+p.nome},
+    h('div',{class:'hj-r'},avIni(p,48),h('div',{class:'hj-g'},h('b',{},p.nome),h('span',{class:'meta'},p.crp?'CRP '+p.crp:'')),h('span',{class:'hj-p'},hoje.length+(hoje.length===1?' sessão':' sessões'))),
+    h('div',{class:'hj-bar','aria-hidden':'true'},h('i',{style:'width:'+Math.round(conf/t*100)+'%;background:var(--ok)'}),h('i',{style:'width:'+Math.round(ag/t*100)+'%;background:var(--gold)'})),
+    h('span',{class:'meta'},(prox?'Próxima às '+prox.hora:hoje.length?'Sem mais sessões hoje':'Sem sessões hoje')+(aConf?' · '+aConf+' a confirmar':'')),
+    h('span',{class:'hj-ab'},'Abrir página'));
+}
+function hjFilaDe(p){
+  var k=p?codsDe(p.nome):null,ok=function(c){return !k||k.m[c]||!k.tem[c]};
+  var conf=aConferir().filter(function(c){return ok(c.codigo)});
+  var venc=cobrancasG().filter(function(c){return c.status==='pendente'&&c.vencimento&&String(c.vencimento)<todayKey&&ok(c.codigo)});
+  var rec=itensRecepcao().filter(function(x){return x.k!=='semficha'&&ok(x.p.codigo)});
+  var nl=(S.d.mensagens||[]).filter(function(m){return m.situacao==='nova'&&ok(m.codigo)}).length;
+  var sv=semValor().filter(function(x){return !p||x.prof===p.nome});
   var fila=[];
-  conf.forEach(function(c){fila.push({tg:'Comprovante',cod:c.codigo,tit:'Comprovante enviado · '+brl(c.valor)+(c.descricao?' · '+c.descricao:''),bs:[btn('Conferir',function(){S.fnFiltro='conferir';S.fnProf='';go('financeiro')},'primary small')]})});
-  if(nl)fila.push({tg:'Atualizações',tit:nl+(nl===1?' atualização nova':' atualizações novas')+' de pacientes',bs:[btn('Ler',function(){go('entrada')},'primary small')]});
-  rec.forEach(function(x){fila.push({tg:x.k==='contrato'?'Contrato a enviar':x.k==='assinatura'?'Aguardando assinatura':'Recepção',cod:x.p.codigo,nome:x.p.nome,tit:x.tit,bs:[x.k==='contrato'?btn('Gerar contrato',function(){irContrato(x.p.codigo);resolverRec(x,'contrato encaminhado')},'primary small'):btn('WhatsApp',function(){abrirModelos(x.p.codigo,x.tpl);resolverRec(x,'contato iniciado por WhatsApp')},'primary small')]})});
-  sv.forEach(function(x){fila.push({tg:'Cobrança',cod:x.codigo,tit:x.motivo,bs:[btn('Definir cobrança',function(){acaoCobrar(x.codigo,{desc:x.desc,prof:x.prof})},'primary small')]})});
-  venc.forEach(function(c){fila.push({tg:'Vencida',cod:c.codigo,tit:'Cobrança vencida em '+dbr(c.vencimento)+' · '+brl(c.valor),bs:[btn('Ver',function(){S.fnFiltro='pendente';S.fnProf='';go('financeiro')},'small')]})});
-  var mostrar=fila.slice(0,12);
-  P.hjFila.replaceChildren.apply(P.hjFila,mostrar.length?mostrar.map(function(f){
-    var pc=f.cod?pgDe(f.cod):null;
-    return h('article',{class:'obr obr-g'},obrTag(f.tg||'Pendente'),h('div',{class:'row'},h('div',{},pc?h('h3',{},linkPac(pc.codigo,nomeRico(pc.codigo,pc.nome))):null,h('p',{class:'meta'},f.tit)),h('div',{class:'actions'},f.bs)))
-  }).concat(fila.length>12?[h('p',{class:'meta'},'+ '+(fila.length-12)+' itens. Veja a lista completa em Recepção, Financeiro e Atualizações.')]:[]):[empty('Tudo em dia','Nada aguardando ação agora.')]);
-  P.hjSess.replaceChildren.apply(P.hjSess,[ses.length?h('ul',{class:'ag2-grid'},ses.map(sessaoItem)):empty('Sem sessões hoje','Nenhuma sessão marcada para hoje.')]);
+  conf.forEach(function(c){fila.push({cat:'fin',tg:'Comprovante',cod:c.codigo,tit:'Comprovante enviado · '+brl(c.valor)+(c.descricao?' · '+c.descricao:''),bs:[btn('Conferir',function(){S.fnFiltro='conferir';S.fnProf='';go('financeiro')},'primary small')]})});
+  if(nl)fila.push({cat:'ent',tg:'Atualizações',tit:nl+(nl===1?' atualização nova':' atualizações novas')+' de pacientes',bs:[btn('Ler',function(){go('entrada')},'primary small')]});
+  rec.forEach(function(x){fila.push({cat:'rec',tg:x.k==='contrato'?'Contrato a enviar':x.k==='assinatura'?'Aguardando assinatura':'Recepção',cod:x.p.codigo,nome:x.p.nome,tit:x.tit,bs:[x.k==='contrato'?btn('Gerar contrato',function(){irContrato(x.p.codigo);resolverRec(x,'contrato encaminhado')},'primary small'):btn('WhatsApp',function(){abrirModelos(x.p.codigo,x.tpl);resolverRec(x,'contato iniciado por WhatsApp')},'primary small')]})});
+  sv.forEach(function(x){fila.push({cat:'fin',tg:'Cobrança',cod:x.codigo,tit:x.motivo,bs:[btn('Definir cobrança',function(){acaoCobrar(x.codigo,{desc:x.desc,prof:x.prof})},'primary small')]})});
+  venc.forEach(function(c){fila.push({cat:'fin',tg:'Vencida',cod:c.codigo,tit:'Cobrança vencida em '+dbr(c.vencimento)+' · '+brl(c.valor),bs:[btn('Ver',function(){S.fnFiltro='pendente';S.fnProf='';go('financeiro')},'small')]})});
+  return {fila:fila,conf:conf,venc:venc,rec:rec,nl:nl};
+}
+function hjAcao(d){
+  var f=S.hjFiltro||'tudo',all=d.fila,n={rec:0,ent:0,fin:0};
+  all.forEach(function(x){n[x.cat]++});
+  var chips=[['tudo','Tudo',all.length],['rec','Recepção',n.rec],['ent','Atualizações',n.ent],['fin','Financeiro',n.fin]].map(function(c){
+    return h('button',{type:'button',class:'hj-fc'+(f===c[0]?' on':''),'aria-pressed':f===c[0]?'true':'false',onclick:function(){S.hjFiltro=c[0];renderHoje()}},c[1]+' '+c[2])});
+  var vis=all.filter(function(x){return f==='tudo'||x.cat===f}),mostrar=vis.slice(0,12);
+  var lista=h('div',{class:'list'},mostrar.length?mostrar.map(function(x){
+    var pc=x.cod?pgDe(x.cod):null;
+    return h('article',{class:'obr obr-g'},obrTag(x.tg||'Pendente'),h('div',{class:'row'},h('div',{},pc?h('h3',{},linkPac(pc.codigo,nomeRico(pc.codigo,pc.nome))):null,h('p',{class:'meta'},x.tit)),h('div',{class:'actions'},x.bs)))
+  }).concat(vis.length>12?[h('p',{class:'meta'},'+ '+(vis.length-12)+' itens. Veja a lista completa em Recepção, Financeiro e Atualizações.')]:[]):[empty('Tudo em dia','Nada aguardando ação agora.')]);
+  return [h('div',{class:'hj-sech'},h('h3',{},'Precisa de ação'),h('div',{class:'hj-chips'},chips)),lista,
+    h('div',{class:'hj-links'},btn('Abrir Recepção',function(){go('recepcao')},'small'),btn('Abrir Atualizações',function(){go('entrada')},'small'))];
+}
+function renderHoje(){
+  if(!P.hjBody)return;
+  var p=hjAlvo(),pn=p?p.nome:'',ehEu=p&&S.eu===p.nome;
+  var ags=(S.d.agenda||[]).filter(function(a){return hjViva(a)&&(!pn||a.profissional===pn)});
+  var ses=ags.filter(function(a){return a.data===todayKey}).sort(function(a,b){return String(a.hora).localeCompare(String(b.hora))});
+  var aConf=ags.filter(function(a){return a.status==='agendada'&&a.data>=todayKey}).length;
+  var d=hjFilaDe(p),T=[];
+  if(p){T=[{l:'Meus pacientes',v:codsDe(pn).n},{l:'Sessões hoje',v:ses.length},{l:'A confirmar',v:aConf,big:aConf>0},{l:'A conferir',v:d.conf.length,s:'comprovantes'}];
+    if(!ehEu)T[0].l='Pacientes';}
+  else{var atend={};ses.forEach(function(a){atend[a.profissional||'-']=1});
+    T=[{l:'Sessões hoje',v:ses.length},{l:'Profissionais atendendo',v:Object.keys(atend).length},{l:'A confirmar',v:aConf,big:aConf>0},{l:'Recepção',v:d.rec.length+d.nl}]}
+  var sessoes=[h('h3',{},'Sessões de hoje'),ses.length?h('ul',{class:'ag2-grid'},ses.map(sessaoItem)):empty('Sem sessões hoje','Nenhuma sessão marcada para hoje.')];
+  var topo=h('div',{class:'nt-head'},
+    !ehEu&&p?h('div',{class:'hj-back'},btn('‹ Voltar para Geral',hjVoltarGeral,'small'),h('span',{class:'meta'},'Você está vendo a página de '+p.nome+'.')):null,
+    h('h2',{},p?(ehEu?'Hoje · só os meus pacientes':'Hoje · '+primeiroDe(p.nome)):'Hoje · clínica toda'),
+    h('p',{class:'meta'},p?'Tudo desta página é filtrado por '+(ehEu?'você':primeiroDe(p.nome))+'. Cada linha leva direto ao item.':'Cada profissional tem a própria página. Aqui você vê o conjunto.'));
+  var tl=h('div',{class:'tiles'});tl.append.apply(tl,tiles(T));
+  var corpo;
+  if(p){
+    corpo=h('div',{class:'hj-cols'},hjPerfil(p),h('div',{class:'hj-main'},tl,
+      h('div',{class:'hj-sech'},h('h3',{},ehEu?'Minha semana':'Semana'),btn('Ver agenda completa',function(){go('agenda')},'small')),hjSemana(pn),
+      h('div',{class:'stack'},hjAcao(d)),h('div',{class:'stack'},sessoes)));
+  }else{
+    var lista=profsAtivos();
+    corpo=h('div',{class:'hj-main'},tl,
+      lista.length?h('div',{class:'hj-pcs'},lista.map(hjCartao)):empty('Nenhum profissional ativo','Cadastre profissionais em Clínica.'),
+      h('div',{class:'hj-sech'},h('h3',{},'Agenda da semana · clínica toda'),btn('Ver agenda completa',function(){go('agenda')},'small')),
+      lista.length?hjMatriz(lista):null,h('div',{class:'stack'},hjAcao(d)),h('div',{class:'stack'},sessoes));
+  }
+  P.hjBody.replaceChildren(topo,corpo);
 }
 
 /* ================= casca ================= */
@@ -5188,13 +5314,13 @@ function renderTabs(){
       var n=0;g.subs.forEach(function(x){var b=badgeDe(x[0]);if(typeof b==='number')n+=b});
       tabs.append(h('button',{class:'tab',type:'button',role:'tab','aria-selected':gAtual.id===g.id?'true':'false',onclick:function(){
         if(S.tab==='paciente_g'&&g.id==='pacientes')go('pacientes');
-        else go((S.ultSub&&S.ultSub[g.id])||g.subs[0][0])}},h('i',{class:'ti','aria-hidden':'true'},ico(g.ic,20)),h('span',{},g.label),n?h('span',{class:'badge'},n):null));
+        else go(g.id==='hoje'?'hoje':((S.ultSub&&S.ultSub[g.id])||g.subs[0][0]))}},h('i',{class:'ti','aria-hidden':'true'},ico(g.ic,20)),h('span',{},g.label),n?h('span',{class:'badge'},n):null));
     });
     if(sub){
-      var mostra=gAtual.subs.length>1&&S.tab!=='paciente_g';
+      var vH=gAtual.id==='hoje';var mostra=(vH?S.tab!=='hoje':gAtual.subs.length>1)&&S.tab!=='paciente_g';
       sub.hidden=!mostra;
-      sub.replaceChildren.apply(sub,mostra?gAtual.subs.map(function(x){var b=badgeDe(x[0]);
-        return h('button',{type:'button',class:'nt-tab'+(S.tab===x[0]?' on':''),role:'tab','aria-selected':S.tab===x[0]?'true':'false',onclick:function(){go(x[0])}},SUB_IC[x[0]]?ico(SUB_IC[x[0]],16):null,x[1],b?h('span',{class:'badge'},b):null)}):[]);
+      sub.replaceChildren.apply(sub,mostra?(vH?[h('button',{type:'button',class:'nt-tab',onclick:function(){go('hoje')}},'‹ Voltar para Hoje')]:gAtual.subs.map(function(x){var b=badgeDe(x[0]);
+        return h('button',{type:'button',class:'nt-tab'+(S.tab===x[0]?' on':''),role:'tab','aria-selected':S.tab===x[0]?'true':'false',onclick:function(){go(x[0])}},SUB_IC[x[0]]?ico(SUB_IC[x[0]],16):null,x[1],b?h('span',{class:'badge'},b):null)})):[]);
     }
     var n2=pendenciasG();document.title=(n2?'('+n2+') ':'')+'SiAGE | Sistema de Agendamento e Gestão Emotiss';
   }else{
