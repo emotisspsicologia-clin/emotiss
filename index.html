@@ -1980,10 +1980,13 @@ async function salvarFotoP(u){
   catch(e){if(!srvAntigo(e))falha(e)}
 }
 function escolherFotoP(){
-  var inp=h('input',{type:'file',accept:'image/*',hidden:true});
+  var velho=document.getElementById('foto-p');if(velho)velho.remove();
+  /* fora da tela em vez de hidden: alguns navegadores de celular ignoram o clique em campo oculto */
+  var inp=h('input',{id:'foto-p',type:'file',accept:'image/*',tabindex:'-1','aria-hidden':'true',style:'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0'});
   inp.addEventListener('change',async function(){
-    var f=inp.files[0];inp.remove();if(!f)return;
+    var f=inp.files[0];if(!f)return;
     try{var u=await reduzirFoto(f);await salvarFotoP(u)}catch(e){toast(e.message,'Atenção')}
+    finally{inp.remove()}
   });
   document.body.append(inp);inp.click();
 }
@@ -4047,21 +4050,20 @@ function renderDisp(){
 /* ================= PROFISSIONAIS ================= */
 function reduzirFoto(f){
   return new Promise(function(ok,fail){
-    if(!f||!/^image\//.test(f.type))return fail(new Error('Escolha um arquivo de imagem.'));
-    var r=new FileReader();r.onerror=function(){fail(new Error('Não foi possível ler a imagem.'))};
-    r.onload=function(){
-      var img=new Image();img.onerror=function(){fail(new Error('Imagem inválida.'))};
-      img.onload=function(){
-        var w=240,c=document.createElement('canvas');c.width=c.height=w;var x=c.getContext('2d');
-        var m=Math.min(img.width,img.height),sx=(img.width-m)/2,sy=(img.height-m)/2;
-        x.fillStyle='#fff';x.fillRect(0,0,w,w);x.drawImage(img,sx,sy,m,m,0,0,w,w);
-        var q=.8,u=c.toDataURL('image/jpeg',q);
-        while(u.length>44000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}
-        if(u.length>44000)fail(new Error('Imagem muito detalhada. Tente outra.'));else ok(u);
-      };
-      img.src=r.result;
+    /* alguns celulares entregam a foto sem informar o tipo: nesse caso, deixa a leitura da imagem decidir */
+    if(!f||(f.type&&!/^image\//.test(f.type)))return fail(new Error('Escolha um arquivo de imagem.'));
+    var url=URL.createObjectURL(f),img=new Image();
+    img.onerror=function(){URL.revokeObjectURL(url);fail(new Error('Este formato de foto não abriu neste aparelho. Tente uma foto em JPG ou PNG, ou uma captura de tela da foto.'))};
+    img.onload=function(){
+      var w=240,c=document.createElement('canvas');c.width=c.height=w;var x=c.getContext('2d');
+      var m=Math.min(img.width,img.height),sx=(img.width-m)/2,sy=(img.height-m)/2;
+      x.fillStyle='#fff';x.fillRect(0,0,w,w);x.drawImage(img,sx,sy,m,m,0,0,w,w);
+      URL.revokeObjectURL(url);
+      var q=.8,u=c.toDataURL('image/jpeg',q);
+      while(u.length>44000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}
+      if(u.length>44000)fail(new Error('Imagem muito detalhada. Tente outra.'));else ok(u);
     };
-    r.readAsDataURL(f);
+    img.src=url;
   });
 }
 function buildProfissionais(){
