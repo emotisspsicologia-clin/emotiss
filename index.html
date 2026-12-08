@@ -3230,6 +3230,14 @@ function trilha(b){
 }
 function guia(b,txt){return h('p',{class:'guide'},h('b',{},'Passo '+(b.passo+1)+' de '+PASSOS.length+' · '),txt)}
 function nav(voltar,avancar){return h('div',{class:'wiz-nav'},voltar||h('span',{}),avancar)}
+/* o que o paciente marcou na ficha ("O que você procura?" e "Modalidade preferida") */
+function prefFicha(){
+  var f=S.d.ficha;if(!f||!f.dados)return null;
+  var d;try{d=JSON.parse(f.dados)}catch(e){return null}
+  var q=String(d.servico||'').toLowerCase(),id=/neuro/.test(q)?'neuropsicologica':/psicoterap/.test(q)?'psicoterapia':'';
+  if(!id||!svcs().some(function(x){return x.id===id}))return null;
+  return {servico:id,mod:d.modalidade==='Online'?'Online':d.modalidade==='Presencial'?'Presencial':''};
+}
 function renderBooking(){
   var b=S.bk,lista=svcs(),sv=lista.filter(function(s){return s.id===b.servico})[0];
   if(!sv&&b.passo>1)b.passo=1;
@@ -3257,13 +3265,19 @@ function renderBooking(){
           btn('Preencher ficha agora',function(){go('ficha')},'primary'))));
     return;
   }
+  /* serviço e modalidade já vêm marcados conforme o que o paciente escolheu na ficha (uma vez por agendamento) */
+  if(!b.servico&&!b.prefFicha){
+    b.prefFicha=1;var pf=prefFicha();
+    if(pf){var s2=lista.filter(function(x){return x.id===pf.servico})[0],lp2=profsDe(pf.servico);
+      if(s2){b.servico=s2.id;sv=s2;b.mod=s2.modalidades.length===1?s2.modalidades[0]:(s2.modalidades.indexOf(pf.mod)>=0?pf.mod:'');b.prof=lp2.length===1?lp2[0].nome:'';b.pre=1}}
+  }
   var kids=[];
   kids.push(trilha(b));
   P.bkConfirm=null;
   var slots=sv?S.slots[chaveSlots(b)]:null,pronto=slots&&slots!=='carregando';
 
   if(b.passo===1){
-    kids.push(guia(b,'Escolha o serviço desejado'+(sv&&sv.modalidades.length>1?' e como prefere ser atendido.':'.')));
+    kids.push(guia(b,(b.pre?'Já marcamos o que você informou na ficha; se quiser, é só trocar. ':'')+'Escolha o serviço desejado'+(sv&&sv.modalidades.length>1?' e como prefere ser atendido.':'.')));
     kids.push(h('div',{class:'svc-grid'},lista.map(function(s){
       return h('button',{type:'button',class:'svc'+(s.id===b.servico?' sel':''),'aria-pressed':s.id===b.servico?'true':'false',onclick:function(){escolherServico(s.id);dica('Serviço selecionado: '+s.nome)}},
         h('strong',{},s.nome),h('span',{class:'body'},s.descricao),
