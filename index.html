@@ -1694,6 +1694,10 @@ body.mpac .acolhe .dlg-a .btn:not(.primary){background:#F4EFE5;border-color:#F4E
 @media (max-width:640px){body.mpac .dlg-ov.acolhe{justify-content:flex-end;padding:10px}}
 @media (prefers-reduced-motion:reduce){body.mpac .acolhe .dlg-ic{animation:none;box-shadow:0 0 0 10px color-mix(in srgb,var(--s) 45%,transparent)}}
 @media (prefers-color-scheme:dark){body.mpac .dlg-ov.acolhe .dlg{background:var(--surface)}body.mpac .acolhe .dlg-a .btn:not(.primary){background:var(--surface-2);border-color:var(--line);color:var(--fg)}}
+.fvx-hist{margin-top:22px;border-top:2px dashed var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.fvx-old{border:1px solid #bdbdbd;border-radius:14px;background:#ececec;color:#444;padding:12px 14px}
+.fvx-old summary{cursor:pointer;display:flex;flex-direction:column;gap:2px}.fvx-old[open] summary{margin-bottom:12px}
+.fvx-cinza{filter:grayscale(1);opacity:.6;margin-top:10px}
 </style>
 </head>
 <body>
@@ -2923,7 +2927,18 @@ function editorEmail(p,fecha){
 }
 
 function abrirEmailPopup(p){var fecha;fecha=dialogo({titulo:'E-mail e avisos · '+p.nome,corpo:[editorEmail(p,function(){fecha()})],botoes:[]})}
-function verFichaG(codigo){var p=pgDe(codigo),fi=(S.d.fichas||[]).filter(function(x){return x.codigo===codigo})[0];if(!p||!fi){toast('Este paciente ainda não enviou a ficha.');return}dialogo({titulo:'Ficha · '+p.nome,largo:true,corpo:[fichaView(fi)],botoes:[]})}
+function verFichaG(codigo){var p=pgDe(codigo),fi=(S.d.fichas||[]).filter(function(x){return x.codigo===codigo})[0];if(!p||!fi){toast('Este paciente ainda não enviou a ficha.');return}dialogo({titulo:'Ficha · '+p.nome,largo:true,corpo:[fichaView(fi),fichasAntigasView(codigo)],botoes:[]})}
+function dataHoraBr(iso){try{var d=new Date(iso),f={timeZone:'America/Sao_Paulo'};return d.toLocaleDateString('pt-BR',f)+' às '+d.toLocaleTimeString('pt-BR',f)}catch(e){return ''}}
+function fichasAntigasView(codigo){
+  var l=(S.d.fichasAntigas||[]).filter(function(x){return x.codigo===codigo}).sort(function(a,b){return String(b.substituidaEm).localeCompare(String(a.substituidaEm))});
+  if(!l.length)return null;
+  return h('div',{class:'fvx-hist'},h('h4',{},'Fichas substituídas ('+l.length+')'),l.map(function(r){
+    var corpo=fichaView({dados:r.dados,criadoEm:r.preenchidaEm},true);
+    return h('details',{class:'fvx-old'},h('summary',{},h('b',{},'INVÁLIDA · substituída em '+dataHoraBr(r.substituidaEm)),h('small',{},'Preenchida em '+dataHoraBr(r.preenchidaEm))),
+      isHttp(r.arquivoUrl)?h('p',{},h('a',{class:'btn small',href:r.arquivoUrl,target:'_blank',rel:'noopener noreferrer'},'Abrir PDF na pasta do paciente')):h('p',{class:'meta'},'A cópia em PDF ainda não foi salva na pasta do paciente.'),
+      h('div',{class:'fvx-cinza'},corpo));
+  }));
+}
 function buildMateriais(){
   var el=h('section',{class:'stack',role:'tabpanel'});
   var f={};
@@ -3725,7 +3740,7 @@ function socialCalc(d){
 }
 /* ordem e rótulos para a gestão ler a ficha */
 function fichaFlat(fs,out){fs.forEach(function(f){if(f.row)return fichaFlat(f.row,out);if(f.k)out.push(f);['resp','dt','rec','sub'].forEach(function(n){if(f[n])fichaFlat(f[n],out)})});return out}
-function fichaView(fi){
+function fichaView(fi,antiga){
   var d={};try{d=JSON.parse(fi.dados||'{}')}catch(e){}
   var secs=[],tot=0;
   SEC.forEach(function(sc,n){
@@ -3745,7 +3760,7 @@ function fichaView(fi){
   if(/sofrimento intenso/.test(d.urgencia||''))chips.push(h('span',{class:'fvx-c al'},'Urgência alta'));
   if(d.lim_financeiro==='SIM')chips.push(h('span',{class:'fvx-c wr'},'Valor reduzido'));
   var kids=[h('div',{class:'fvx-h'},chips)];
-  if(S.modo==='gestao'){var sc2=socialCalc(d);if(sc2)kids.push(h('section',{class:'fvx-s dest'},h('h4',{},'Triagem do valor reduzido (sugestão)'),h('dl',{class:'fvx-g'},
+  if(S.modo==='gestao'&&!antiga){var sc2=socialCalc(d);if(sc2)kids.push(h('section',{class:'fvx-s dest'},h('h4',{},'Triagem do valor reduzido (sugestão)'),h('dl',{class:'fvx-g'},
     h('div',{class:'fvx-i'},h('dt',{},'Renda per capita'),h('dd',{},sc2.pc)),h('div',{class:'fvx-i wide'},h('dt',{},'Faixa sugerida'),h('dd',{},sc2.faixa)))))}
   return h('div',{class:'fvx'},kids.concat(secs.length?secs:[h('p',{class:'meta'},'Ficha vazia.')]));
 }
@@ -3855,7 +3870,7 @@ function buildFicha(){
     h('p',{class:'meta'},'Dúvidas? Fale conosco pelos canais oficiais. WhatsApp: (31) 98837-4248 · E-mail: emotiss.psicologia@gmail.com'),
     h('div',{class:'soc'},h('a',{class:'btn primary',href:'https://wa.me/5531988374248',target:'_blank',rel:'noopener noreferrer'},'WhatsApp'),
       h('a',{class:'btn',href:'https://www.instagram.com/emotiss.psicologia/',target:'_blank',rel:'noopener noreferrer'},'Instagram'),
-      btn('Ver minha ficha',function(){verFichaPopup()},'primary'),btn('Atualizar minha ficha',function(){P.fxEdit=true;P.fxRender()},'')));
+      btn('Ver minha ficha',function(){verFichaPopup()},'primary'),btn('Atualizar minha ficha',function(){dialogo({titulo:'Atualizar a sua ficha?',icone:'clip',corpo:[h('p',{},'O novo preenchimento substituirá a ficha antiga, que deixará de valer.'),h('p',{},'A versão anterior fica guardada pela clínica. Suas respostas atuais já virão preenchidas: altere o que mudou e confirme o consentimento.')],botoes:[{t:'Continuar e atualizar',cls:'primary',fn:function(){preencheAtual();P.fxEdit=true;P.fxRender();mostra(cur,true)}},{t:'Manter como está'}]})},'')));
   P.fxTools=h('aside',{class:'card ft-card',hidden:true});
   el.append(h('div',{class:'fx-cols'},okc,P.fxTools),intro,prog,form);
 
@@ -3952,6 +3967,23 @@ function buildFicha(){
     try{var r=JSON.parse(localStorage.getItem(RK())||'null');if(!r||!r.d)return;
       Object.keys(r.d).forEach(function(n){form.querySelectorAll('[name="'+n+'"]').forEach(function(x){if(x.type==='radio'||x.type==='checkbox')x.checked=x.value===r.d[n];else x.value=r.d[n];if(x.closest('.f[data-k="soc_cad_arq"]'))x.dispatchEvent(new Event('input'));tick(x)})});
       refresh();cur=Math.min(+r.s||0,STEPS.length-1)}catch(x){}
+  }
+  /* atualização: começa com as respostas da ficha atual; os consentimentos são marcados de novo */
+  function preencheAtual(){
+    var a={};try{a=JSON.parse((S.d.ficha&&S.d.ficha.dados)||'{}')}catch(e){}
+    clearTimeout(tm);form.reset();cur=0;
+    Object.keys(a).forEach(function(n){
+      if(n==='lgpd'||n==='soc_aceite')return;
+      form.querySelectorAll('[name="'+n+'"]').forEach(function(x){
+        if(x.type==='file')return;
+        if(x.type==='radio'||x.type==='checkbox')x.checked=x.value===a[n];else x.value=a[n];
+        if(x.closest('.f[data-k="soc_cad_arq"]'))x.dispatchEvent(new Event('input'));
+        tick(x);
+      });
+    });
+    refresh();
+    restaura(); /* se havia uma atualização começada e não enviada, ela prevalece */
+    P.fxPre=1;
   }
   function preSocial(){if(!PRE_SOCIAL)return;var c=form.querySelector('[name="lim_financeiro"]');if(c&&!c.checked){c.checked=true;refresh()}PRE_SOCIAL=false;try{sessionStorage.removeItem('siage-social')}catch(e){}}
   function prefill(){var p=S.d.perfil||{},men=val('titular')===TIT[2];[['email',p.email],['telefone',p.telefone],['paciente',men?'':p.nome,1],['resp_nome',men?p.nome:'',1]].forEach(function(x){var i=form.querySelector('[name="'+x[0]+'"]');if(i&&!i.value&&x[1]){i.value=x[2]?String(x[1]).replace(/\s*\(.*?\)/g,''):String(x[1]);var m=i.dataset.mask;if(m&&MASK[m])i.value=MASK[m](i.value);tick(i)}})}
