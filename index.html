@@ -1980,9 +1980,17 @@ async function salvarFotoP(u){
   catch(e){if(!srvAntigo(e))falha(e)}
 }
 function escolherFotoP(){
+  /* pergunta a origem; cada botão abre o seletor no próprio toque (exigência dos navegadores) */
+  dialogo({titulo:'De onde vem a foto?',tipo:'info',corpo:[h('p',{},'Escolha como deseja adicionar a sua foto.')],botoes:[
+    {t:'Tirar foto agora',cls:'primary',fn:function(){abrirFotoP({accept:'image/*',capture:'user'})}},
+    {t:'Galeria de fotos',fn:function(){abrirFotoP({accept:'image/*'})}},
+    {t:'Arquivos do aparelho',fn:function(){abrirFotoP({})}},
+    {t:'Cancelar'}]});
+}
+function abrirFotoP(origem){
   var velho=document.getElementById('foto-p');if(velho)velho.remove();
   /* fora da tela em vez de hidden: alguns navegadores de celular ignoram o clique em campo oculto */
-  var inp=h('input',{id:'foto-p',type:'file',accept:'image/*',tabindex:'-1','aria-hidden':'true',style:'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0'});
+  var inp=h('input',{id:'foto-p',type:'file',accept:origem.accept,capture:origem.capture,tabindex:'-1','aria-hidden':'true',style:'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0'});
   inp.addEventListener('change',async function(){
     var f=inp.files[0];if(!f)return;
     try{var u=await reduzirFoto(f);await salvarFotoP(u)}catch(e){toast(e.message,'Atenção')}
