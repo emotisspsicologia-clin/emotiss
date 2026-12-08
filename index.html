@@ -3373,7 +3373,7 @@ function renderBooking(){
     kids.push(h('div',{class:'svc-grid'},lista.map(function(s){
       return h('button',{type:'button',class:'svc'+(s.id===b.servico?' sel':''),'aria-pressed':s.id===b.servico?'true':'false',onclick:function(){escolherServico(s.id);dica('Serviço selecionado: '+s.nome)}},
         h('strong',{},s.nome),h('span',{class:'body'},s.descricao),
-        h('span',{class:'kv'},h('b',{},'Valor: '),s.valor),
+        h('span',{class:'kv'},h('b',{},'Valor: '),valorSvcTxt(s)),
         h('span',{class:'kv'},h('b',{},'Profissional: '),profsDe(s.id).map(function(p){return p.nome}).join(', ')||s.profissional||'Definido pela clínica'),
         h('span',{class:'kv'},h('b',{},'Duração: '),s.duracao+' min'),
         h('span',{class:'kv'},h('b',{},'Modalidade: '),s.modalidades.length>1?s.modalidades.join(' ou '):'somente '+s.modalidades[0].toLowerCase()));
@@ -3414,7 +3414,7 @@ function renderBooking(){
     kids.push(guia(b,'Confira os dados e confirme o aceite.'));
     var linha=function(l,v){return [h('dt',{},l),h('dd',{},v)]};
     kids.push(h('dl',{class:'fv resumo'},
-      linha('Serviço',bkAl()?AL_NOME+' ('+sv.nome+')':sv.nome),linha('Valor',bkAl()?'Sem cobrança':sv.valor),linha('Profissional',b.prof||sv.profissional||'Definido pela clínica'),
+      linha('Serviço',bkAl()?AL_NOME+' ('+sv.nome+')':sv.nome),linha('Valor',bkAl()?'Sem cobrança':valorSvcTxt(sv,b.prof)),linha('Profissional',b.prof||sv.profissional||'Definido pela clínica'),
       linha('Duração',bkAl()?'Até '+AL_MIN+' min':sv.duracao+' min'),linha('Modalidade',b.mod),linha('Data',longDay(b.data)),linha('Horário',b.hora),linha('Dia e horário fixos',b.fixo?'Sim: toda '+CT_DIAS[(parse(b.data).getDay()+6)%7].toLowerCase()+' às '+b.hora:'Não, apenas esta sessão')));
     kids.push(h('div',{class:'actions'},btn('Alterar serviço',function(){b.passo=1;renderBooking()},'small pillb'),btn('Alterar dia e horário',function(){b.passo=2;renderBooking()},'small pillb')));
     var chk=h('input',{id:'bk-aceite',type:'checkbox'});chk.checked=b.aceite;
@@ -4230,6 +4230,17 @@ function buildProfissionais(){
 }
 function valoresLimpos(f){var o={};f.sel.forEach(function(id){var v=String(f.valores[id]||'').trim();if(v)o[id]=v});return o}
 function valorProf(p,sid){var m={};try{m=JSON.parse(p.valores||'{}')}catch(e){}return m[sid]||''}
+/* valores são guardados como texto em reais (ex.: "150,00"); converte para número sem virar NaN */
+function numVal(v){var t=String(v==null?'':v).trim();if(!t)return 0;var n=t.indexOf(',')>=0?Number(t.replace(/\./g,'').replace(',','.')):Number(t);return isFinite(n)&&n>0?n:0}
+function valorFmt(v){var n=numVal(v);return n?brl(n):'a definir'}
+/* valor mostrado ao paciente: vem do cadastro de cada profissional; se o serviço tem mais de um, mostra a faixa */
+function valorSvcTxt(s,profNome){
+  var lista=profNome?profsAtivos().filter(function(p){return p.nome===profNome}):profsDe(s.id);
+  var vs=lista.map(function(p){return numVal(valorProf(p,s.id))}).filter(Boolean).sort(function(a,b){return a-b});
+  var fim=s.id==='neuropsicologica'?'':' por sessão';
+  if(vs.length){var a=vs[0],b=vs[vs.length-1];return a===b?brl(a)+fim:'de '+brl(a)+' a '+brl(b)+fim}
+  var t=String(s.valor||'');return !t||/000,00/.test(t)?'Informado pela clínica':t;
+}
 function renderProfSvc(){
   var f=P.pf;if(!f)return;
   f.svc.replaceChildren.apply(f.svc,svcs().map(function(sv){
@@ -5041,7 +5052,7 @@ function hjPerfil(p){
     h('div',{class:'hj-id'},avIni(p,88),h('h3',{},p.nome),h('p',{class:'meta'},p.crp?'CRP '+p.crp:'Profissional da Emotiss')),
     h('div',{},h('p',{class:'hj-lb'},'Apresentação'),p.descricao?h('p',{class:'hj-tx'},p.descricao):h('p',{class:'meta'},'Ainda não preenchida.')),
     h('div',{},h('p',{class:'hj-lb'},'Serviços que atende'),servs.length?h('div',{},servs.map(function(s){return h('span',{class:'hj-chip'},svcNome(s)||s)})):h('p',{class:'meta'},'Nenhum serviço marcado.')),
-    servs.length?h('div',{},h('p',{class:'hj-lb'},'Valor da sessão'),servs.map(function(s){var v=valorProf(p,s);return h('div',{class:'hj-val'},h('span',{},svcNome(s)||s),h('b',{},v?brl(v):'a definir'))})):null,
+    servs.length?h('div',{},h('p',{class:'hj-lb'},'Valor da sessão'),servs.map(function(s){var v=valorProf(p,s);return h('div',{class:'hj-val'},h('span',{},svcNome(s)||s),h('b',{},valorFmt(v)))})):null,
     btn(S.eu===p.nome?'Editar meu perfil':'Editar perfil',function(){go('profissionais');setTimeout(function(){try{editarProf(p)}catch(e){}},80)},'primary'),
     btn('Ver como o paciente vê',function(){hjVerComoPaciente(p)}));
 }
