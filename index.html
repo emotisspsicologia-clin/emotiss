@@ -1781,6 +1781,25 @@ body.mpac .acolhe .dlg-a .btn:not(.primary){background:#F4EFE5;border-color:#F4E
 .nt-act{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .nt-act:empty{display:none}
 @media (max-width:560px){.nt{grid-template-columns:36px 1fr;gap:12px;padding:14px}.nt-ic{width:36px;height:36px}.nt-ic .ico{width:18px;height:18px}.nt-when{margin-left:0;flex-basis:100%}}
+
+.ft-pend{margin:12px 0 4px;padding:12px 14px;border:1.5px solid var(--warm);border-radius:var(--r-card);background:color-mix(in srgb,var(--warm) 10%,var(--surface));display:grid;gap:8px}
+.ft-pi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.ft-pi>span{font-weight:600}
+.ft-env{margin:14px 0 0;display:grid;gap:6px}.ft-env .ft-ei{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.88rem;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-ctl)}
+
+/* ===== Início: próxima sessão e ficha lado a lado ===== */
+.ini-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.ini-duo>.tile.big{grid-column:auto;justify-content:center;gap:4px;padding:20px 22px}
+.ini-cal{margin-top:12px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.82rem;font-weight:600;color:inherit;background:color-mix(in srgb,var(--c-white) 16%,transparent);border:0;border-radius:var(--r-pill);padding:7px 14px;cursor:pointer}
+.ini-cal:hover{background:color-mix(in srgb,var(--c-white) 26%,transparent)}
+.ini-ficha{display:flex;flex-direction:column;gap:10px;justify-content:center;background:var(--surface);border:1.5px solid var(--c-gold);border-radius:var(--r-card);padding:20px 22px;box-shadow:0 2px 10px color-mix(in srgb,var(--c-ink) 5%,transparent)}
+.ini-fh{display:flex;align-items:center;gap:10px}.ini-fh .ico{color:var(--c-gold)}.ini-fh h3{margin:0;font-size:1.1rem}
+.ini-ficha .meta{margin:0}
+.ini-chips{display:flex;flex-wrap:wrap;gap:6px}.ini-chips span{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;color:var(--muted);background:color-mix(in srgb,var(--muted) 10%,var(--surface));border-radius:var(--r-pill);padding:4px 10px}
+.ini-ficha .btn{align-self:flex-start}
+.ini-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.ini-duo{grid-template-columns:1fr}.ini-ficha .btn{align-self:stretch}}
+.ini-ficha.fx-pend{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px;background:var(--surface);border:1.5px solid var(--c-gold);padding:20px 22px}.ini-ficha.fx-pend[hidden]{display:none}.fx-duo[hidden]{display:none}
+@media (max-width:640px){.ini-ficha.fx-pend{padding:16px}}
 </style>
 </head>
 <body>
@@ -1883,7 +1902,7 @@ function dialogo(o){
   if(acolhe)ov.classList.add('acolhe');
   var glifo=o.icone?ico(o.icone,34):{ok:'✓',alerta:'!',info:'i'}[tipo];
   var box=h('div',{class:'dlg t-'+tipo+(o.largo?' largo':'')},h('div',{class:'dlg-h'},h('span',{class:'dlg-ic','aria-hidden':'true'},glifo),h('div',{class:'dlg-ht'},h('span',{class:'dlg-eb'},'Emotiss'),h('h3',{},String(titulo).replace(/\s*✓\s*$/,''))),h('button',{type:'button',class:'dlg-x','aria-label':'Fechar',onclick:function(){fecha()}},'✕')),h('div',{class:'dlg-b stack'},o.corpo||[]),
-    h('div',{class:'dlg-a'},(botoes||[]).map(function(b){return btn(b.t,function(){fecha();if(b.fn)b.fn()},(b.cls||'')+' pillb',b.off?{disabled:true}:null)})));
+    h('div',{class:'dlg-a'},(botoes||[]).map(function(b){return btn(b.t,function(){if(!b.keep)fecha();if(b.fn)b.fn()},(b.cls||'')+' pillb',b.off?{disabled:true}:null)})));
   ov.append(box);if(false&&(o.largo||!(o.botoes&&o.botoes.length)))ov.append(h('button',{type:'button',class:'dlg-fab',onclick:function(){fecha()}},'✕ Fechar'));
   ov.addEventListener('click',function(e){if(e.target===ov)fecha()});document.addEventListener('keydown',esc);document.body.append(ov);
   var f=box.querySelector('.dlg-a button.primary:not([disabled])')||box.querySelector('.dlg-a button')||box.querySelector('.dlg-x');if(f)f.focus();
@@ -2065,8 +2084,8 @@ function meuTerapeuta(){
 }
 function perfilTerapeuta(t,ref){
   var pr=ref?proxSessao(S.codigo):null;
-  dialogo({titulo:'Sua profissional',tipo:'info',corpo:[h('div',{class:'pf-topo pf'},avIni(t,80),h('div',{},h('b',{class:'pf-nome'},t.nome),h('span',{class:'pf-crp'},t.crp?'CRP '+t.crp:'Profissional da Emotiss'),pr?h('p',{class:'meta'},'Próximo encontro: '+longDay(pr.data)+' às '+pr.hora):h('p',{class:'meta'},'Sem encontro marcado agora.'))),
-    t.descricao?h('p',{class:'pf-desc'},t.descricao):h('p',{class:'meta'},'A apresentação desta profissional ainda não foi preenchida.')],
+  dialogo({titulo:seuProf(t)+' profissional',tipo:'info',corpo:[h('div',{class:'pf-topo pf'},avIni(t,80),h('div',{},h('b',{class:'pf-nome'},t.nome),h('span',{class:'pf-crp'},t.crp?'CRP '+t.crp:'Profissional da Emotiss'),pr?h('p',{class:'meta'},'Próximo encontro: '+longDay(pr.data)+' às '+pr.hora):h('p',{class:'meta'},'Sem encontro marcado agora.'))),
+    t.descricao?h('p',{class:'pf-desc'},t.descricao):h('p',{class:'meta'},'A apresentação '+profGen(t,'deste','desta')+' profissional ainda não foi preenchida.')],
     botoes:[{t:'Falar pelo WhatsApp',cls:'primary',fn:function(){window.open(waUrl('Olá! Sou '+(primeiroNome()||'paciente')+' e gostaria de falar com '+primeiroDe(t.nome)+'.'),'_blank','noopener')}},{t:'Fechar'}]});
 }
 function renderVinculo(){
@@ -2257,12 +2276,13 @@ function avisoRef(){return S.avRef!=null?S.avRef:((S.d.perfil&&S.d.perfil.vistoE
 function avisoNovo(a){return (a.criadoEm||'')>avisoRef()}
 function novosAvisos(){return avPend()}
 /* ---- avisos do paciente: cada um leva à aba certa e é resolvido ---- */
-var AV_ACAO={sessao:['Ver minhas sessões','sessoes'],documento:['Abrir Documentos','docs'],material:['Abrir Documentos','docs'],contrato:['Enviar contrato assinado','contratos'],pagamento:['Ir para Pagamentos','pagamentos'],ficha:['Ver minha ficha','ficha']};
+var AV_ACAO={sessao:['Ver minhas sessões','sessoes'],documento:['Abrir Documentos','docs'],material:['Abrir Documentos','docs'],contrato:['Enviar contrato assinado','contratos'],pagamento:['Ir para Pagamentos','pagamentos'],ficha:['Ver minha ficha','ficha'],ferramenta:['Responder agora','ficha']};
 function avAcao(a){return AV_ACAO[a.tipo]||null}
 function avTab(a){var x=avAcao(a);return x?x[1]:null}
 function avEst(a){var l=S.d.avisosEstado||[];for(var i=0;i<l.length;i++)if(l[i].chave===a.id)return l[i];return null}
-function avAcionavel(a){return a.tipo==='contrato'||(a.tipo==='pagamento'&&/cobran[çc]as? dispon|não aceito/i.test(a.titulo||''))}
+function avAcionavel(a){return a.tipo==='contrato'||a.tipo==='ferramenta'||(a.tipo==='pagamento'&&/cobran[çc]as? dispon|não aceito/i.test(a.titulo||''))}
 function avAuto(a){
+  if(a.tipo==='ferramenta')return ferrPend().length?null:'Ferramenta enviada';
   if(a.tipo==='contrato'){
     var ms=(S.d.materiais||[]).filter(function(m){return m.categoria==='contrato'});
     var base=function(t){return String(t||'').replace(/\s*\(\d.{0,2}via\)/,'').trim()};
@@ -2969,6 +2989,16 @@ function renderRecepcao(){
     return h('article',{class:'item feito'},h('div',{class:'row'},h('h3',{},linkPac(x.p.codigo,nomeRico(x.p.codigo,x.p.nome))),h('span',{class:'pill confirmada'},'✓ '+((e&&e.resolucao)||'Resolvido'))),h('p',{class:'meta'},x.tit),h('div',{class:'actions'},btn('Reabrir',function(){rsSet(x.chave,'aberta','')},'small')))}))));
 }
 /* profissionais que atendem o paciente (pela agenda): quem tem a próxima sessão vem primeiro, depois os mais recentes */
+var FEM_EXTRA=['ingrid','beatriz','raquel','isabel','carmen','miriam','ruth','sarah','rachel','liz','iris','thais','thaís','mirian','abigail','estér','ester','lais','laís','nazare','nazaré','rute'];
+var MASC_A=['luca','joshua','nicola','kaua','kauã','jota','sasha'];
+function generoProf(p){
+  var g=String(p&&p.genero||'').toLowerCase().charAt(0);if(g==='f'||g==='m')return g;
+  var n=String(p&&p.nome||'').trim().split(/\s+/)[0].toLowerCase();
+  if(!n)return 'm';if(FEM_EXTRA.indexOf(n)>=0)return 'f';if(MASC_A.indexOf(n)>=0)return 'm';
+  return /a$/.test(n)?'f':'m';
+}
+function seuProf(p){return generoProf(p)==='f'?'Sua':'Seu'}
+function profGen(p,m,f){return generoProf(p)==='f'?f:m}
 function profsDoPac(cod){
   var hoje=todayKey,ags=(S.d.agenda||[]).filter(function(a){return a.codigo===cod&&a.profissional&&a.status!=='cancelada'&&a.status!=='reagendada'});
   var fut=ags.filter(function(a){return a.data>=hoje}).sort(function(a,b){return (a.data+a.hora).localeCompare(b.data+b.hora)});
@@ -3146,7 +3176,7 @@ function itemAtualizacao(m){
   return h('article',{class:'item at at-'+(feita?'feito':(m.tipo||'x'))+(nova?' unread':'')+(feita?' feito':'')},
     h('header',{class:'at-h'},avIni({nome:nm},40),
       h('div',{class:'at-id'},h('h3',{},nomeRico(m.codigo,nm)),h('p',{class:'at-sub'},h('span',{class:'at-tipo'},ico(atIco({tipo:m.tipo}),13),rot),h('span',{class:'at-qd'},brDate(m.criadoEm)+(horaDe(m.criadoEm)?' · '+horaDe(m.criadoEm):'')))),
-      h('div',{class:'actions at-st'},h('span',{class:'pill '+(feita?'confirmada':nova?'nova':'tag')},feita?'✓ Resolvida':nova?'Nova':'Lida'),m.tipo==='material'&&rsFeito('salvo:'+m.id)?h('span',{class:'pill confirmada'},ico('folder',14),' '+((rsEst('salvo:'+m.id)||{}).resolucao||'Salvo')):null)),
+      h('div',{class:'actions at-st'},h('span',{class:'pill '+(feita?'confirmada':nova?'nova':'tag')},feita?'Resolvida':nova?'Nova':'Lida'),m.tipo==='material'&&rsFeito('salvo:'+m.id)?h('span',{class:'pill confirmada'},ico('folder',14),' '+((rsEst('salvo:'+m.id)||{}).resolucao||'Salvo')):null)),
     (m.titulo&&m.titulo!==rot)?h('p',{class:'at-tit'},m.titulo):null,
     limpaRef(m.mensagem)?h('p',{class:'body'},limpaRef(m.mensagem)):null,
     m.tipo==='solicitacao'&&m.dataPreferida?h('p',{class:'meta'},'Data preferida: '+longDay(m.dataPreferida)):null,
@@ -3290,6 +3320,29 @@ function renderTimeline(){
       h('div',{class:e?'tl-lens':'tl-c'},e?h('span',{class:'tl-tag'},'Próxima sessão'):null,sessCard(a,true)));
   })));
 }
+/* ---- Lembrete na agenda do paciente: Google Agenda (link) e arquivo .ics (Apple, Outlook, Google) ---- */
+function calEv(a){
+  var d=String(a.data).split('-'),t=String(a.hora).split(':'),dur=Number(a.duracao)||50;
+  var ini=new Date(+d[0],+d[1]-1,+d[2],+t[0],+t[1]),fim=new Date(ini.getTime()+dur*60000);
+  var sv=(typeof svcNome==='function'&&svcNome(a.servico))||'';
+  return {ini:ini,fim:fim,titulo:'Sessão'+(sv?' · '+sv:'')+' · Emotiss',local:a.local||a.modalidade||'',desc:(a.modalidade||'')+(a.profissional?' com '+a.profissional:'')+'. Remarcações e cancelamentos pelo painel: '+(typeof LINK_SISTEMA!=='undefined'?LINK_SISTEMA:'')};
+}
+function calFmt(d,utc){var p=function(n){return String(n).padStart(2,'0')};return utc?d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+'T'+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())+'Z':d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+p(d.getHours())+p(d.getMinutes())+'00'}
+function calGoogle(a){var e=calEv(a);return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.titulo)+'&dates='+calFmt(e.ini)+'/'+calFmt(e.fim)+'&ctz=America%2FSao_Paulo&details='+encodeURIComponent(e.desc)+'&location='+encodeURIComponent(e.local)}
+function calIcs(a){
+  var e=calEv(a),x=function(t){return String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')};
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Emotiss//SiAGE//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+(a.id||calFmt(e.ini))+'@siage.emotiss','DTSTAMP:'+calFmt(new Date(),1),'DTSTART:'+calFmt(e.ini,1),'DTEND:'+calFmt(e.fim,1),'SUMMARY:'+x(e.titulo),'DESCRIPTION:'+x(e.desc),'LOCATION:'+x(e.local),
+    'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:'+x(e.titulo),'END:VALARM','BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+x(e.titulo),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function calBaixar(a){
+  var u=URL.createObjectURL(new Blob([calIcs(a)],{type:'text/calendar;charset=utf-8'})),l=h('a',{href:u,download:'sessao-emotiss.ics'});
+  document.body.append(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+}
+function addAgenda(a){
+  dialogo({titulo:'Adicionar à minha agenda',tipo:'info',corpo:[h('p',{},longDay(a.data)+' às '+a.hora+(a.profissional?' · '+a.profissional:'')),h('p',{class:'meta'},'O lembrete avisa 1 dia e 1 hora antes. Escolha o seu aplicativo de agenda:')],
+    botoes:[{t:'Google Agenda',cls:'primary',fn:function(){window.open(calGoogle(a),'_blank','noopener')}},{t:'Apple / Outlook (.ics)',fn:function(){calBaixar(a)}},{t:'Fechar'}]});
+}
+function btnAgenda(a,cls){return btn('Adicionar à agenda',function(){addAgenda(a)},cls||'small')}
 function sessCard(a,cancelavel){
   var dt=parse(a.data),aberta=cancelavel&&(a.status==='agendada'||a.status==='confirmada');
   var al=ehAlinh(a),tags=[svcNome(a.servico),a.modalidade,a.profissional,a.local].filter(Boolean);
@@ -3301,8 +3354,9 @@ function sessCard(a,cancelavel){
       h('p',{class:'sx-time'},a.hora+(a.duracao?' · '+a.duracao+' min':'')),
       al?h('p',{class:'al-nota'},'Primeira sessão: mais curta (até '+AL_MIN+' min) e sem cobrança.'):null,
       tags.length?h('div',{class:'sx-tags'},tags.map(function(t){return h('span',{},t)})):null,
+      aberta?h('div',{class:'actions'},btnAgenda(a),podeCancelar(a)?btn('Cancelar sessão',function(){perguntarCancelamento(a)},'small danger'):null):null,
       aberta?(podeCancelar(a)
-        ?h('div',{class:'actions'},btn('Cancelar sessão',function(){perguntarCancelamento(a)},'small danger'))
+        ?null
         :h('p',{class:'meta'},'O cancelamento pelo painel é permitido até '+CANCEL_HORAS+' h antes da sessão. Para alterar, use o pedido abaixo ou fale com a clínica.')):null,
       aberta?pedidoForm(a):null));
 }
@@ -3543,8 +3597,8 @@ function renderDocs(){
 
 /* ---------- avisos do paciente ---------- */
 var AV_TIPOS=[['todos','Todos'],['sessao','Sessões'],['documento','Documentos'],['contrato','Contrato'],['pagamento','Pagamentos'],['material','Materiais'],['ficha','Ficha'],['geral','Comunicados']];
-var AV_ROT={sessao:'Sessão',documento:'Documento',contrato:'Contrato',pagamento:'Pagamento',material:'Material',ficha:'Ficha',geral:'Comunicado'};
-var AV_SVG={sessao:'calendar',documento:'folder',contrato:'file',pagamento:'wallet',material:'sparkles',ficha:'clip',geral:'megaphone'};
+var AV_ROT={ferramenta:'Ferramenta',sessao:'Sessão',documento:'Documento',contrato:'Contrato',pagamento:'Pagamento',material:'Material',ficha:'Ficha',geral:'Comunicado'};
+var AV_SVG={ferramenta:'sparkles',sessao:'calendar',documento:'folder',contrato:'file',pagamento:'wallet',material:'sparkles',ficha:'clip',geral:'megaphone'};
 var AV_ICO={sessao:'◷',documento:'▤',contrato:'✎',pagamento:'$',material:'✦',ficha:'☰',geral:'✉'};
 function stAviso(a){
   if(a.tipo==='pagamento'){var tp=((a.titulo||'')+'').toLowerCase();return /confirmado/.test(tp)?'confirmada':/cancelad|não aceito/.test(tp)?'cancelada':'reagendada'}
@@ -3573,18 +3627,19 @@ function quandoAviso(iso){
 function avCard(a){
   var st=avStatus(a),ac=avAcao(a),tp=stAviso(a),nv=st.s==='nova',ok=st.s==='resolvida';
   return h('article',{class:'nt st-'+tp+(nv?' novo':'')+(ok?' feito':'')},
-    h('div',{class:'nt-ic','aria-hidden':'true'},ico(ok?'tick':(AV_SVG[a.tipo]||'bell'),22)),
+    h('div',{class:'nt-ic','aria-hidden':'true'},ico(AV_SVG[a.tipo]||'bell',22)),
     h('div',{class:'nt-body'},
       h('div',{class:'nt-meta'},h('span',{class:'nt-tipo'},AV_ROT[a.tipo]||'Aviso'),
         nv?h('span',{class:'nt-new'},'Novo'):null,
         st.s==='andamento'?h('span',{class:'nt-and'},st.t):null,
-        ok?h('span',{class:'nt-ok'},'✓ '+st.t):null,
+        ok?h('span',{class:'nt-ok'},st.t):null,
         h('span',{class:'nt-when'},quandoAviso(a.criadoEm))),
       h('h3',{},a.titulo||'Aviso'),
       a.mensagem?h('p',{class:'nt-txt'},limpaRef(a.mensagem)):null,
       h('div',{class:'nt-act'},
         ok?btn('Marcar como não lida',function(){avSet(a.id,'naolida')},'small'):[
           ac?btn(ac[0],function(){avAbrir(a)},'primary small'):null,
+          (a.tipo==='sessao'&&/agendad|confirmad|lembrete/i.test(a.titulo||'')&&proxSessao(a.codigo||(S.d.perfil&&S.d.perfil.codigo)))?btnAgenda(proxSessao(a.codigo||(S.d.perfil&&S.d.perfil.codigo))):null,
           nv||!ac?btn(ac?'Marcar como lida':'Entendi',function(){avLida(a)},'small'):null])));
 }
 function renderAvisos(){
@@ -3612,6 +3667,7 @@ function renderAlertaP(){
   var pend=(S.d.avisos||[]).filter(function(a){return avStatus(a).s!=='resolvida'}).sort(byNew);
   P.pAlert.hidden=true;
   if(!pend.length||S.alertaVisto||S.modo!=='paciente'||document.querySelector('.dlg-ov'))return;
+  if(ferrPend().length&&!FERR_AUTO){setTimeout(ferrAuto,300);return}
   S.alertaVisto=true;
   var fechar;
   var corpo=pend.slice(0,4).map(function(a){var ac=avAcao(a),st=avStatus(a);return h('div',{class:'al-it'},h('div',{class:'al-t'},h('b',{},a.titulo||'Aviso'),h('span',{class:'meta'},st.s==='andamento'?st.t:(AV_ROT[a.tipo]||'Aviso'))),h('div',{class:'actions'},ac?btn(ac[0],function(){fechar();avAbrir(a)},'primary small'):null,(!ac||!avAcionavel(a))?btn('Entendi',function(){fechar();avLida(a)},'small'):null))});
@@ -3687,11 +3743,18 @@ function renderPaciente(){
   var prox=S.d.agenda.filter(function(a){return a.data>=todayKey&&aberta(a)}).sort(function(a,b){return (a.data+a.hora).localeCompare(b.data+b.hora)});
   var hist=S.d.agenda.filter(function(a){return prox.indexOf(a)<0}).sort(function(a,b){return (b.data+b.hora).localeCompare(a.data+a.hora)});
   var p0=prox[0];
-  P.pTiles.replaceChildren.apply(P.pTiles,tiles([
-    {l:'Próxima sessão',v:p0?longDay(p0.data):'—',s:p0?p0.hora+' · '+(nomeSessao(p0)||p0.modalidade):'Nenhuma marcada',big:1},
-    {l:'Agendadas',v:prox.length},{l:'Realizadas',v:S.d.agenda.filter(function(a){return a.status==='realizada'}).length}]));
-  P.pNudge.hidden=!!S.d.ficha;
-  P.pNudge.replaceChildren(h('div',{},h('b',{},'Falta preencher a sua ficha cadastral'),h('p',{class:'meta'},'Ela prepara o primeiro encontro e leva cerca de 5 minutos.')),btn('Preencher ficha',function(){go('ficha')},'primary'));
+  var nReal=S.d.agenda.filter(function(a){return a.status==='realizada'}).length;
+  var esq=tiles([{l:'Próxima sessão',v:p0?longDay(p0.data):'—',s:p0?p0.hora+' · '+(nomeSessao(p0)||p0.modalidade):'Nenhuma marcada',big:1}])[0];
+  if(p0)esq.append(h('button',{type:'button',class:'ini-cal',onclick:function(){addAgenda(p0)}},ico('calendar',14),'Adicionar à agenda'));
+  var dir=!S.d.ficha
+    ?h('div',{class:'ini-ficha'},h('div',{class:'ini-fh'},ico('clip',22),h('h3',{},'Ficha cadastral')),
+        h('p',{class:'meta'},'Ela prepara o primeiro encontro e leva cerca de 5 minutos. Só a equipe Emotiss tem acesso às informações.'),
+        h('div',{class:'ini-chips'},h('span',{},ico('clock',13),'5 min'),h('span',{},ico('lock',13),'Dados protegidos')),
+        btn('Preencher ficha',function(){go('ficha')},'primary'))
+    :h('div',{class:'ini-stats'},tiles([{l:'Agendadas',v:prox.length},{l:'Realizadas',v:nReal}]));
+  P.pTiles.className='ini-duo'+(S.d.ficha?' ok':'');
+  P.pTiles.replaceChildren(esq,dir);
+  P.pNudge.hidden=true;P.pNudge.replaceChildren();
   var fd={};try{fd=S.d.ficha?JSON.parse(S.d.ficha.dados):{}}catch(e){fd={}}
   var outro=fd&&fd.titular&&fd.titular!==TIT[0]&&fd.paciente;
   var rot=outro?'Sessões do '+String(fd.paciente).trim().split(/\s+/)[0]:'Próximas sessões';
@@ -4169,11 +4232,21 @@ function buildFicha(){
     });
   });
 
-  var pend=h('div',{class:'card fx-pend',role:'alert'},h('span',{class:'fx-pend-i','aria-hidden':'true'},'!'),h('div',{class:'fx-pend-t'},h('h2',{},'Ficha cadastral pendente'),h('p',{class:'meta'},'Ela prepara o primeiro encontro e leva cerca de 5 minutos. Somente a equipe Emotiss tem acesso às informações.')),
-    h('button',{type:'button',class:'fx-pend-b',onclick:function(){form.scrollIntoView({behavior:'smooth',block:'start'});var x=form.querySelector('input:not([type=hidden]),select,textarea');if(x)setTimeout(function(){try{x.focus({preventScroll:true})}catch(e){}},350)}},'Preencher ficha'));
-  el.prepend(pend);
+  var pend=h('div',{class:'ini-ficha fx-pend',role:'alert'},h('div',{class:'ini-fh'},ico('clip',22),h('h3',{},'Ficha cadastral pendente')),
+    h('p',{class:'meta'},'Ela prepara o primeiro encontro e leva cerca de 5 minutos. Somente a equipe Emotiss tem acesso às informações.'),
+    h('div',{class:'ini-chips'},h('span',{},ico('clock',13),'5 min'),h('span',{},ico('lock',13),'Dados protegidos')),
+    btn('Preencher ficha',function(){form.scrollIntoView({behavior:'smooth',block:'start'});var x=form.querySelector('input:not([type=hidden]),select,textarea');if(x)setTimeout(function(){try{x.focus({preventScroll:true})}catch(e){}},350)},'primary'));
+  var proxCard=h('div',{class:'tile big'});
+  var duo=h('div',{class:'ini-duo fx-duo'},proxCard,pend);
+  function renderProx(){
+    var a=(S.d.agenda||[]).filter(function(x){return x.data>=todayKey&&(x.status==='agendada'||x.status==='confirmada')}).sort(function(x,y){return (x.data+x.hora).localeCompare(y.data+y.hora)})[0];
+    proxCard.replaceChildren.apply(proxCard,a
+      ?[h('span',{class:'tl'},'Próxima sessão'),h('b',{},longDay(a.data)),h('span',{class:'ts'},a.hora+' · '+(nomeSessao(a)||a.modalidade)),h('button',{type:'button',class:'ini-cal',onclick:function(){addAgenda(a)}},ico('calendar',14),'Adicionar à agenda')]
+      :[h('span',{class:'tl'},'Seu agendamento'),h('b',{},'A definir'),h('span',{class:'ts'},'Depois da ficha, você escolhe o dia e o horário em Minhas sessões.')]);
+  }
+  el.prepend(duo);
   P.fxRender=function(){
-    var f=S.d.ficha,done=!!f&&!P.fxEdit;pend.hidden=!!f;
+    var f=S.d.ficha,done=!!f&&!P.fxEdit;pend.hidden=!!f;duo.hidden=!!f;renderProx();
     okc.hidden=!done;intro.hidden=done;prog.hidden=done;form.hidden=done;
     if(done)okmsg.textContent=P.fxJust?'Recebemos a sua inscrição. Enviamos uma confirmação para o seu e-mail.':'Ficha enviada em '+brDate(f.atualizadoEm||f.criadoEm)+'. Se algo mudou, você pode enviar uma versão atualizada.';
     else if(!P.fxPre){P.fxPre=1;restaura();prefill();preSocial();mostra(cur,false)}
@@ -4250,6 +4323,7 @@ function buildProfissionais(){
   f.prev=h('div',{class:'prof'});
   f.svc=h('div',{class:'stack',style:'gap:8px'});
   f.ativo=h('input',{id:'pf-ativo',type:'checkbox'});f.ativo.checked=true;
+  f.gen=h('select',{id:'pf-gen'},h('option',{value:''},'Automático (pelo nome)'),h('option',{value:'f'},'Feminino (a psicóloga, sua profissional)'),h('option',{value:'m'},'Masculino (o psicólogo, seu profissional)'));
   f.crp=h('input',{id:'pf-crp',type:'text',autocomplete:'off',placeholder:'04/85394',maxlength:20});
   f.end=h('textarea',{id:'pf-end',rows:2,maxlength:300,placeholder:'Rua, número, sala, bairro, cidade/UF e CEP'});
   f.pixc=h('input',{id:'pf-pixc',type:'text',autocomplete:'off',placeholder:'e-mail, CPF/CNPJ, +5531… ou chave aleatória'});
@@ -4270,12 +4344,12 @@ function buildProfissionais(){
     try{f.foto=await reduzirFoto(f.arq.files[0]);f.msg.textContent='';preview()}catch(e){f.msg.textContent=e.message;f.arq.value=''}
   });
   f.limpar=function(){
-    f.id='';f.foto='';f.sel=[];f.valores={};f.nome.value='';f.desc.value='';f.email.value='';f.tel.value='';f.arq.value='';f.crp.value='';f.end.value='';f.pixc.value='';f.pixn.value='';f.pixcid.value='Belo Horizonte';f.ativo.checked=true;f.msg.textContent='';
+    f.id='';f.foto='';f.sel=[];f.valores={};f.nome.value='';f.desc.value='';f.email.value='';f.tel.value='';f.arq.value='';f.crp.value='';f.gen.value='';f.end.value='';f.pixc.value='';f.pixn.value='';f.pixcid.value='Belo Horizonte';f.ativo.checked=true;f.msg.textContent='';
     f.ok.textContent='Cadastrar profissional';f.cancel.hidden=true;f.sum.textContent='+ Cadastrar profissional';preview();renderProfSvc();
   };
   f.cancel.addEventListener('click',f.limpar);
   var form=h('form',{class:'panel-form mt-12'},
-    h('div',{class:'fields'},field('Nome',f.nome),field('E-mail',f.email),field('Telefone / WhatsApp',f.tel),field('Foto',upBonito(f.arq,{noChip:1,t:'Escolher uma foto',s:'JPG ou PNG, será recortada em quadrado'})),field('CRP (aparece no contrato)',f.crp),field('Endereço do atendimento presencial (preenche o contrato)',f.end,true),field('Apresentação',f.desc,true)),
+    h('div',{class:'fields'},field('Nome',f.nome),field('E-mail',f.email),field('Telefone / WhatsApp',f.tel),field('Foto',upBonito(f.arq,{noChip:1,t:'Escolher uma foto',s:'JPG ou PNG, será recortada em quadrado'})),field('Tratamento nas mensagens ao paciente',f.gen),field('CRP (aparece no contrato)',f.crp),field('Endereço do atendimento presencial (preenche o contrato)',f.end,true),field('Apresentação',f.desc,true)),
     f.prev,h('div',{class:'step'},h('h3',{},'Recebimento por Pix'),h('p',{class:'meta'},'Cada profissional recebe na própria chave. Deixe a chave em branco para remover o Pix deste profissional. A chave só aparece para o paciente dentro de uma cobrança dele.'),
       h('div',{class:'fields'},field('Chave Pix',f.pixc),field('Nome do titular',f.pixn),field('Cidade',f.pixcid))),
     h('div',{class:'step'},h('h3',{},'Serviços que atende e valor da sessão'),h('p',{class:'meta'},'Marque os serviços e informe o valor de cada sessão. Com valor preenchido, a cobrança é criada sozinha quando a sessão é agendada. Sem valor (ex.: avaliação neuropsicológica, que depende do total de sessões), nada é cobrado automaticamente e o item aparece no painel Hoje como valor a definir.'),f.svc),
@@ -4284,7 +4358,7 @@ function buildProfissionais(){
   form.addEventListener('submit',async function(ev){
     ev.preventDefault();f.ok.disabled=true;f.msg.textContent='Salvando…';
     try{
-      await api('salvarProfissional',ctx(),{id:f.id||undefined,nome:f.nome.value,descricao:f.desc.value,email:f.email.value,telefone:f.tel.value,servicos:f.sel.slice(),valores:valoresLimpos(f),foto:f.foto,ativo:f.ativo.checked,crp:f.crp.value,endereco:f.end.value,pixChave:f.pixc.value,pixNome:f.pixn.value,pixCidade:f.pixcid.value});
+      await api('salvarProfissional',ctx(),{id:f.id||undefined,nome:f.nome.value,descricao:f.desc.value,email:f.email.value,telefone:f.tel.value,servicos:f.sel.slice(),valores:valoresLimpos(f),foto:f.foto,ativo:f.ativo.checked,crp:f.crp.value,genero:f.gen.value,endereco:f.end.value,pixChave:f.pixc.value,pixNome:f.pixn.value,pixCidade:f.pixcid.value});
       var editou=!!f.id;f.limpar();P.pfBox.open=false;await recarregar();toast(editou?'Profissional atualizado.':'Profissional cadastrado.');
     }catch(e){f.msg.textContent=e.message}
     f.ok.disabled=false;
@@ -4320,7 +4394,7 @@ function renderProfSvc(){
 }
 function editarProf(p){
   var f=P.pf;
-  f.id=p.id;f.foto=p.foto||'';f.sel=profServ(p);try{f.valores=JSON.parse(p.valores||'{}')}catch(e){f.valores={}}f.nome.value=p.nome;f.desc.value=p.descricao||'';f.email.value=p.email||'';f.tel.value=p.telefone||'';f.crp.value=p.crp||'';f.end.value=p.endereco||'';f.pixc.value=p.pixChave||'';f.pixn.value=p.pixNome||'';f.pixcid.value=p.pixCidade||'Belo Horizonte';f.arq.value='';
+  f.id=p.id;f.foto=p.foto||'';f.sel=profServ(p);try{f.valores=JSON.parse(p.valores||'{}')}catch(e){f.valores={}}f.nome.value=p.nome;f.desc.value=p.descricao||'';f.email.value=p.email||'';f.tel.value=p.telefone||'';f.crp.value=p.crp||'';f.gen.value=p.genero||'';f.end.value=p.endereco||'';f.pixc.value=p.pixChave||'';f.pixn.value=p.pixNome||'';f.pixcid.value=p.pixCidade||'Belo Horizonte';f.arq.value='';
   f.ativo.checked=p.ativo!=='nao';f.msg.textContent='';f.ok.textContent='Salvar alterações';f.cancel.hidden=false;f.sum.textContent='Editando: '+p.nome;
   f.preview();renderProfSvc();P.pfBox.open=true;P.pfBox.scrollIntoView({block:'nearest'});f.nome.focus();
 }
@@ -4918,15 +4992,48 @@ var URL_FERRAMENTAS_PADRAO='https://script.google.com/macros/s/AKfycbz-9RMB1WPks
 function ferrDe(v){if(!v)return null;try{var o=typeof v==='string'?JSON.parse(v):v;return o&&o.profissional?o:null}catch(e){return null}}
 function ferrItens(lib){var it=(lib&&lib.itens)||['todas'];return it.indexOf('todas')>=0?FERRAMENTAS_LISTA:FERRAMENTAS_LISTA.filter(function(x){return it.indexOf(x[0])>=0})}
 /* Quadro do paciente (aba Ficha): mostra as ferramentas liberadas pela gestão */
+function ferrNome(id){var x=FERRAMENTAS_LISTA.filter(function(i){return i[0]===id})[0];return x?x[1]:id}
+function ferrUrl(id){return URL_FERRAMENTAS_PADRAO+'?f='+encodeURIComponent(id)}
+function ferrPend(){var lib=ferrDe(S.d.perfil&&S.d.perfil.ferramentas);return lib?(lib.envios||[]).filter(function(e){return e.status==='pendente'}):[]}
+/* Concluir: o paciente confirma que enviou; a janela fecha e deixa de abrir sozinha */
+function ferrConcluir(e,fechar){
+  api('concluirFerramenta',ctx(),e.id).then(function(v){
+    if(S.d.perfil)S.d.perfil.ferramentas=v;
+    if(fechar)fechar();
+    toast('Recebemos o aviso do seu envio. Obrigado!','ok');
+    renderFerrP();try{renderAvisos();renderHeader()}catch(x){}
+  }).catch(function(x){if(!srvAntigo(x))falha(x)});
+}
+/* Janela automática: abre sozinha enquanto houver ferramenta pendente e fecha depois que o paciente conclui */
+var FERR_AUTO=false;
+function ferrAuto(){
+  if(S.modo!=='paciente'||FERR_AUTO||document.querySelector('.dlg-ov'))return;
+  var pe=ferrPend();if(!pe.length)return;
+  FERR_AUTO=true;
+  var e=pe[0],abriu=false,fechar,espera=false;
+  function perguntar(){
+    if(espera)return;espera=true;
+    dialogo({titulo:'Você enviou suas respostas?',corpo:[h('p',{},'Se você já preencheu e enviou “'+ferrNome(e.ferr)+'”, confirme abaixo para finalizarmos.')],
+      botoes:[{t:'Sim, enviei',cls:'primary',fn:function(){ferrConcluir(e,fechar)}},{t:'Ainda não',fn:function(){espera=false}}]});
+  }
+  function volta(){if(!document.hidden&&abriu){document.removeEventListener('visibilitychange',volta);abriu=false;setTimeout(perguntar,350)}}
+  fechar=dialogo({titulo:'Uma ferramenta para você responder',tipo:'info',corpo:[
+    h('p',{},(e.por||'A equipe')+' enviou “'+ferrNome(e.ferr)+'” para você.'+(pe.length>1?' (Há mais '+(pe.length-1)+' depois desta.)':'')),
+    h('p',{class:'meta'},'Abra, preencha e envie. Quando terminar, volte aqui e confirme: esta janela fecha sozinha.')],
+    botoes:[{t:'Abrir e responder',cls:'primary',keep:true,fn:function(){abriu=true;document.addEventListener('visibilitychange',volta);window.open(ferrUrl(e.ferr),'_blank','noopener')}},
+      {t:'Já enviei',fn:function(){ferrConcluir(e,null)}},{t:'Depois'}]});
+}
 function renderFerrP(){
   if(!P.fxTools)return;
   var lib=ferrDe(S.d.perfil&&S.d.perfil.ferramentas);
+  setTimeout(ferrAuto,600);
   P.fxTools.hidden=!lib;
   if(!lib){P.fxTools.replaceChildren();return}
   var lista=ferrItens(lib);
   P.fxTools.replaceChildren(
     h('div',{class:'ft-head'},ico('unlock',18),h('h2',{},'Ferramentas clínicas')),
     h('p',{class:'meta'},'Liberadas por '+lib.profissional+(lib.data?' em '+brDate(lib.data):'')+'. Abra, preencha e envie quando quiser.'),
+    ferrPend().length?h('div',{class:'ft-pend'},h('b',{},'Para você responder agora'),ferrPend().map(function(e){return h('div',{class:'ft-pi'},h('span',{},ferrNome(e.ferr)),h('div',{class:'actions'},h('a',{class:'btn small primary',href:ferrUrl(e.ferr),target:'_blank',rel:'noopener noreferrer'},'Abrir'),btn('Já enviei',function(){ferrConcluir(e,null)},'small')))})):null,
     h('ul',{class:'ft-list'},lista.map(function(it){
       return h('li',{},h('a',{class:'ft-item'+(it[0]==='todas'?' all':''),href:URL_FERRAMENTAS_PADRAO+'?f='+it[0],target:'_blank',rel:'noopener noreferrer'},h('span',{},it[1]),h('span',{class:'ft-go','aria-hidden':'true'},'↗')))})));
 }
@@ -4964,7 +5071,7 @@ function buildPgFerramentasCard(p, c){
   var inLink = h('input', { type: 'text', readOnly: true, style: 'width:100%;height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--fg);font-family:monospace;font-size:.85rem;' });
   inLink.addEventListener('focus', function(){ inLink.select(); });
 
-  var btnZap = h('a', { class: 'btn small', target: '_blank', rel: 'noopener noreferrer', role: 'button' }, 'Enviar por WhatsApp');
+  var btnZap = h('a', { class: 'btn small', target: '_blank', rel: 'noopener noreferrer', role: 'button' }, 'Enviar link por WhatsApp');
   var btnAbre = h('a', { class: 'btn small', target: '_blank', rel: 'noopener noreferrer', role: 'button' }, 'Abrir página');
 
   function atualizaLink(){
@@ -4987,12 +5094,19 @@ function buildPgFerramentasCard(p, c){
   var btnCopiarLink = btn('Copiar link', function(){
     var x = atualizaLink();
     navigator.clipboard.writeText(x.link).then(function(){ toast('Link copiado!'); });
-  }, 'primary small');
+  }, 'small');
 
   var btnCopiarMsg = btn('Copiar mensagem', function(){
     var x = atualizaLink();
     navigator.clipboard.writeText(x.msg).then(function(){ toast('Mensagem copiada!'); });
   }, 'small');
+
+  var btnEnviar = btn('Enviar para o paciente responder', function(){
+    api('enviarFerramenta', ctx(), c, { ferr: selTool.value }).then(function(v){
+      p.ferramentas = v; toast('Enviado. A ferramenta abre sozinha na área do paciente até ele concluir.'); return recarregar();
+    }).then(function(){ renderPacienteG(); }).catch(function(e){ if(!srvAntigo(e)) falha(e); });
+  }, 'primary small');
+  var envios = (liberado.envios || []).slice().reverse().slice(0, 6);
 
   var btnBloquear = btn('Bloquear', function(){
     api('liberarFerramentas', ctx(), c, null).then(function(){
@@ -5011,7 +5125,10 @@ function buildPgFerramentasCard(p, c){
     field('Ferramenta para envio', selTool),
     field('Link gerado para o paciente', inLink),
     h('div', { class: 'actions', style: 'margin-top:12px;gap:8px;flex-wrap:wrap;' },
-      btnCopiarLink, btnCopiarMsg, btnZap, btnAbre));
+      btnEnviar, btnCopiarLink, btnCopiarMsg, btnZap, btnAbre),
+    envios.length ? h('div', { class: 'ft-env' }, h('b', { class: 'meta' }, 'Enviadas para responder'), envios.map(function(e){
+      return h('div', { class: 'ft-ei' }, h('span', {}, ferrNome(e.ferr) + ' · ' + brDate(e.em)), h('span', { class: 'pill ' + (e.status === 'concluida' ? 'confirmada' : 'tag') }, e.status === 'concluida' ? 'Respondida' : 'Aguardando'));
+    })) : null);
 
   atualizaLink();
   return card;
@@ -5344,7 +5461,7 @@ function guiaEscolhe(){
       q=function(sel,raiz){return vis((raiz||document).querySelector(sel))},
       aba=function(id){var i=TABS_P.map(function(t){return t.id}).indexOf(id);return vis(document.querySelectorAll('#tabs .tab')[i])},
       L=[
-    {id:'ficha',n:1,when:!d.ficha&&(S.tab==='inicio'||S.tab==='sessoes'),el:function(){return S.tab==='inicio'?q('.fx-pend:not([hidden]) .fx-pend-b'):q('.lock-box .btn')},
+    {id:'ficha',n:1,when:!d.ficha&&(S.tab==='inicio'||S.tab==='sessoes'),el:function(){return S.tab==='inicio'?q('.fx-pend:not([hidden]) .btn'):q('.lock-box .btn')},
       t:'Comece pela ficha',x:'Ela leva cerca de 5 minutos e libera o agendamento. Só a equipe Emotiss tem acesso às informações.',gt:'Preencher ficha agora',go:function(){go('inicio');setTimeout(function(){var bt=document.querySelector('.fx-pend-b');if(bt)bt.click()},250)}},
     {id:'servico',n:2,when:!!d.ficha&&S.tab==='sessoes'&&!!S.bkAberto&&b.passo===1,el:function(){return q('.svc-grid',P.bkBox)},
       t:'Agora, o serviço',x:'Já marcamos o que você informou na ficha. Se quiser, é só trocar e tocar em Continuar.'},
@@ -5594,15 +5711,18 @@ function refreshSelects(){
       dia, hora, primeiro: d1 ? d1.getDate() + ' de ' + MESES[d1.getMonth()] + ' de ' + d1.getFullYear() : '',
       local: local.filter(Boolean), localRotulo: pres && onl ? 'Presencial e online' : (onl ? 'Online' : 'Presencial'),
       valor: 'R$ ' + valor + ' por sessão', pagto, pix: st.ct_forma === 'Pix' ? String(st.ct_pix || '').trim() : '',
+      cal: (d1 && /^\d{1,2}:\d{2}$/.test(hora) && typeof calGoogle === 'function')
+        ? calGoogle({ data: d1.getFullYear() + '-' + String(d1.getMonth() + 1).padStart(2, '0') + '-' + String(d1.getDate()).padStart(2, '0'), hora: hora.padStart(5, '0'), duracao: 50, servico: '', modalidade: mod.length === 2 ? 'Presencial e online' : (mod[0] || ''), profissional: NOMES[pf.id] || pf.nome, local: local.filter(Boolean).join(' · ') }) : '',
       contrato: opt.contrato !== false, valores: opt.valores !== false,
       link: typeof LINK_SISTEMA !== 'undefined' ? LINK_SISTEMA : '',
-      prof: { nome: NOMES[pf.id] || pf.nome, tit: TIT[pf.id] || 'Psicólogo', crp: 'CRP ' + pf.crpn },
+      prof: { fem: pf.genero === 'f', nome: NOMES[pf.id] || pf.nome, tit: pf.genero === 'f' ? 'Psicóloga' : 'Psicólogo', crp: 'CRP ' + pf.crpn },
       faltam, aviso
     };
   }
-  const notaContrato = (w, canal) => canal === 'email'
-    ? ['Em anexo, uma via do ', 'contrato', ' de prestação de serviços. Assine digitalmente pelo ', 'Gov.br', ' e devolva o mesmo arquivo respondendo a este e-mail.']
-    : ['Uma via do ', 'contrato', ' de prestação de serviços foi enviada por e-mail. Assine digitalmente pelo ', 'Gov.br', ' e devolva o mesmo arquivo respondendo a ele.'];
+  const notaContrato = (w) => {
+    const f = !!(w.prof && w.prof.fem), seu = f ? 'sua' : 'seu', pela = f ? 'pela' : 'pelo', a = f ? 'a' : 'o';
+    return ['O ', 'contrato', ' de prestação de serviços será enviado ' + pela + ' ' + seu + ' profissional em breve e estará no Sistema de Agendamento e Gestão Emotiss, o SiAGE. No sistema, acesse: Documentos>Aceite. Assine digitalmente pelo ', 'Gov.br', ' e envie pelo campo que acompanha o arquivo. Acione ' + a + ' ' + seu + ' profissional se tiver qualquer dúvida!'];
+  };
   const assunto = (w) => 'Boas-vindas à Emotiss, ' + w.nome;
   const ctt = 'Emotiss · (31) 98837-4248 · emotiss.psicologia@gmail.com';
 
@@ -5632,6 +5752,7 @@ function refreshSelects(){
       '<div style="margin-top:12px;font:500 12.5px/1.5 ' + FONT_B + ';color:' + P.sub + '">' + T.regras + '</div>' +
       '</td></tr></table>' +
       (w.valores ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 -5px 14px;width:calc(100% + 10px)"><tr>' + caixa('Honorários', w.valor) + caixa('Pagamento', w.pagto || 'A combinar', w.pix ? 'Chave Pix: ' + w.pix : '') + '</tr></table>' : '') +
+      (w.cal ? '<p style="margin:0 0 18px;text-align:center;font:600 14px/1.4 ' + FONT_B + '"><a href="' + esc(w.cal) + '" target="_blank" style="color:' + K.ink + ';text-decoration:underline">📅 Adicionar o primeiro encontro à minha agenda</a></p>' : '') +
       (w.contrato ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + P.soft + ';border:1px solid ' + P.gold + ';border-radius:16px;margin:0 0 20px"><tr><td width="38" valign="top" style="padding:14px 0 14px 16px"><div style="width:38px;height:38px;line-height:38px;border-radius:50%;background:' + P.paper + ';text-align:center;font-size:18px">📎</div></td><td valign="top" style="padding:14px 16px 14px 12px"><div style="font:600 14px/1.3 ' + FONT_D + ';color:' + K.ink + ';margin-bottom:2px">Contrato para assinatura</div><div style="font:500 13.5px/1.55 ' + FONT_B + ';color:' + P.body + '">' + esc(nc[0]) + '<b>' + nc[1] + '</b>' + esc(nc[2]) + '<b>' + nc[3] + '</b>' + esc(nc[4]) + '</div></td></tr></table>' : '') +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + botao + '</table>' +
       '<div style="border-top:1px solid ' + P.line + ';padding-top:16px;text-align:center;font:500 12.5px/1.7 ' + FONT_B + ';color:' + K.muted + '"><b style="color:' + K.ink + '">' + esc(w.prof.nome) + '</b> · ' + w.prof.tit + ' · ' + esc(w.prof.crp) + '<br>' + esc(ctt) + '</div>' +
@@ -5644,12 +5765,13 @@ function refreshSelects(){
       w.dia + ' às ' + w.hora + (w.primeiro ? ' (primeiro encontro: ' + w.primeiro + ')' : ''),
       '📍 Local · ' + w.localRotulo, w.local.join('\n'), T.regras, '',
       w.valores ? 'Honorários: ' + w.valor + '\nPagamento: ' + (w.pagto || 'a combinar') + (w.pix ? '\nChave Pix: ' + w.pix : '') + '\n' : null,
+      w.cal ? '📅 Adicionar o primeiro encontro à agenda: ' + w.cal + '\n' : null,
       w.contrato ? '📎 ' + nc + '\n' : null,
       w.link ? 'Acesse a sua área do paciente: ' + w.link + '\n' : null,
       w.prof.nome + ' · ' + w.prof.tit + ' · ' + w.prof.crp, ctt].filter((x) => x !== null).join('\n');
   }
   /* mensagem curta que acompanha a imagem no WhatsApp */
-  const zapTexto = (w) => 'Olá, ' + w.nome + '! Seja bem-vindo(a) à Emotiss. Seguem as informações do seu atendimento: ' + w.dia + ' às ' + w.hora + '.' + (w.link ? '\nAcesse a sua área do paciente: ' + w.link : '');
+  const zapTexto = (w) => 'Olá, ' + w.nome + '! Seja bem-vindo(a) à Emotiss. Seguem as informações do seu atendimento: ' + w.dia + ' às ' + w.hora + '.' + (w.cal ? '\nAdicione à sua agenda: ' + w.cal : '') + (w.link ? '\nAcesse a sua área do paciente: ' + w.link : '');
 
   /* ---------- imagem para WhatsApp (canvas, 720 px de largura lógica, 2x) ---------- */
   const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
@@ -5893,6 +6015,7 @@ function dadosBoasVindas(){
     ct_pix: f.pix.value.trim(),
     ct_quando: f.quando.value,
     __prof: {
+      genero: pr ? generoProf(pr) : 'm',
       id: pr ? (pr.nome.toLowerCase().indexOf('luana') >= 0 ? 'luana' : 'gabriel') : 'gabriel',
       nome: pr ? pr.nome : 'Psicólogo(a)',
       crpn: crpNum,
