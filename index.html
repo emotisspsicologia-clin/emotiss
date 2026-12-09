@@ -2790,7 +2790,7 @@ function sessaoItem(a){
   var sel=h('select',{class:'st','aria-label':'Situação da sessão'},Object.keys(STATUS).map(function(k){return opt(k,STATUS[k])}));
   sel.value=a.status||'agendada';
   sel.addEventListener('change',async function(){
-    try{var novo=sel.value;await api('atualizarSessao',ctx(),a.id,novo);await recarregar();if(novo==='realizada'&&!ehAlinh(a))toastAcao('Sessão marcada como realizada.','Cobrar esta sessão',function(){acaoCobrar(a.codigo,{desc:'Sessão de '+dbr(a.data),prof:a.profissional})})}catch(e){falha(e);sel.value=a.status}
+    try{var novo=sel.value;await api('atualizarSessao',ctx(),a.id,novo);await recarregar();if(novo==='realizada'&&!ehAlinh(a))toastAcao('Sessão marcada como realizada.','Cobrar esta sessão',function(){acaoCobrar(a.codigo,{desc:'Sessão de '+dbr(a.data),prof:a.profissional,sessaoId:a.id})})}catch(e){falha(e);sel.value=a.status}
   });
   var cor=corProf(a.profissional);
   var al=ehAlinh(a),tags=[al?svcNome(a.servico):svcNome(a.servico),a.modalidade,a.local].filter(Boolean);
@@ -2816,7 +2816,7 @@ function sessaoItemG(a,prox){
   var sel=h('select',{class:'st','aria-label':'Situação da sessão'},Object.keys(STATUS).map(function(k){return opt(k,STATUS[k])}));
   sel.value=a.status||'agendada';
   sel.addEventListener('change',async function(){
-    try{var novo=sel.value;await api('atualizarSessao',ctx(),a.id,novo);await recarregar();if(novo==='realizada'&&!ehAlinh(a))toastAcao('Sessão marcada como realizada.','Cobrar esta sessão',function(){acaoCobrar(a.codigo,{desc:'Sessão de '+dbr(a.data),prof:a.profissional})})}catch(e){falha(e);sel.value=a.status}
+    try{var novo=sel.value;await api('atualizarSessao',ctx(),a.id,novo);await recarregar();if(novo==='realizada'&&!ehAlinh(a))toastAcao('Sessão marcada como realizada.','Cobrar esta sessão',function(){acaoCobrar(a.codigo,{desc:'Sessão de '+dbr(a.data),prof:a.profissional,sessaoId:a.id})})}catch(e){falha(e);sel.value=a.status}
   });
   var cor=corProf(a.profissional),al=ehAlinh(a),dt=parse(a.data);
   var det=[svcNome(a.servico),a.local].filter(Boolean);
@@ -4678,8 +4678,8 @@ function buildFinanceiro(){
   form.addEventListener('submit',async function(ev){
     ev.preventDefault();ok.disabled=true;f.msg.textContent='Criando…';
     try{
-      await api('criarCobranca',ctx(),{codigo:f.pac.value,profissional:f.prof.value,descricao:f.desc.value,valor:f.valor.value,vencimento:f.venc.value,meses:Number(f.rep.value)});
-      f.desc.value='';f.valor.value='';f.rep.value='1';f.msg.textContent='';P.fnBox.open=false;await recarregar();toast('Cobrança criada e paciente avisado.');
+      await api('criarCobranca',ctx(),{codigo:f.pac.value,profissional:f.prof.value,descricao:f.desc.value,valor:f.valor.value,vencimento:f.venc.value,meses:Number(f.rep.value),sessaoId:S.fnSessao||''});
+      f.desc.value='';f.valor.value='';f.rep.value='1';S.fnSessao='';f.msg.textContent='';P.fnBox.open=false;await recarregar();toast('Cobrança criada e paciente avisado.');
     }catch(e){f.msg.textContent=e.message}
     ok.disabled=false;
   });
@@ -4939,7 +4939,7 @@ function nomeTxt(codigo,nome){var f=pacMenor(codigo);return f?f.paciente+' (meno
 function linkPac(codigo,label,cls){return h('button',{type:'button',class:'plink '+(cls||''),title:'Abrir página do paciente',onclick:function(){abrirPaciente(codigo)}},label)}
 function abrirPaciente(codigo,sub){S.pgFechado=false;S.pacAberto=codigo;S.pacSub=sub||'resumo';try{api('registrarLog',ctx(),'abriu_paciente',codigo).catch(function(){})}catch(e){}go('paciente_g');window.scrollTo({top:0})}
 function acaoAgendar(c){go('agenda');toggleAgForm({codigo:c})}
-function acaoCobrar(c,pre){pre=pre||{};go('financeiro');P.fnBox.open=true;var e=document.getElementById('fn-pac');if(e)e.value=c;
+function acaoCobrar(c,pre){pre=pre||{};S.fnSessao=pre.sessaoId||'';go('financeiro');P.fnBox.open=true;var e=document.getElementById('fn-pac');if(e)e.value=c;
   var d=document.getElementById('fn-desc');if(d&&pre.desc)d.value=pre.desc;var pf=document.getElementById('fn-prof');if(pf&&pre.prof)pf.value=pre.prof;
   P.fnBox.scrollIntoView({block:'nearest'})}
 function toastAcao(msg,label,fn){dialogo({titulo:'Aviso',corpo:[h('p',{},msg)],botoes:[{t:label,cls:'primary',fn:fn},{t:'Fechar'}]})}
