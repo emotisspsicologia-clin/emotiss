@@ -4937,7 +4937,7 @@ function nomeRico(codigo,nome){
 }
 function nomeTxt(codigo,nome){var f=pacMenor(codigo);return f?f.paciente+' (menor de idade, responsável: '+(f.resp_nome||nome)+')':nome}
 function linkPac(codigo,label,cls){return h('button',{type:'button',class:'plink '+(cls||''),title:'Abrir página do paciente',onclick:function(){abrirPaciente(codigo)}},label)}
-function abrirPaciente(codigo,sub){S.pgFechado=false;S.pacAberto=codigo;S.pacSub=sub||'resumo';go('paciente_g');window.scrollTo({top:0})}
+function abrirPaciente(codigo,sub){S.pgFechado=false;S.pacAberto=codigo;S.pacSub=sub||'resumo';try{api('registrarLog',ctx(),'abriu_paciente',codigo).catch(function(){})}catch(e){}go('paciente_g');window.scrollTo({top:0})}
 function acaoAgendar(c){go('agenda');toggleAgForm({codigo:c})}
 function acaoCobrar(c,pre){pre=pre||{};go('financeiro');P.fnBox.open=true;var e=document.getElementById('fn-pac');if(e)e.value=c;
   var d=document.getElementById('fn-desc');if(d&&pre.desc)d.value=pre.desc;var pf=document.getElementById('fn-prof');if(pf&&pre.prof)pf.value=pre.prof;
