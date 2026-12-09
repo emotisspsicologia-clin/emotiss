@@ -641,9 +641,12 @@ details.card.fold>*:not(summary){margin:0;padding:16px 20px 20px}
 .dlg-b{padding:16px 24px;overflow:auto;flex:1;min-height:0}
 .dlg-a{padding:12px 24px 18px;flex:none;border-top:1px solid var(--line)}
 .dlg-a:empty{display:none}
-.fab-fechar{position:fixed;left:14px;bottom:24px;z-index:29;border:0;border-radius:var(--r-pill);background:var(--band);color:var(--gold);font:700 .92rem var(--font-body);padding:12px 18px;box-shadow:0 8px 22px color-mix(in srgb,var(--c-ink) 35%,transparent);cursor:pointer}
+.fab-fechar{position:fixed;right:max(18px,calc((100vw - 1080px)/2));bottom:14px;z-index:29;width:48px;height:48px;border-radius:var(--r-pill);display:grid;place-items:center;background:var(--surface);color:var(--fg);border:1px solid var(--line);font-size:17px;line-height:1;box-shadow:0 6px 18px color-mix(in srgb,var(--c-ink) 28%,transparent);cursor:pointer}
 .fab-fechar:hover{transform:translateY(-1px)}
-@media (max-width:720px){.fab-fechar{bottom:88px}}
+.fab-topo{position:fixed;right:max(18px,calc((100vw - 1080px)/2));bottom:70px;z-index:29;width:48px;height:48px;border-radius:var(--r-pill);display:grid;place-items:center;background:var(--ink);color:var(--gold);border:1px solid var(--line);font-size:18px;line-height:1;box-shadow:0 6px 18px color-mix(in srgb,var(--c-ink) 28%,transparent);cursor:pointer}
+.fab-topo:hover{transform:translateY(-1px)}
+@media (max-width:720px){.fab-fechar{bottom:14px}.fab-topo{bottom:70px}.fab-novo{bottom:126px}}
+@media (max-width:640px){.fab-fechar,.fab-topo{right:14px}}
 
 /* nome do paciente na lista da gestão */
 .pat-item>.row>h3{font-size:1.3rem;font-weight:700;display:inline-block;background:var(--surface-2);border-left:4px solid var(--gold);border-radius:var(--r-ctl);padding:6px 14px}
@@ -725,9 +728,8 @@ details.card.fold>*:not(summary){margin:0;padding:16px 20px 20px}
 .dlg-fab:hover{filter:brightness(1.06);transform:translateY(-1px)}
 #toast span{background:var(--c-ink);color:var(--c-cream);border-left:5px solid var(--gold);border-radius:var(--r-ctl);padding:12px 18px;font-weight:600}
 /* botões flutuantes: perto e abaixo do conteúdo */
-.fab-fechar{left:50%;right:auto;transform:translateX(-50%);bottom:18px;background:var(--gold);color:var(--c-ink);font-weight:700;padding:12px 24px;box-shadow:0 10px 26px color-mix(in srgb,var(--c-ink) 40%,transparent)}
-.fab-fechar:hover{transform:translateX(-50%) translateY(-1px)}
-@media (max-width:720px){.fab-fechar{bottom:84px}}
+.fab-fechar{left:auto;transform:none}
+.fab-fechar:hover{transform:translateY(-1px)}
 .fixo-box{border:2px solid var(--warnbd);background:var(--warnbg);color:var(--warnfg);border-radius:var(--r-inner);padding:14px 16px;display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .fixo-box h3{font-size:1.05rem;color:var(--warnfg)}
 .fixo-box .btn:not(.primary){background:var(--surface);color:var(--fg)}
@@ -1476,7 +1478,7 @@ main,.top>.in{max-width:1080px}
 .sk-slow[hidden]{display:none}.sk-slow p{margin:4px 0 12px;font-size:.92rem}
 .sk-slow .actions{display:flex;gap:8px;flex-wrap:wrap}
 #main{transition:opacity .2s}
-.esq-on .fab-fechar,.esq-on .fab-novo{display:none!important}
+.esq-on .fab-fechar,.esq-on .fab-novo,.esq-on .fab-topo{display:none!important}
 .rf-on #main{opacity:.55;pointer-events:none}
 .rf-on .rf{pointer-events:none}
 .rf-on .btn.rf::before{content:"";width:13px;height:13px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:ldr .8s linear infinite;display:inline-block;margin-right:7px;vertical-align:-2px}
@@ -1762,6 +1764,15 @@ body.mpac .acolhe .dlg-a .btn:not(.primary){background:#F4EFE5;border-color:#F4E
 .ux-pop button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:9px 12px;border-radius:var(--r-ctl);font:600 .86rem var(--font-body);color:var(--fg);cursor:pointer}
 .ux-pop button:hover{background:var(--surface-2)}.ux-pop .dg{color:var(--bad)}
 .ux-pop small{padding:4px 12px 6px;color:var(--muted);font-size:.76rem;line-height:1.4}
+/* hero de saudação da gestão: cumprimento como título do cabeçalho (substitui o subtítulo) */
+body.gh .top h1{flex-direction:column;gap:0}
+body.gh .top h1 .sg{font:700 clamp(2rem,4.6vw,2.9rem)/1.12 var(--font-display);letter-spacing:-.01em;color:var(--c-cream)}
+body.gh .top h1 .nm{color:var(--gold)}
+body.gh #sub{color:var(--xcdc5b6);font-size:.95rem;margin-top:8px}
+body.gh .id-quem .id-tx{display:none}
+body.gh .top .id-seg{grid-area:search;justify-self:end;align-self:start}
+body.gh .hsearch{margin-top:52px}
+@media (max-width:640px){body.gh .top h1 .sg{font-size:1.8rem}body.gh .hsearch{margin-top:48px}}
 </style>
 </head>
 <body>
@@ -2032,17 +2043,29 @@ function menuPerfil(){
 }
 function renderIdent(){
   var el=P.idStrip;if(!el)return;
-  var g=S.modo==='gestao';el.hidden=!g;if(!g)return;
+  var g=S.modo==='gestao';
+  document.body.classList.toggle('gh',g);
+  el.hidden=true; /* hero: a saudação mora no cabeçalho (h1 + subtítulo), não na faixa do miolo */
+  if(!g)return;
   var p=euProf(),k=meusCods();
   var n=p?k.n:S.d.pacientes.length;
   var pn=p?primeiroDe(p.nome):'';
   var sub=p?[p.crp?'CRP '+p.crp:'',n+(n===1?' paciente':' pacientes')].filter(Boolean).join(' · '):'Todos os profissionais · '+n+(n===1?' paciente':' pacientes');
-  var quem=h('button',{type:'button',class:'id-quem',onclick:menuPerfil,'aria-label':'Meu perfil'},
-    p?avIni(p,46):h('span',{class:'av2',style:'width:46px;height:46px;font-size:15px','aria-hidden':'true'},'CL'),
-    h('span',{class:'id-tx'},h('b',{},saudacao()+(pn?', '+pn:'')),h('small',{},sub)));
-  var seg=p?h('div',{class:'id-seg',role:'group','aria-label':'Mostrar página de Hoje'},[['meus','Meus'],['clinica','Geral']].map(function(o){
-    return h('button',{type:'button',class:S.escopo===o[0]?'on':'','aria-pressed':S.escopo===o[0]?'true':'false',onclick:function(){S.escopo=o[0];S.hjOutra='';S.hjFiltro='tudo';lsSet('siage-escopo',o[0]);aplicarEscopo(false);go('hoje')}},o[1])})):null;
-  el.replaceChildren.apply(el,[quem,seg].filter(Boolean));
+  var ht=document.getElementById('h-title');
+  if(ht)ht.replaceChildren(h('span',{class:'sg'},saudacao()+(pn?', ':''),pn?h('span',{class:'nm'},pn):null,'!'));
+  var sb=document.getElementById('sub');if(sb)sb.textContent=sub;
+  var act=document.getElementById('top-actions');
+  if(act){
+    act.querySelectorAll('.id-quem,.id-seg').forEach(function(x){x.remove()});
+    document.querySelectorAll('.top .in .id-seg').forEach(function(x){x.remove()});
+    var quem=h('button',{type:'button',class:'id-quem',onclick:menuPerfil,'aria-label':'Meu perfil'},
+      p?avIni(p,46):h('span',{class:'av2',style:'width:46px;height:46px;font-size:15px','aria-hidden':'true'},'CL'),
+      h('span',{class:'id-tx'},h('b',{},saudacao()+(pn?', '+pn:'')),h('small',{},sub)));
+    var seg=p?h('div',{class:'id-seg',role:'group','aria-label':'Mostrar página de Hoje'},[['meus','Meus'],['clinica','Geral']].map(function(o){
+      return h('button',{type:'button',class:S.escopo===o[0]?'on':'','aria-pressed':S.escopo===o[0]?'true':'false',onclick:function(){S.escopo=o[0];S.hjOutra='';S.hjFiltro='tudo';lsSet('siage-escopo',o[0]);aplicarEscopo(false);go('hoje')}},o[1])})):null;
+    act.prepend(quem);
+    if(seg)document.querySelector('.top .in').appendChild(seg); /* Meus/Geral logo acima da busca, mesma borda direita */
+  }
 }
 function meuTerapeuta(){
   var ag=S.d.agenda.filter(function(a){return a.profissional&&a.status!=='cancelada'&&profPor(a.profissional)});
@@ -2702,7 +2725,7 @@ function sair(msg){
   PANELS.gate.hidden=false;
   Object.keys(PANELS).forEach(function(k){if(k!=='gate')PANELS[k].hidden=true});
   document.getElementById('tabs').hidden=true;
-  document.getElementById('role-label').textContent='Acesso';document.getElementById('h-title').textContent='SiAGE | Sistema de Agendamento e Gestão Emotiss';document.querySelector('.top').classList.remove('pac');document.body.classList.remove('mpac','mges');renderPFoot();renderPHd();
+  document.getElementById('role-label').textContent='Acesso';document.getElementById('h-title').textContent='SiAGE | Sistema de Agendamento e Gestão Emotiss';document.querySelector('.top').classList.remove('pac');document.body.classList.remove('mpac','mges','gh');renderPFoot();renderPHd();
   document.getElementById('sub').textContent='Entre com seu e-mail ou faça o primeiro acesso.';
   document.getElementById('top-actions').replaceChildren();
   if(msg) toast(msg);
@@ -2787,6 +2810,39 @@ function sessaoItem(a){
           ?confirmBtn('Desfixar',function(){desfixar(a)},'Remover repetições futuras?')
           :btn('Fixar toda semana',function(){fixar(a)},'small')):null,
         confirmBtn('Excluir',function(){excluir('Agenda',a.id)}))));
+}
+/* Sessão no perfil do paciente (gestão): mesmo cartão/timeline do painel do paciente, com as ações da gestão */
+function sessaoItemG(a,prox){
+  var sel=h('select',{class:'st','aria-label':'Situação da sessão'},Object.keys(STATUS).map(function(k){return opt(k,STATUS[k])}));
+  sel.value=a.status||'agendada';
+  sel.addEventListener('change',async function(){
+    try{var novo=sel.value;await api('atualizarSessao',ctx(),a.id,novo);await recarregar();if(novo==='realizada'&&!ehAlinh(a))toastAcao('Sessão marcada como realizada.','Cobrar esta sessão',function(){acaoCobrar(a.codigo,{desc:'Sessão de '+dbr(a.data),prof:a.profissional})})}catch(e){falha(e);sel.value=a.status}
+  });
+  var cor=corProf(a.profissional),al=ehAlinh(a),dt=parse(a.data);
+  var det=[svcNome(a.servico),a.local].filter(Boolean);
+  var corpo=[
+    det.length?h('div',{class:'sx-tags'},det.map(function(t){return h('span',{},t)})):null,
+    a.profissional?h('div',{class:'sx-tags'},h('span',{class:'pchip',style:'--c:'+cor},dot(cor),a.profissional),a.serie?h('span',{},'↻ Semanal'):null,a.aceiteEm?h('span',{class:'ag2-tag aviso'},'Aceite registrado · enviar contrato'):null):null,
+    al?h('div',{class:'ux-al'},alTag(),h('p',{class:'al-nota'},'Primeira sessão: mais curta (até '+AL_MIN+' min) e sem cobrança.')):null,
+    h('div',{class:'ux-acts'},
+      h('label',{class:'meta'},'Situação ',sel),
+      (pgDe(a.codigo)&&pgDe(a.codigo).telefone)?btn('WhatsApp',function(){abrirModelos(a.codigo,'lembrete')},'small'):null,
+      a.status!=='cancelada'?(a.serie?confirmBtn('Desfixar',function(){desfixar(a)},'Remover repetições futuras?'):btn('Fixar toda semana',function(){fixar(a)},'small')):null,
+      confirmBtn('Excluir',function(){excluir('Agenda',a.id)}))
+  ].filter(Boolean);
+  var at={class:'ux-lc st-'+a.status+(al?' alinh':'')+(prox?' hi':'')};
+  if(prox)at.open=true;
+  return h('details',at,
+    h('summary',{},
+      h('div',{class:'sx-date','aria-hidden':'true'},h('b',{},dt.getDate()),h('small',{},mon(dt))),
+      h('div',{class:'ux-id'},h('h3',{},longDay(a.data)),h('p',{class:'ux-sub'},a.hora+(a.duracao?' · '+a.duracao+' min':'')+(a.modalidade?' · '+a.modalidade:''))),
+      h('div',{class:'ux-pills'},prox?h('span',{class:'ux-nx'},'Próxima sessão'):null,
+        h('span',{class:'sx-badge'},a.status==='realizada'?h('i',{class:'sx-ck'},'✓'):null,STATUS[a.status]||a.status)),
+      h('span',{class:'ux-chev','aria-hidden':'true'},ico('chev',18))),
+    corpo.length?h('div',{class:'ux-ex'},corpo):null);
+}
+function tlItemG(a,prox){
+  return h('li',{class:'tl-i'+(prox?' next':'')},h('span',{class:'tl-dot','aria-hidden':'true'}),h('div',{class:'tl-c'},sessaoItemG(a,prox)));
 }
 async function fixar(a){try{var n=await api('fixarSessao',ctx(),a.id);await recarregar();toast(n?'Sessão fixa: '+n+' semanas criadas.':'Sessão fixa. Nenhuma semana nova (horários ocupados).')}catch(e){falha(e)}}
 async function desfixar(a){try{var n=await api('desfixarSessao',ctx(),a.id);await recarregar();toast('Repetição encerrada. '+n+' sessões futuras removidas.')}catch(e){falha(e)}}
@@ -5186,9 +5242,15 @@ function renderPacienteG(){
     body=[layoutFicha,
       h('div',{class:'actions'},btn('Mensagem sobre a ficha',function(){abrirModelos(c,fi?'ficha':'semficha')},'small'))];
   }else if(sub==='agenda'){
-    var ses=S.d.agenda.filter(function(a){return a.codigo===c}).sort(function(a,b){return (b.data+b.hora).localeCompare(a.data+a.hora)});
+    var porData=function(x,y){return (x.data+x.hora).localeCompare(y.data+y.hora)};
+    var todas=S.d.agenda.filter(function(a){return a.codigo===c}).sort(porData);
+    var proxS=todas.filter(function(a){return (a.status==='agendada'||a.status==='confirmada')&&inicioA(a)>Date.now()});
+    var histS=todas.filter(function(a){return proxS.indexOf(a)<0}).sort(function(x,y){return porData(y,x)});
+    var tlDe=function(lista,comProx){return h('ol',{class:'tl ses-tl'},lista.map(function(a,i){return tlItemG(a,comProx&&i===0)}))};
     body=[h('div',{class:'actions'},btn('Agendar sessão',function(){acaoAgendar(c)},'primary small')),
-      ses.length?h('ul',{class:'ag2-grid'},ses.map(sessaoItem)):empty('Sem sessões','Nenhuma sessão registrada para este paciente.')];
+      proxS.length?h('details',{class:'card fold',open:true},foldSum('calendar','Próximas sessões',proxS.length,'Próxima: '+longDay(proxS[0].data)+' · '+proxS[0].hora,true),h('div',{},tlDe(proxS,true))):null,
+      histS.length?h('details',{class:'card fold'},foldSum('clock','Histórico',histS.length,'Sessões realizadas e encerradas'),h('div',{},tlDe(histS,false))):null,
+      !proxS.length&&!histS.length?empty('Sem sessões','Nenhuma sessão registrada para este paciente.'):null];
   }else if(sub==='contrato'){
     var cl=pgContratos(c);
     body=[h('div',{class:'actions'},btn('Gerar contrato',function(){irContrato(c)},'primary small')),
@@ -5569,10 +5631,11 @@ function fecharAba(){
   else if(S.modo==='paciente'){if(S.tab==='inicio'&&P.fxEdit){P.fxEdit=false;P.fxRender()}else go('sessoes');window.scrollTo(0,0)}
 }
 function atualizaFabX(){
+  var rolou=window.scrollY>320;
+  if(P.fabTop)P.fabTop.hidden=!(S.modo&&rolou);
   if(!P.fabX)return;
   var home=S.modo==='gestao'?'hoje':'sessoes';
-  var alto=document.documentElement.scrollHeight>window.innerHeight+60;
-  P.fabX.hidden=!(S.modo&&alto&&S.tab!==home&&!(S.modo==='paciente'&&TABS_P.some(function(t){return t.id===S.tab})));
+  P.fabX.hidden=!(S.modo&&rolou&&S.tab!==home&&!(S.modo==='paciente'&&TABS_P.some(function(t){return t.id===S.tab})));
 }
 function go(id){
   if(S.modo==='paciente'){ /* rotas antigas continuam valendo */
@@ -6291,7 +6354,8 @@ PANELS.gate=buildGate();
 PANELS.agenda=buildAgenda();PANELS.pacientes=buildPacientes();PANELS.recepcao=buildRecepcao();PANELS.financeiro=buildFinanceiro();PANELS.contratos_g=buildContratos();PANELS.profissionais=buildProfissionais();PANELS.materiais=buildMateriais();PANELS.boas_vindas=buildBoasVindas();PANELS.entrada=buildEntrada();PANELS.disp=buildDisp();PANELS.paciente_g=buildPacienteG();PANELS.hoje=buildHoje();
 P.subEl=h('nav',{class:'subtabs nt-tabs',id:'subtabs','aria-label':'Subseções',hidden:true});document.getElementById('main').prepend(P.subEl);
 P.fab=h('button',{type:'button',class:'fab-novo',hidden:true,onclick:function(){novoAbrir(true)}},'+ Novo');document.body.append(P.fab);
-P.fabX=h('button',{type:'button',class:'fab-fechar',hidden:true,'aria-label':'Fechar esta página',onclick:fecharAba},'✕ Fechar');document.body.append(P.fabX);
+P.fabX=h('button',{type:'button',class:'fab-fechar',hidden:true,'aria-label':'Fechar esta página',onclick:fecharAba},'✕');document.body.append(P.fabX);
+P.fabTop=h('button',{type:'button',class:'fab-topo',hidden:true,'aria-label':'Voltar ao topo',onclick:function(){window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}},'↑');document.body.append(P.fabTop);
 window.addEventListener('scroll',atualizaFabX,{passive:true});window.addEventListener('resize',atualizaFabX);try{new ResizeObserver(atualizaFabX).observe(document.body)}catch(e){}
 document.getElementById('hsearch').addEventListener('click',ckAbrir);
 PANELS.p_sessoes=buildPSessoes();PANELS.p_avisos=buildPAvisos();PANELS.p_inicio=buildFicha();PANELS.p_pagamentos=buildPPagamentos();PANELS.p_docs=buildDocsWrap(buildPDocs(),buildPContratos());PANELS.p_perfil=buildPPerfil();
