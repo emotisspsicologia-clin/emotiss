@@ -419,7 +419,7 @@ window.EMOTISS_FONTS2={outfit:"AAEAAAAQAQAABAAAR0RFRkfFYf8AAAIoAAABckdQT1MUu4r2A
 
     /* ---- capa: logo completa centralizada + título + faixa (sem canto e sem linha no topo) ---- */
     doc.setFillColor(...PAPER); doc.rect(0, 0, 210, 297, 'F');
-    if (logo) doc.addImage(logo.data, 'PNG', 105 - 21, 38, 42, 42 / logo.ratio, undefined, 'FAST');
+    if (logo) doc.addImage(logo.data, 'PNG', 105 - 33, 30, 66, 66 / logo.ratio, undefined, 'FAST');
     const svC = Array.isArray(d.ct_serv) ? d.ct_serv : [], mdC = Array.isArray(d.ct_mod) ? d.ct_mod : [];
     setF(true); doc.setFontSize(25); doc.setTextColor(...INK);
     const tl = doc.splitTextToSize(CT.title, 150);
@@ -521,7 +521,7 @@ window.EMOTISS_FONTS2={outfit:"AAEAAAAQAQAABAAAR0RFRkfFYf8AAAIoAAABckdQT1MUu4r2A
     para([CT.alta]);
     y += 3;
     /* fecho e assinaturas empilhadas e centradas (mantidos juntos; respiro acima de cada linha para o selo Gov.br) */
-    const sigH = plan.menor ? 126 : 96;
+    const sigH = plan.menor ? 152 : 122;
     room(sigH + 14);
     para([CT.t_fecho], { after: 6 });
     setF(false); doc.setFontSize(10.5); doc.setTextColor(...INK);
@@ -535,10 +535,10 @@ window.EMOTISS_FONTS2={outfit:"AAEAAAAQAQAABAAAR0RFRkfFYf8AAAIoAAABckdQT1MUu4r2A
       setF(true); doc.setFontSize(8); doc.setTextColor(...GOLD); doc.text(String(l3), 105, lineY + 14.6, { align: 'center' });
     };
     const cpf = String(d.cpf || '').trim();
-    sigStack(dataBase + 30, prof.nome.toUpperCase(), 'Psicólogo(a) | CRP-MG: ' + prof.crpe, 'CONTRATADO(A)');
-    sigStack(dataBase + 60, (nome || 'NOME DO PACIENTE').toUpperCase(), 'CPF: ' + (cpf || '__________________'), plan.menor ? 'PACIENTE' : 'CONTRATANTE');
-    if (plan.menor) sigStack(dataBase + 90, (String(d.ct_resp || '').trim() || 'NOME DO RESPONSÁVEL').toUpperCase(), 'CPF: ' + (String(d.ct_resp_cpf || '').trim() || '__________________'), 'CONTRATANTE (RESPONSÁVEL)');
-    y = dataBase + (plan.menor ? 90 : 60) + 16;
+    sigStack(dataBase + 36, prof.nome.toUpperCase(), 'Psicólogo(a) | CRP-MG: ' + prof.crpe, 'CONTRATADO(A)');
+    sigStack(dataBase + 74, (nome || 'NOME DO PACIENTE').toUpperCase(), 'CPF: ' + (cpf || '__________________'), plan.menor ? 'PACIENTE' : 'CONTRATANTE');
+    if (plan.menor) sigStack(dataBase + 112, (String(d.ct_resp || '').trim() || 'NOME DO RESPONSÁVEL').toUpperCase(), 'CPF: ' + (String(d.ct_resp_cpf || '').trim() || '__________________'), 'CONTRATANTE (RESPONSÁVEL)');
+    y = dataBase + (plan.menor ? 112 : 74) + 16;
     ends.push(y + 2);
     /* marca d'água "ESPAÇO EM BRANCO" nas áreas vazias das páginas de conteúdo (impede inserções posteriores) */
     ends.forEach((endY, idx) => {
