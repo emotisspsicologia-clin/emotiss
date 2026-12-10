@@ -425,8 +425,8 @@ window.EMOTISS_FONTS2={outfit:"AAEAAAAQAQAABAAAR0RFRkfFYf8AAAIoAAABckdQT1MUu4r2A
     tl.forEach((l, i) => doc.text(l, 105, 112 + i * 10.5, { align: 'center' }));
     /* faixa creme do contratante: três colunas distribuídas e centradas */
     const sty = 146, sth = 24;
-    doc.setFillColor(...BAND); doc.setDrawColor(...SOFT); doc.setLineWidth(0.3);
-    doc.roundedRect(MX + 25, sty, CW - 50, sth, 4, 4, 'FD');
+    doc.setFillColor(...BAND);
+    doc.roundedRect(MX + 25, sty, CW - 50, sth, 4, 4, 'F');
     const cols = [
       ['CONTRATANTE', nome || 'NOME DO PACIENTE', true, 11.5],
       ['NASCIMENTO', String(d.nascimento || '').trim(), false, 10.5],
@@ -435,11 +435,12 @@ window.EMOTISS_FONTS2={outfit:"AAEAAAAQAQAABAAAR0RFRkfFYf8AAAIoAAABckdQT1MUu4r2A
     cols.forEach((c, ci) => {
       const cx = MX + 25 + (CW - 50) * (ci + 0.5) / 3;
       setF(true); doc.setFontSize(7); doc.setTextColor(...GOLD);
-      doc.text(c[0], cx, sty + 8.5, { align: 'center', charSpace: 1 });
+      doc.text(c[0], cx, sty + 8.5, { align: 'center', charSpace: 0.3 });
       setF(c[2]); doc.setFontSize(c[3]); doc.setTextColor(...(c[2] ? INK : MUTED));
       let val = san(c[1]); let z = c[3];
-      while (z > 6 && doc.getTextWidth(val) > 52) { z -= 0.3; doc.setFontSize(z); }
-      doc.text(val, cx, sty + 16.5, { align: 'center' });
+      const maxW = (CW - 50) / 3 - 7;
+      while (z > 8.5 && doc.getTextWidth(val) > maxW) { z -= 0.3; doc.setFontSize(z); }
+      doc.splitTextToSize(val, maxW).slice(0, 2).forEach((l, li) => doc.text(l, cx, sty + 16 + li * 4.6, { align: 'center' }));
     });
     /* selo de serviço/modalidade centrado */
     const pillTxt = ([].concat(svC, mdC).map((s) => String(s).toUpperCase()).join(' · ') + ' · VIA ÚNICA ASSINADA PELAS PARTES').replace(/^ · | · $/g, '');
@@ -449,7 +450,7 @@ window.EMOTISS_FONTS2={outfit:"AAEAAAAQAQAABAAAR0RFRkfFYf8AAAIoAAABckdQT1MUu4r2A
     doc.setTextColor(245, 240, 232); doc.text(pillTxt, 105, 183.8, { align: 'center' });
     /* responsáveis técnicos (esquerda) e local/data (direita), linhas finais alinhadas */
     setF(true); doc.setFontSize(7); doc.setTextColor(...GOLD);
-    doc.text('RESPONSÁVEIS TÉCNICOS', MX, 246, { charSpace: 1 });
+    doc.text('RESPONSÁVEIS TÉCNICOS', MX, 246, { charSpace: 0.4 });
     setF(false); doc.setFontSize(9); doc.setTextColor(...LABEL);
     PROFS.forEach((p, i) => doc.text(san(p.curto) + '  ·  CRP ' + p.crpe, MX, 250.5 + i * 4.2));
     doc.setTextColor(...INK);
