@@ -4896,7 +4896,7 @@ async function acaoContrato(modo){
     var C=window.SiageContrato;
     C.setProfs(profs().filter(function(p){return p.ativo!=='nao'&&p.crp}).map(function(p){var pt=p.nome.trim().split(/\s+/);return {id:p.id,nome:p.nome,curto:pt.length>1?pt[0]+' '+pt[pt.length-1]:pt[0],crpn:p.crp,crpe:p.crp.replace('/','—')}}));
     var now=new Date(),J=window.jspdf.jsPDF;
-    var base=ctNomeArq('Contrato - '+r.d.paciente.slice(0,70)+' - '+(C.codigoDoc(r.d.prontuario,'C')||'sem codigo').replace(/\//g,'_'));
+    var mPac=/PAC-[A-Z0-9]{4,12}/i.exec(r.d.prontuario||'');var base=ctNomeArq('Contrato - '+r.d.paciente.slice(0,70)+' - '+((mPac?mPac[0].toUpperCase():'')||'sem codigo'));
     var n1=base+' - contrato para assinatura.pdf';
     if(modo==='prev'){
       var url=URL.createObjectURL(C.build(J,r.d,now,'paciente').output('blob'));
