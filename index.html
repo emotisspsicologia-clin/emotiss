@@ -4746,7 +4746,7 @@ var PDF_LIB='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js
 function carregarScript(src){return new Promise(function(ok,fail){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){fail(new Error('Não foi possível carregar '+src.split('/').pop()+'. Confira a internet e se o arquivo contrato.js está no GitHub junto do index.html.'))};document.head.append(s)})}
 function carregarPdf(){
   if(window.jspdf&&window.SiageContrato)return Promise.resolve();
-  if(!pdfPromise)pdfPromise=(window.jspdf?Promise.resolve():carregarScript(PDF_LIB)).then(function(){return window.SiageContrato?0:carregarScript('contrato.js')}).catch(function(e){pdfPromise=null;throw e});
+  if(!pdfPromise)pdfPromise=(window.jspdf?Promise.resolve():carregarScript(PDF_LIB)).then(function(){return window.SiageContrato?0:carregarScript('contrato.js?v='+Date.now())}).catch(function(e){pdfPromise=null;throw e});
   return pdfPromise;
 }
 var CT_CIVIL=['Solteiro(a)','Casado(a)','União estável','Separado(a)','Divorciado(a)','Viúvo(a)'];
@@ -6104,7 +6104,7 @@ function wbAgendarPreview(){
 async function garantirLogo(){
   if(window.EMOTISS_LOGO) return window.EMOTISS_LOGO;
   try {
-    await carregarScript('contrato.js');
+    await carregarScript('contrato.js?v='+Date.now());
     return window.EMOTISS_LOGO || null;
   } catch(e) {
     return null;
