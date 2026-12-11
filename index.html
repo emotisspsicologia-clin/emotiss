@@ -153,6 +153,12 @@ a.file{font-weight:600;font-size:.88rem;overflow-wrap:anywhere}
 .svc strong{font-family:var(--font-display);font-size:1.02rem}
 .svc .body{color:var(--muted);font-size:.88rem}
 .svc .kv{font-size:.86rem}
+.svc-top{display:flex;gap:12px;align-items:flex-start}
+.svc-top>strong{flex:1;min-width:0}
+.svc-preco{flex:none;text-align:right}
+.svc-preco .pk{display:block;font-size:.62rem;font-weight:700;letter-spacing:.1em;color:var(--warm)}
+.svc-preco .pv{display:block;font-family:var(--font-display);font-weight:700;font-size:1.06rem;line-height:1.25}
+.svc-al{align-self:flex-start;display:inline-block;background:var(--fg);color:var(--bg);font-size:.68rem;font-weight:700;letter-spacing:.06em;border-radius:var(--r-pill);padding:4px 10px}
 .notice{border:2px solid var(--warm);background:var(--surface-2);border-radius:var(--r-ctl);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .notice .ttl{font-family:var(--font-display);font-weight:700;font-size:1.02rem;color:var(--warm)}
 .ok-box{border:1px solid var(--ok);color:var(--ok);border-radius:var(--r-ctl);padding:10px 12px;font-weight:600}
@@ -2760,8 +2766,8 @@ function buildAgendaForm(){
   f.place=h('input',{id:'ag-local',type:'text',placeholder:'Sala ou link da chamada'});
   f.svc.addEventListener('change',function(){var sv=svcs().filter(function(x){return x.id===f.svc.value})[0];if(sv)f.dur.value=String(sv.duracao)});
   f.msg=h('p',{class:'meta'});
-  f.al=h('div',{class:'notice alinh-n',role:'note',hidden:true},h('div',{class:'ttl'},AL_NOME),h('p',{},'Esta será a primeira sessão do paciente: fica registrada como '+AL_NOME+', mais curta (até '+AL_MIN+' min) e sem cobrança. As seguintes seguem a duração normal.'));
-  var chkAl=function(){var p=!!f.patient.value&&primeiraDe(f.patient.value);f.al.hidden=!p;if(p)f.dur.value=String(AL_MIN)};
+  f.al=h('div',{class:'notice alinh-n',role:'note',hidden:true},h('div',{class:'ttl'},AL_NOME),h('p',{},'Esta será a primeira sessão do paciente: fica registrada como '+AL_NOME+', online, mais curta (até '+AL_MIN+' min) e sem cobrança. As seguintes seguem a duração e a modalidade normais.'));
+  var chkAl=function(){var p=!!f.patient.value&&primeiraDe(f.patient.value);f.al.hidden=!p;if(p){f.dur.value=String(AL_MIN);f.mode.value='Online'}};
   f.chkAl=chkAl;f.patient.addEventListener('change',chkAl);
   f.dur.prepend(opt(String(AL_MIN),AL_MIN+' min (alinhamento)'));
   var salvar=h('button',{type:'submit',class:'btn primary'},'Salvar sessão');
@@ -2806,7 +2812,7 @@ function sessaoItem(a){
         a.serie?h('span',{class:'ag2-tag'},'↻ Semanal'):null,
         a.aceiteEm?h('span',{class:'ag2-tag aviso'},'Aceite registrado · enviar contrato'):null),
       h('div',{class:'ag2-foot'},sel,(pgDe(a.codigo)&&pgDe(a.codigo).telefone)?btn('WhatsApp',function(){abrirModelos(a.codigo,'lembrete')},'small'):null,
-        a.status!=='cancelada'?(a.serie
+        a.status!=='cancelada'&&!al?(a.serie
           ?confirmBtn('Desfixar',function(){desfixar(a)},'Remover repetições futuras?')
           :btn('Fixar toda semana',function(){fixar(a)},'small')):null,
         confirmBtn('Excluir',function(){excluir('Agenda',a.id)}))));
@@ -2827,7 +2833,7 @@ function sessaoItemG(a,prox){
     h('div',{class:'ux-acts'},
       h('label',{class:'meta'},'Situação ',sel),
       (pgDe(a.codigo)&&pgDe(a.codigo).telefone)?btn('WhatsApp',function(){abrirModelos(a.codigo,'lembrete')},'small'):null,
-      a.status!=='cancelada'?(a.serie?confirmBtn('Desfixar',function(){desfixar(a)},'Remover repetições futuras?'):btn('Fixar toda semana',function(){fixar(a)},'small')):null,
+      a.status!=='cancelada'&&!al?(a.serie?confirmBtn('Desfixar',function(){desfixar(a)},'Remover repetições futuras?'):btn('Fixar toda semana',function(){fixar(a)},'small')):null,
       confirmBtn('Excluir',function(){excluir('Agenda',a.id)}))
   ].filter(Boolean);
   var at={class:'ux-lc st-'+a.status+(al?' alinh':'')+(prox?' hi':'')};
@@ -3410,12 +3416,13 @@ function addAgenda(a){
 /* Cartão de sessão (padrão unificado): selo · título + apoio · pílulas · expande para chips e ações (1 primária + ⋯) */
 function sessCard(a,cancelavel,prox){
   var dt=parse(a.data),aberta=cancelavel&&(a.status==='agendada'||a.status==='confirmada');
-  var al=ehAlinh(a),det=[svcNome(a.servico),a.profissional,a.local].filter(Boolean);
+  var al=ehAlinh(a),det=[svcNome(a.servico),a.profissional,isHttp(a.local)?'':a.local].filter(Boolean);
   var apoio=a.hora+(a.duracao?' · '+a.duracao+' min':'')+(a.modalidade?' · '+a.modalidade:'');
   var pode=aberta&&podeCancelar(a);
   var corpo=[
     det.length?h('div',{class:'sx-tags'},det.map(function(t){return h('span',{},t)})):null,
     al?h('div',{class:'ux-al'},alTag(),h('p',{class:'al-nota'},'Primeira sessão: mais curta (até '+AL_MIN+' min) e sem cobrança.')):null,
+    isHttp(a.local)?h('div',{class:'ux-acts'},h('a',{class:'btn small primary',href:a.local,target:'_blank',rel:'noopener noreferrer'},'Entrar na chamada')):(a.modalidade==='Online'?h('p',{class:'meta'},'A clínica enviará o link da chamada.'):null),
     aberta?h('div',{class:'ux-acts'},
       h('button',{type:'button',class:'btn small primary',onclick:function(){addAgenda(a)}},ico('plus',16),'Adicionar à agenda'),
       maisMenu([
@@ -3478,16 +3485,27 @@ function calendario(slots){
 }
 function bkAl(){var b=S.bk||{};return !(S.d.agenda||[]).some(function(x){return x.id!==b.substituir&&x.status!=='cancelada'&&x.status!=='reagendada'})}
 async function confirmarAgendamento(){
-  var b=S.bk;b.busy=true;syncConfirm();
+  var b=S.bk;
+  if(bkAl()&&!b.alCiente){
+    dialogo({titulo:'Sua primeira sessão é gratuita',tipo:'info',icone:'sparkles',corpo:[
+      h('p',{},'Antes de começar, faremos a '+AL_NOME+' — curta e sem cobrança:'),
+      h('ul',{},h('li',{},h('b',{},'Online'),' mesmo que você tenha escolhido o atendimento presencial'),
+        h('li',{},'Dura até '+AL_MIN+' minutos; o link da chamada chega no seu e-mail'),
+        h('li',{},'O valor da sessão só é cobrado ',h('b',{},'a partir da assinatura do contrato'),' e da ',h('b',{},'primeira sessão clínica'))),
+      h('p',{},'A modalidade que você escolheu vale a partir da segunda sessão.')],
+      botoes:[{t:'Voltar'},{t:'Entendi, continuar',cls:'primary',fn:function(){S.bk.alCiente=true;confirmarAgendamento()}}]});
+    return;
+  }
+  b=S.bk;b.busy=true;syncConfirm();
   var alinhamento=bkAl();
   try{
-    await api('agendarSessao',ctx(),{servico:b.servico,profissional:b.prof,data:b.data,hora:b.hora,modalidade:b.mod,aceite:true,fixo:b.fixo===true,substituir:b.substituir||undefined});
+    await api('agendarSessao',ctx(),{servico:b.servico,profissional:b.prof,data:b.data,hora:b.hora,modalidade:alinhamento?'Online':b.mod,aceite:true,fixo:b.fixo===true,substituir:b.substituir||undefined});
     var info=longDay(b.data)+' às '+b.hora;
     S.bk=novoBk();S.bkAberto=false;S.bkMsg='';var msgOk=(b.substituir?'A sessão anterior foi cancelada. ':'')+'Sessão agendada para '+info+'. Seu contrato está sendo emitido e será enviado a você para assinatura.';S.slots={};
     var nomeP=primeiroNome();
     await recarregar();renderBooking();
     if(alinhamento)dialogo({titulo:'Sucesso'+(nomeP?', '+nomeP:'')+'! ✓',corpo:[
-      h('p',{},'Agendamento realizado! A sua primeira sessão é a '+AL_NOME+', para acertar e repassar alguns detalhes com você! Ela é mais curta (no máximo '+AL_MIN+' min) e não gera cobrança. Depois disso emitimos o seu contrato e iniciamos os atendimentos já na semana seguinte, ok!?'),
+      h('p',{},'Agendamento realizado! A sua primeira sessão é a '+AL_NOME+', online, para acertar e repassar alguns detalhes com você! Ela é mais curta (no máximo '+AL_MIN+' min), não gera cobrança e o link da chamada vai no seu e-mail. O valor da sessão só é cobrado a partir da assinatura do contrato e da primeira sessão clínica. Depois disso emitimos o seu contrato e iniciamos os atendimentos já na semana seguinte, ok!?'),
       h('p',{},'Sessão marcada para '+info+'.'),
       h('p',{},'Qualquer dúvida, nos acione pelos canais oficiais ou pelo WhatsApp (31) 98837-4248.'),
       h('p',{class:'hint'},'Se você estiver em sofrimento intenso, não espere a sessão: ligue 188 (CVV, 24h) ou 192 (SAMU), ou procure o CAPS ou a UPA mais próxima.')],botoes:[{t:'OK',cls:'primary'}]});
@@ -3562,9 +3580,11 @@ function renderBooking(){
   if(b.passo===1){
     kids.push(guia(b,(b.pre?'Já marcamos o que você informou na ficha; se quiser, é só trocar. ':'')+'Escolha o serviço desejado'+(sv&&sv.modalidades.length>1?' e como prefere ser atendido.':'.')));
     kids.push(h('div',{class:'svc-grid'},lista.map(function(s){
+      var preco=valorSvcTxt(s),semPreco=/Informado/.test(preco);
       return h('button',{type:'button',class:'svc'+(s.id===b.servico?' sel':''),'aria-pressed':s.id===b.servico?'true':'false',onclick:function(){escolherServico(s.id);dica('Serviço selecionado: '+s.nome)}},
-        h('strong',{},s.nome),h('span',{class:'body'},s.descricao),
-        h('span',{class:'kv'},h('b',{},'Valor: '),valorSvcTxt(s)),
+        h('span',{class:'svc-top'},h('strong',{},s.nome),h('span',{class:'svc-preco'},h('span',{class:'pk'},semPreco?'VALOR':(s.id==='neuropsicologica'?'AVALIAÇÃO COMPLETA':'VALOR DA SESSÃO')),h('span',{class:'pv'},preco))),
+        h('span',{class:'body'},s.descricao),
+        bkAl()?h('span',{class:'svc-al'},'1ª SESSÃO (ALINHAMENTO) GRATUITA · ONLINE'):null,
         h('span',{class:'kv'},h('b',{},'Profissional: '),profsDe(s.id).map(function(p){return p.nome}).join(', ')||s.profissional||'Definido pela clínica'),
         h('span',{class:'kv'},h('b',{},'Duração: '),s.duracao+' min'),
         h('span',{class:'kv'},h('b',{},'Modalidade: '),s.modalidades.length>1?s.modalidades.join(' ou '):'somente '+s.modalidades[0].toLowerCase()));
@@ -3572,11 +3592,12 @@ function renderBooking(){
     if(sv)kids.push(h('div',{class:'step'},h('h3',{},'Modalidade'),
       sv.modalidades.length>1?h('div',{class:'seg'},sv.modalidades.map(function(m){
         return h('button',{type:'button',class:'btn pillb'+(b.mod===m?' primary':''),'aria-pressed':b.mod===m?'true':'false',onclick:function(){b.mod=m;renderBooking()}},m)}))
-      :h('p',{class:'meta'},sv.nome+': somente presencial.')));
+      :h('p',{class:'meta'},sv.nome+': somente presencial.'),
+      bkAl()?h('p',{class:'meta'},'A primeira sessão (alinhamento) é online e gratuita; a modalidade escolhida aqui vale a partir da segunda sessão.'):null));
     if(sv){var lp=profsDe(sv.id);
       if(lp.length>1)kids.push(h('div',{class:'step'},h('h3',{},'Com quem prefere atender?'),h('div',{class:'svc-grid'},lp.map(function(p){
         return h('button',{type:'button',class:'svc'+(p.nome===b.prof?' sel':''),'aria-pressed':p.nome===b.prof?'true':'false',onclick:function(){b.prof=p.nome;b.data='';b.hora='';b.mes=null;renderBooking()}},
-          h('span',{class:'prof'},avatar(p,48),h('span',{class:'stack',style:'gap:2px'},h('strong',{},p.nome),p.descricao?h('span',{class:'body'},p.descricao):null)));
+          h('span',{class:'prof'},avatar(p,48),h('span',{class:'stack',style:'gap:2px'},h('strong',{},p.nome),p.descricao?h('span',{class:'body'},p.descricao):null,h('span',{class:'kv'},h('b',{},'Valor: '),valorSvcTxt(sv,p.nome)))));
       }))));
       else if(lp.length===1)kids.push(h('div',{class:'step'},h('h3',{},'Profissional'),h('div',{class:'prof'},avatar(lp[0],48),h('div',{},h('strong',{},lp[0].nome),lp[0].descricao?h('p',{class:'meta'},lp[0].descricao):null))));
     }
@@ -3606,14 +3627,14 @@ function renderBooking(){
     var linha=function(l,v){return [h('dt',{},l),h('dd',{},v)]};
     kids.push(h('dl',{class:'fv resumo'},
       linha('Serviço',bkAl()?AL_NOME+' ('+sv.nome+')':sv.nome),linha('Valor',bkAl()?'Sem cobrança':valorSvcTxt(sv,b.prof)),linha('Profissional',b.prof||sv.profissional||'Definido pela clínica'),
-      linha('Duração',bkAl()?'Até '+AL_MIN+' min':sv.duracao+' min'),linha('Modalidade',b.mod),linha('Data',longDay(b.data)),linha('Horário',b.hora),linha('Dia e horário fixos',b.fixo?'Sim: toda '+CT_DIAS[(parse(b.data).getDay()+6)%7].toLowerCase()+' às '+b.hora:'Não, apenas esta sessão')));
+      linha('Duração',bkAl()?'Até '+AL_MIN+' min':sv.duracao+' min'),linha('Modalidade',bkAl()?'Online (alinhamento)':b.mod),linha('Data',longDay(b.data)),linha('Horário',b.hora),linha('Dia e horário fixos',b.fixo?'Sim: toda '+CT_DIAS[(parse(b.data).getDay()+6)%7].toLowerCase()+' às '+b.hora:'Não, apenas esta sessão')));
     kids.push(h('div',{class:'actions'},btn('Alterar serviço',function(){b.passo=1;renderBooking()},'small pillb'),btn('Alterar dia e horário',function(){b.passo=2;renderBooking()},'small pillb')));
     var chk=h('input',{id:'bk-aceite',type:'checkbox'});chk.checked=b.aceite;
     chk.addEventListener('change',function(){b.aceite=chk.checked;if(chk.checked)dica('Aceite registrado ✓ Já pode confirmar.');syncConfirm()});
     kids.push(h('div',{class:'notice',role:'note'},h('div',{class:'ttl'},'Aceite'),
       h('p',{},(S.d.config&&S.d.config.contrato)||''),h('p',{class:'meta'},'Este sistema não emite contrato: o profissional o envia a você para assinatura.'),
       obrBloco(chk,'Li e aceito as informações, os valores e as condições do serviço escolhido.',{pend:'Sem este aceite não é possível confirmar o agendamento.',ok:'Aceite registrado.'})));
-    if(bkAl())kids.splice(kids.length-1,0,h('div',{class:'notice alinh-n',role:'note'},h('div',{class:'ttl'},'Sua primeira sessão é mais curta'),h('p',{},'Ela fica registrada como '+AL_NOME+': dura no máximo '+AL_MIN+' minutos, serve para acertar e repassar alguns detalhes com você e não gera cobrança. As sessões seguintes têm a duração normal do serviço.')));
+    if(bkAl())kids.splice(kids.length-1,0,h('div',{class:'notice alinh-n',role:'note'},h('div',{class:'ttl'},'Sua primeira sessão é gratuita'),h('p',{},'Ela fica registrada como '+AL_NOME+': online, no máximo '+AL_MIN+' minutos, para acertar e repassar alguns detalhes com você, e não gera cobrança. O link da chamada chega no seu e-mail. O valor da sessão só é cobrado a partir da assinatura do contrato e da primeira sessão clínica; a modalidade escolhida vale a partir da segunda sessão.')));
     if(b.substituir)kids.splice(kids.length-1,0,h('div',{class:'notice',role:'alert'},h('div',{class:'ttl'},'Substituição'),h('p',{},'Ao confirmar, a sessão atual ('+b.substituirTxt+') será cancelada e trocada por esta.')));
     P.bkConfirm=h('button',{type:'button',class:'btn primary pillb',onclick:confirmarAgendamento},b.substituir?'Confirmar e substituir':'Confirmar agendamento');
     kids.push(nav(btn('← Voltar',function(){b.passo=2;renderBooking()},'pillb'),P.bkConfirm));
@@ -4399,6 +4420,7 @@ function buildProfissionais(){
   f.gen=h('select',{id:'pf-gen'},h('option',{value:''},'Automático (pelo nome)'),h('option',{value:'f'},'Feminino (a psicóloga, sua profissional)'),h('option',{value:'m'},'Masculino (o psicólogo, seu profissional)'));
   f.crp=h('input',{id:'pf-crp',type:'text',autocomplete:'off',placeholder:'04/85394',maxlength:20});
   f.end=h('textarea',{id:'pf-end',rows:2,maxlength:300,placeholder:'Rua, número, sala, bairro, cidade/UF e CEP'});
+  f.linkSala=h('input',{id:'pf-linksala',type:'url',autocomplete:'off',maxlength:500,placeholder:'https://meet.google.com/…'});
   f.pixc=h('input',{id:'pf-pixc',type:'text',autocomplete:'off',placeholder:'e-mail, CPF/CNPJ, +5531… ou chave aleatória'});
   f.pixn=h('input',{id:'pf-pixn',type:'text',autocomplete:'off',placeholder:'Nome completo do titular da chave'});
   f.pixcid=h('input',{id:'pf-pixcid',type:'text',autocomplete:'off',value:'Belo Horizonte'});
@@ -4417,12 +4439,12 @@ function buildProfissionais(){
     try{f.foto=await reduzirFoto(f.arq.files[0]);f.msg.textContent='';preview()}catch(e){f.msg.textContent=e.message;f.arq.value=''}
   });
   f.limpar=function(){
-    f.id='';f.foto='';f.sel=[];f.valores={};f.nome.value='';f.desc.value='';f.email.value='';f.tel.value='';f.arq.value='';f.crp.value='';f.gen.value='';f.end.value='';f.pixc.value='';f.pixn.value='';f.pixcid.value='Belo Horizonte';f.ativo.checked=true;f.msg.textContent='';
+    f.id='';f.foto='';f.sel=[];f.valores={};f.nome.value='';f.desc.value='';f.email.value='';f.tel.value='';f.arq.value='';f.crp.value='';f.gen.value='';f.end.value='';f.linkSala.value='';f.pixc.value='';f.pixn.value='';f.pixcid.value='Belo Horizonte';f.ativo.checked=true;f.msg.textContent='';
     f.ok.textContent='Cadastrar profissional';f.cancel.hidden=true;f.sum.textContent='+ Cadastrar profissional';preview();renderProfSvc();
   };
   f.cancel.addEventListener('click',f.limpar);
   var form=h('form',{class:'panel-form mt-12'},
-    h('div',{class:'fields'},field('Nome',f.nome),field('E-mail',f.email),field('Telefone / WhatsApp',f.tel),field('Foto',upBonito(f.arq,{noChip:1,t:'Escolher uma foto',s:'JPG ou PNG, será recortada em quadrado'})),field('Tratamento nas mensagens ao paciente',f.gen),field('CRP (aparece no contrato)',f.crp),field('Endereço do atendimento presencial (preenche o contrato)',f.end,true),field('Apresentação',f.desc,true)),
+    h('div',{class:'fields'},field('Nome',f.nome),field('E-mail',f.email),field('Telefone / WhatsApp',f.tel),field('Foto',upBonito(f.arq,{noChip:1,t:'Escolher uma foto',s:'JPG ou PNG, será recortada em quadrado'})),field('Tratamento nas mensagens ao paciente',f.gen),field('CRP (aparece no contrato)',f.crp),field('Endereço do atendimento presencial (preenche o contrato)',f.end,true),field('Link da sala online (vai nas mensagens e na 1ª sessão)',f.linkSala,true),field('Apresentação',f.desc,true)),
     f.prev,h('div',{class:'step'},h('h3',{},'Recebimento por Pix'),h('p',{class:'meta'},'Cada profissional recebe na própria chave. Deixe a chave em branco para remover o Pix deste profissional. A chave só aparece para o paciente dentro de uma cobrança dele.'),
       h('div',{class:'fields'},field('Chave Pix',f.pixc),field('Nome do titular',f.pixn),field('Cidade',f.pixcid))),
     h('div',{class:'step'},h('h3',{},'Serviços que atende e valor da sessão'),h('p',{class:'meta'},'Marque os serviços e informe o valor de cada sessão. Com valor preenchido, a cobrança é criada sozinha quando a sessão é agendada. Sem valor (ex.: avaliação neuropsicológica, que depende do total de sessões), nada é cobrado automaticamente e o item aparece no painel Hoje como valor a definir.'),f.svc),
@@ -4431,7 +4453,7 @@ function buildProfissionais(){
   form.addEventListener('submit',async function(ev){
     ev.preventDefault();f.ok.disabled=true;f.msg.textContent='Salvando…';
     try{
-      await api('salvarProfissional',ctx(),{id:f.id||undefined,nome:f.nome.value,descricao:f.desc.value,email:f.email.value,telefone:f.tel.value,servicos:f.sel.slice(),valores:valoresLimpos(f),foto:f.foto,ativo:f.ativo.checked,crp:f.crp.value,genero:f.gen.value,endereco:f.end.value,pixChave:f.pixc.value,pixNome:f.pixn.value,pixCidade:f.pixcid.value});
+      await api('salvarProfissional',ctx(),{id:f.id||undefined,nome:f.nome.value,descricao:f.desc.value,email:f.email.value,telefone:f.tel.value,servicos:f.sel.slice(),valores:valoresLimpos(f),foto:f.foto,ativo:f.ativo.checked,crp:f.crp.value,genero:f.gen.value,endereco:f.end.value,linkSala:f.linkSala.value,pixChave:f.pixc.value,pixNome:f.pixn.value,pixCidade:f.pixcid.value});
       var editou=!!f.id;f.limpar();P.pfBox.open=false;await recarregar();toast(editou?'Profissional atualizado.':'Profissional cadastrado.');
     }catch(e){f.msg.textContent=e.message}
     f.ok.disabled=false;
@@ -4467,13 +4489,13 @@ function renderProfSvc(){
 }
 function editarProf(p){
   var f=P.pf;
-  f.id=p.id;f.foto=p.foto||'';f.sel=profServ(p);try{f.valores=JSON.parse(p.valores||'{}')}catch(e){f.valores={}}f.nome.value=p.nome;f.desc.value=p.descricao||'';f.email.value=p.email||'';f.tel.value=p.telefone||'';f.crp.value=p.crp||'';f.gen.value=p.genero||'';f.end.value=p.endereco||'';f.pixc.value=p.pixChave||'';f.pixn.value=p.pixNome||'';f.pixcid.value=p.pixCidade||'Belo Horizonte';f.arq.value='';
+  f.id=p.id;f.foto=p.foto||'';f.sel=profServ(p);try{f.valores=JSON.parse(p.valores||'{}')}catch(e){f.valores={}}f.nome.value=p.nome;f.desc.value=p.descricao||'';f.email.value=p.email||'';f.tel.value=p.telefone||'';f.crp.value=p.crp||'';f.gen.value=p.genero||'';f.end.value=p.endereco||'';f.linkSala.value=p.linkSala||'';f.pixc.value=p.pixChave||'';f.pixn.value=p.pixNome||'';f.pixcid.value=p.pixCidade||'Belo Horizonte';f.arq.value='';
   f.ativo.checked=p.ativo!=='nao';f.msg.textContent='';f.ok.textContent='Salvar alterações';f.cancel.hidden=false;f.sum.textContent='Editando: '+p.nome;
   f.preview();renderProfSvc();P.pfBox.open=true;P.pfBox.scrollIntoView({block:'nearest'});f.nome.focus();
 }
 async function alternarProf(p){
   try{
-    await api('salvarProfissional',ctx(),{id:p.id,nome:p.nome,descricao:p.descricao,email:p.email,telefone:p.telefone,servicos:profServ(p),valores:(function(){try{return JSON.parse(p.valores||'{}')}catch(e){return {}}})(),foto:p.foto,ativo:p.ativo==='nao'});
+    await api('salvarProfissional',ctx(),{id:p.id,nome:p.nome,descricao:p.descricao,email:p.email,telefone:p.telefone,servicos:profServ(p),valores:(function(){try{return JSON.parse(p.valores||'{}')}catch(e){return {}}})(),foto:p.foto,ativo:p.ativo==='nao',linkSala:p.linkSala||''});
     await recarregar();toast(p.ativo==='nao'?'Profissional ativado.':'Profissional desativado.');
   }catch(e){falha(e)}
 }
@@ -4491,7 +4513,7 @@ function renderProfs(){
     var tags=profServ(p).map(function(id){var v=valorProf(p,id);return h('span',{class:'pill tag'},(svcNome(id)||id)+(numVal(v)?' · '+brl(numVal(v)):' · valor a definir'))});
     return h('article',{class:'item'},h('div',{class:'prof'},avatar(p,64),h('div',{class:'stack',style:'flex:1;gap:6px'},
       h('div',{class:'row'},h('h3',{},dot(p.cor||'#6b6358'),p.nome),
-        h('div',{class:'actions'},h('span',{class:'pill '+(p.ativo==='nao'?'tag':'confirmada')},p.ativo==='nao'?'Inativo':'Ativo'),h('span',{class:'pill '+(p.pixChave?'confirmada':'tag')},p.pixChave?'Pix ativo ✓':'Sem Pix'),p.crp?h('span',{class:'pill tag'},'CRP '+p.crp):h('span',{class:'pill tag'},'Sem CRP'),h('span',{class:'pill '+(p.endereco?'confirmada':'tag')},p.endereco?'Endereço presencial ✓':'Sem endereço presencial'),h('span',{class:'pill tag'},fut+' sessão(ões) futura(s)'))),
+        h('div',{class:'actions'},h('span',{class:'pill '+(p.ativo==='nao'?'tag':'confirmada')},p.ativo==='nao'?'Inativo':'Ativo'),h('span',{class:'pill '+(p.pixChave?'confirmada':'tag')},p.pixChave?'Pix ativo ✓':'Sem Pix'),p.crp?h('span',{class:'pill tag'},'CRP '+p.crp):h('span',{class:'pill tag'},'Sem CRP'),h('span',{class:'pill '+(p.endereco?'confirmada':'tag')},p.endereco?'Endereço presencial ✓':'Sem endereço presencial'),h('span',{class:'pill '+(p.linkSala?'confirmada':'tag')},p.linkSala?'Link online ✓':'Sem link online'),h('span',{class:'pill tag'},fut+' sessão(ões) futura(s)'))),
       p.descricao?h('p',{class:'body'},p.descricao):null,
       contatos.length?h('div',{class:'chips meta'},contatos):h('p',{class:'meta'},'Sem contatos cadastrados.'),
       tags.length?h('div',{class:'tags'},tags):h('p',{class:'meta'},'Nenhum serviço vinculado: o paciente não o encontra no agendamento.'),
@@ -4792,7 +4814,7 @@ function buildContratos(){
   f.menorBox.hidden=true;f.menor=h('input',{type:'checkbox',id:'ct-menor'});
   f.menor.addEventListener('change',function(){f.menorBox.hidden=!f.menor.checked});
   f.objeto=h('div',{class:'fields'},h('div',{class:'f'},h('span',{},'Serviços'),grp(f.sv,['Psicoterapia','Neuropsicologia'])),h('div',{class:'f'},h('span',{},'Modalidade'),grp(f.md,['Presencial','Online'])),
-    txt('aval','Nº de sessões da avaliação (se neuropsicologia)',{attrs:{inputmode:'numeric',maxlength:3}}),txt('local','Endereço do atendimento presencial (vem do cadastro do profissional)',{area:1,wide:1}),txt('link','Link da sala online',{wide:1}));
+    txt('aval','Nº de sessões da avaliação (se neuropsicologia)',{attrs:{inputmode:'numeric',maxlength:3}}),txt('local','Endereço do atendimento presencial (vem do cadastro do profissional)',{area:1,wide:1}),txt('link','Link da sala online (vem do cadastro do profissional)',{wide:1}));
   f.pagneuBox=sel('pagneu','Pagamento da avaliação neuropsicológica (escolha do paciente)',NEUPAG);f.pagneuBox.hidden=true;
   f.pag=h('div',{class:'fields'},txt('valor','Valor por sessão (R$) ou, na neuropsicologia em parcela única ou 3 vezes, valor total',{attrs:{inputmode:'decimal',placeholder:'150,00'}}),f.pagneuBox,sel('forma','Forma de pagamento',['Pix','Transferência']),
     txt('pix','Chave Pix'),txt('conta','Conta para transferência',{area:1,wide:1}),
@@ -4853,6 +4875,7 @@ function preencherContrato(trocouPac){
   }
   if(pr){
     if(pr.endereco&&(!f.local.value.trim()||f.local.dataset.auto==='1')){f.local.value=pr.endereco;f.local.dataset.auto='1'}
+    if(pr.linkSala&&!f.link.value.trim())f.link.value=pr.linkSala;
     if(pr.pixChave&&!f.pix.value)f.pix.value=pr.pixChave;
     if(!f.forma.value)f.forma.value=pr.pixChave?'Pix':'';
   }
