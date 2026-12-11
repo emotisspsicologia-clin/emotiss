@@ -3918,7 +3918,7 @@ var SEC=[
     {t:'chk',k:'lim_financeiro',v:'SIM',l:'Estou com dificuldades financeiras no momento',sub:[
       {t:'info',k:'soc_info',l:'Valor reduzido (Emotiss Social)',hint:'As vagas são limitadas e dependem de análise da equipe. Marcar esta opção não garante o desconto. Estas informações servem só para definir o valor e a ordem de atendimento.'},
       {row:[T('soc_renda','Renda mensal somada da casa (R$)',{req:1,mask:'money',im:'decimal',ph:'Ex.: 3200'}),T('soc_pessoas','Pessoas que vivem dessa renda',{req:1,mask:'num',im:'numeric'})]},
-      {t:'yn',k:'soc_cadunico',l:'Tem inscrição no CadÚnico?',sub:[{t:'nota',k:'soc_cad_nota'},T('soc_cad_num','Número do CadÚnico (NIS ou código familiar)',{req:1,mask:'num',im:'numeric',ph:'11 dígitos'}),{t:'upl',k:'soc_cad_arq',req:1,l:'Comprovante de inscrição (PDF)',hint:'Somente PDF, até 5 MB.'}]},
+      {t:'yn',k:'soc_cadunico',l:'Tem inscrição no CadÚnico?',sub:[{t:'nota',k:'soc_cad_nota'},T('soc_cad_num','Número do CadÚnico (NIS ou código familiar)',{req:1,mask:'nis11',im:'numeric',ph:'11 dígitos'}),{t:'upl',k:'soc_cad_arq',req:1,l:'Comprovante de inscrição (PDF)',hint:'Somente PDF, até 5 MB.'}]},
       {t:'sel',k:'soc_trabalho',l:'Situação de trabalho',o:TRAB},
       {t:'info',k:'soc_c_tit',l:'Algo mais pesa no seu orçamento? (opcional)'},
       {t:'chk',k:'soc_c_deficiencia',v:'SIM',l:'Pessoa com deficiência ou doença crônica na casa'},
@@ -3927,9 +3927,9 @@ var SEC=[
       {t:'chk',k:'soc_c_moradia',v:'SIM',l:'Aluguel ou financiamento de moradia'},
       {t:'chk',k:'soc_c_saude',v:'SIM',l:'Gastos recorrentes com saúde'},
       {t:'chk',k:'soc_aceite',v:'SIM',req:1,l:'Autorizo o uso dos dados de renda e de situação social para a triagem do valor reduzido.'},
-      {t:'chk',k:'soc_encaminhar',v:'SIM',l:'Se não houver vaga na Emotiss, autorizo encaminhar meu contato a outros psicólogos(as) parceiros(as). (opcional)',l3:'Se não houver vaga na Emotiss, autorizo encaminhar o contato do responsável a outros psicólogos(as) parceiros(as). (opcional)'}
+      {t:'chk',k:'soc_encaminhar',v:'SIM',cons:1,l:'Se não houver vaga na Emotiss, autorizo encaminhar meu contato a outros psicólogos(as) parceiros(as). (opcional)',l3:'Se não houver vaga na Emotiss, autorizo encaminhar o contato do responsável a outros psicólogos(as) parceiros(as). (opcional)'}
     ]},
-    {t:'chk',k:'lim_acessibilidade',v:'SIM',l:'Preciso de adaptações de acessibilidade',l3:'O paciente precisa de adaptações de acessibilidade'},
+    {t:'yn',k:'lim_acessibilidade',l:'Preciso de adaptações de acessibilidade',l3:'O paciente precisa de adaptações de acessibilidade',sub:[T('lim_acessibilidade_tipo','Qual adaptação você precisa?',{req:1})]},
     {t:'info',k:'neuro_aviso',only:'neuro',cls:'nota-neuro',l:'Avaliação neuropsicológica',hint:'Você receberá, após a conclusão, uma relação das sessões realizadas, assinada e anexada ao contrato.'},
     {t:'sel',k:'pagamento_neuro',only:'neuro',big:1,l:'Como prefiro pagar',o:NEUPAG,desc:'O valor da avaliação consta no contrato. O pagamento é feito por Pix.'},
     {t:'sel',k:'pagamento',big:1,l:'Como prefiro pagar',o:PAGQ,ol:PAGQ_TXT,desc:'O valor da sessão é definido pelo profissional que irá atendê-lo e consta no contrato. O pagamento é feito por Pix: a cobrança aparece na aba Pagamentos conforme a sua escolha.',desc3:'O valor da sessão é definido pelo profissional que irá atender o paciente e consta no contrato. O pagamento é feito por Pix: a cobrança aparece na aba Pagamentos conforme a sua escolha.',
@@ -3955,11 +3955,12 @@ var MASK={
 MASK.datef=MASK.date;
 MASK.money=function(s){return String(s).replace(/[^\d.,]/g,'').slice(0,12)};
 MASK.num=function(s){return dig(s).slice(0,2)};
+MASK.nis11=function(s){return dig(s).slice(0,11)};
 function cpfOk(c){c=dig(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=+c[i]*(t+1-i);if(((s*10)%11)%10!==+c[t])return false}return true}
 function dataOk(d){var m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d);if(!m)return false;var dt=new Date(+m[3],+m[2]-1,+m[1]);return dt.getFullYear()===+m[3]&&dt.getMonth()===+m[2]-1&&dt.getDate()===+m[1]&&dt<=new Date()&&+m[3]>1900}
 function futOk(d){var m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d);if(!m)return false;var dt=new Date(+m[3],+m[2]-1,+m[1]),x=new Date();x.setHours(0,0,0,0);return dt.getFullYear()===+m[3]&&dt.getMonth()===+m[2]-1&&dt.getDate()===+m[1]&&dt>=x&&+m[3]<2100}
 function emailOk(e){e=String(e||'').trim();return e.length<=120&&/^[^\s@,;:<>()\[\]"\\]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/.test(e)&&!/\.\./.test(e)}
-var CHECKS={cpf:cpfOk,date:dataOk,datef:futOk,email:emailOk,tel:function(s){return dig(s).length>=10}};
+var CHECKS={cpf:cpfOk,date:dataOk,datef:futOk,email:emailOk,tel:function(s){return dig(s).length>=10},nis11:function(s){return dig(s).length===11}};
 function tick(el){var m=el.dataset&&el.dataset.mask;if(m&&CHECKS[m])el.classList.toggle('valid',!!el.value&&CHECKS[m](el.value))}
 
 /* ---------- Emotiss Social: faixa de valor sugerida (ajuste aqui) ---------- */
@@ -4080,7 +4081,7 @@ function buildFicha(){
     }else if(f.t==='info'){
       w.className+=' info';w.append(ad(mk('span','q',f.l),f.l,f.l3));if(f.hint)w.append(hint(f));
     }else if(f.t==='chk'){
-      var l=mk('label','chk'+((f.k==='lgpd'||f.k==='ciente')?' consent':'')),c=mk('input');c.type='checkbox';c.id=id;c.name=f.k;c.value=f.v;c.addEventListener('change',refresh);l.append(c,ad(mk('span',f.req?'req':'',f.l),f.l,f.l3));w.append(l);if(f.req){w.classList.add('obr');var ot=mk('span','obr-tag','Obrigatório'),oh=mk('div','obr-h','Sem esta marcação a ficha não pode ser enviada.');ot.dataset.obrTag='1';oh.dataset.obrH='1';w.prepend(ot);w.append(oh)}if(f.sub){var sb2=mk('div','sub');sb2.dataset.when=f.k;f.sub.forEach(function(x){build(x,sb2)});w.append(sb2)}
+      var l=mk('label','chk'+((f.k==='lgpd'||f.k==='ciente')?' consent':'')),c=mk('input');c.type='checkbox';c.id=id;c.name=f.k;c.value=f.v;c.addEventListener('change',refresh);l.append(c,ad(mk('span',f.req?'req':'',f.l),f.l,f.l3));w.append(l);if(f.req){w.classList.add('obr');var ot=mk('span','obr-tag','Obrigatório'),oh=mk('div','obr-h','Sem esta marcação a ficha não pode ser enviada.');ot.dataset.obrTag='1';oh.dataset.obrH='1';w.prepend(ot);w.append(oh)}if(f.cons){w.classList.add('obr');w.dataset.opc='1';var ot2=mk('span','obr-tag',''),oh2=mk('div','obr-h','');ot2.dataset.obrTag='1';oh2.dataset.obrH='1';ot2.style.display='none';w.prepend(ot2);w.append(oh2);var syncCons=function(){var ok=c.checked;w.classList.toggle('ok',ok);w.classList.remove('bad');ot2.textContent=ok?'Confirmado':'';ot2.style.display=ok?'':'none';oh2.textContent=''};c.addEventListener('change',syncCons);syncCons()}if(f.sub){var sb2=mk('div','sub');sb2.dataset.when=f.k;f.sub.forEach(function(x){build(x,sb2)});w.append(sb2)}
     }
     w.dataset.k=f.k;if(f.only)w.dataset.only=f.only;if(f.cls)w.className+=' '+f.cls;host.append(w);
   }
@@ -4115,7 +4116,7 @@ function buildFicha(){
   function val(k){var r=form.querySelector('input[name="'+k+'"]:checked');return r?r.value:''}
   function setLab(k,t){var l=form.querySelector('label[for="q_'+k+'"]');if(l)l.textContent=t}
   function refresh(){
-    form.querySelectorAll('.f.obr').forEach(function(w){var c=w.querySelector('input[type=checkbox]'),t=w.querySelector('[data-obr-tag]'),hh=w.querySelector('[data-obr-h]');if(!c||!t)return;if(c.checked){w.classList.remove('bad');w.classList.add('ok');t.textContent='Confirmado';hh.textContent='Obrigado. Você pode desmarcar se mudar de ideia.'}else{w.classList.remove('ok');if(w.classList.contains('bad')){t.textContent='Falta marcar';hh.textContent='Marque esta caixa para enviar a ficha.'}else{t.textContent='Obrigatório';hh.textContent='Sem esta marcação a ficha não pode ser enviada.'}}});
+    form.querySelectorAll('.f.obr').forEach(function(w){if(w.dataset.opc)return;var c=w.querySelector('input[type=checkbox]'),t=w.querySelector('[data-obr-tag]'),hh=w.querySelector('[data-obr-h]');if(!c||!t)return;if(c.checked){w.classList.remove('bad');w.classList.add('ok');t.textContent='Confirmado';hh.textContent=''}else{w.classList.remove('ok');if(w.classList.contains('bad')){t.textContent='Falta marcar';hh.textContent='Marque esta caixa para enviar a ficha.'}else{t.textContent='Obrigatório';hh.textContent='Sem esta marcação a ficha não pode ser enviada.'}}});
     form.querySelectorAll('.sub').forEach(function(s){s.hidden=val(s.dataset.when)!=='SIM'});
     var neuro=val('servico')===SERV[1];
     form.querySelectorAll('.f[data-only="neuro"]').forEach(function(w){w.hidden=!neuro});
@@ -4264,6 +4265,7 @@ function buildFicha(){
     if(d.pagamento===PAGQ[2])obrig.push('pagamento_dia');
     if(d.lim_financeiro==='SIM')obrig.push('soc_renda','soc_pessoas','soc_cadunico','soc_trabalho','soc_aceite');
     if(d.lim_financeiro==='SIM'&&d.soc_cadunico==='SIM')obrig.push('soc_cad_num','soc_cad_arq');
+    if(d.lim_acessibilidade==='SIM')obrig.push('lim_acessibilidade_tipo');
     var falta=obrig.filter(function(k){return no(k)&&!d[k]});
     if(falta.length){falta.forEach(marca);return {k:falta[0],m:falta.length===1&&falta[0]==='lgpd'?'Para enviar, confirme o consentimento.':'Faltam '+falta.length+' pergunta(s) obrigatória(s), marcadas em vermelho. Preencha para continuar.'}}
     var tests=[['cep',function(c){return dig(c).length===8},'CEP inválido. Informe os 8 números.'],['cpf',cpfOk,'CPF inválido. Confira os números.'],['nascimento',dataOk,'Data de nascimento inválida. Use dd/mm/aaaa.'],['email',emailOk,'E-mail inválido. Use o formato nome@exemplo.com.']];
