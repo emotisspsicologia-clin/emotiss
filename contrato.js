@@ -424,22 +424,29 @@ window.EMOTISS_FONTS2={outfit:"AAEAAAAQAQAABAAAR0RFRkfFYf8AAAIoAAABckdQT1MUu4r2A
     setF(true); doc.setFontSize(25); doc.setTextColor(...INK);
     const tl = doc.splitTextToSize(CT.title, 150);
     tl.forEach((l, i) => doc.text(l, 105, 88 + i * 10.5, { align: 'center' }));
-    /* faixa creme: contratante · código · emissão */
-    const sty = 112, sth = 24;
+    /* bloco do contratante: filete dourado + nome em destaque, fora do cartão */
+    doc.setDrawColor(...GOLD); doc.setLineWidth(0.9); doc.line(40, 110, 40, 130);
+    setF(true); doc.setFontSize(7.5); doc.setTextColor(...GOLD);
+    doc.text('CONTRATANTE', 44.5, 118, { charSpace: 0.6 });
+    setF(false); doc.setFont('Outfit', 'normal'); doc.setFontSize(17); doc.setTextColor(...INK);
+    let nomeZ = 17;
+    while (nomeZ > 10 && doc.getTextWidth(san(nome || 'NOME DO PACIENTE')) > 148) { nomeZ -= 0.5; doc.setFontSize(nomeZ); }
+    doc.text(san(nome || 'NOME DO PACIENTE'), 44.5, 128);
+    /* faixa creme: código · emissão */
+    const sty = 140, sth = 24;
     doc.setFillColor(...BAND);
     doc.roundedRect(MX + 25, sty, CW - 50, sth, 4, 4, 'F');
     const cols = [
-      ['CONTRATANTE', nome || 'NOME DO PACIENTE', true, 11.5],
       ['CÓDIGO', pacDe(d) || '—', true, 11.5],
       ['EMISSÃO', fmtStamp(now || new Date()), false, 10.5]
     ];
     cols.forEach((c, ci) => {
-      const cx = MX + 25 + (CW - 50) * (ci + 0.5) / 3;
+      const cx = MX + 25 + (CW - 50) * (ci + 0.5) / cols.length;
       setF(true); doc.setFontSize(7); doc.setTextColor(...GOLD);
       doc.text(c[0], cx, sty + 8.5, { align: 'center', charSpace: 0.3 });
       setF(c[2]); doc.setFontSize(c[3]); doc.setTextColor(...(c[2] ? INK : MUTED));
       let val = san(c[1]); let z = c[3];
-      const maxW = (CW - 50) / 3 - 7;
+      const maxW = (CW - 50) / cols.length - 7;
       while (z > 8.5 && doc.getTextWidth(val) > maxW) { z -= 0.3; doc.setFontSize(z); }
       doc.splitTextToSize(val, maxW).slice(0, 2).forEach((l, li) => doc.text(l, cx, sty + 16 + li * 4.6, { align: 'center' }));
     });
@@ -447,15 +454,17 @@ window.EMOTISS_FONTS2={outfit:"AAEAAAAQAQAABAAAR0RFRkfFYf8AAAIoAAABckdQT1MUu4r2A
     const pillTxt = ([].concat(svC, mdC).map((s) => String(s).toUpperCase()).join(' · ') + ' · VIA ÚNICA ASSINADA PELAS PARTES').replace(/^ · | · $/g, '');
     setF(true); doc.setFontSize(8.5);
     const pw = Math.min(CW, doc.getTextWidth(pillTxt) + 14);
-    doc.setFillColor(...INK); doc.roundedRect(105 - pw / 2, 144, pw, 8.5, 4.25, 4.25, 'F');
-    doc.setTextColor(245, 240, 232); doc.text(pillTxt, 105, 149.8, { align: 'center' });
+    doc.setFillColor(...INK); doc.roundedRect(105 - pw / 2, 172, pw, 8.5, 4.25, 4.25, 'F');
+    doc.setTextColor(245, 240, 232); doc.text(pillTxt, 105, 177.8, { align: 'center' });
+    /* local/data abaixo do selo, com filete dourado igual ao do nome */
+    doc.setDrawColor(...GOLD); doc.setLineWidth(0.9); doc.line(40, 184, 40, 191);
+    setF(false); doc.setFont('Outfit', 'normal'); doc.setFontSize(10.5); doc.setTextColor(94, 86, 73);
+    doc.text('Belo Horizonte — MG, ' + dataExtenso(d.ct_data) + '.', 44.5, 189);
     /* responsáveis técnicos (esquerda) e local/data (direita), linhas finais alinhadas */
     setF(true); doc.setFontSize(7); doc.setTextColor(...GOLD);
     doc.text('RESPONSÁVEIS TÉCNICOS', MX, 246, { charSpace: 0.4 });
     setF(false); doc.setFontSize(9); doc.setTextColor(...LABEL);
     PROFS.forEach((p, i) => doc.text(san(p.curto) + '  ·  CRP ' + p.crpe, MX, 250.5 + i * 4.2));
-    doc.setTextColor(...INK);
-    doc.text('Belo Horizonte — MG, ' + dataExtenso(d.ct_data) + '.', MX + CW, 250.5 + (PROFS.length - 1) * 4.2, { align: 'right' });
 
     /* ---- corpo ---- */
     doc.addPage(); header(); y = 41;
