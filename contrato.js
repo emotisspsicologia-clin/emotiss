@@ -558,13 +558,13 @@ window.EMOTISS_FONTS2={outfit:"AAEAAAAQAQAABAAAR0RFRkfFYf8AAAIoAAABckdQT1MUu4r2A
     for (let i = 1; i <= total; i++) {
       doc.setPage(i);
       setF(true); doc.setFontSize(8.5); doc.setTextColor(...INK);
-      doc.text(CT.title, MX + CW, 284.6, { align: 'right' });
+      doc.text(CT.title, 178, 284.6, { align: 'right' });
       setF(false); doc.setFontSize(6.8); doc.setTextColor(...MUTED);
-      doc.text('Emotiss — Psicologia Clínica & Neuropsicologia', MX + CW, 288.2, { align: 'right' });
+      doc.text('Emotiss — Psicologia Clínica & Neuropsicologia', 178, 288.2, { align: 'right' });
       if (logo) doc.addImage(logo.data, 'PNG', 74, 281.4, 22.5, 22.5 / logo.ratio, undefined, 'FAST');
-      doc.setFillColor(...INK); doc.roundedRect(98.25, 280.8, 13.5, 5, 2.5, 2.5, 'F');
+      doc.setFillColor(...INK); doc.roundedRect(181.5, 280.8, 13.5, 5, 2.5, 2.5, 'F');
       setF(true); doc.setFontSize(7.5); doc.setTextColor(255, 255, 255);
-      doc.text(i + ' / ' + total, 105, 284.3, { align: 'center' });
+      doc.text(i + ' / ' + total, 188.25, 284.3, { align: 'center' });
     }
     autMark(doc, setF, pacDe(d));
     return doc;
