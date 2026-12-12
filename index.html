@@ -216,7 +216,7 @@ a.btn{text-decoration:none;display:inline-block}
 .fv h4{grid-column:1/-1;margin:10px 0 0;font:700 .72rem var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .fv dt{color:var(--muted)}.fv dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
 @media (max-width:600px){.fv{grid-template-columns:1fr}.fv dd{margin-bottom:6px}}
-.fx{max-width:720px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px}
+.fx{max-width:880px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:14px}
 .fx .f{margin:0 0 14px;min-width:0}
 .fx .f>label,.fx .q{display:block;font-weight:600;font-size:.88rem;margin:0 0 7px}
 .fx .req::after{content:' *';color:var(--bad)}
@@ -1311,7 +1311,7 @@ label.f{gap:6px}
 main,.top>.in{max-width:1080px}
 /* paciente usa a largura toda no desktop; só formulários/leitura ficam em coluna de 720 */
 .app:has(.top.pac) .card{padding:var(--s4)}
-.app:has(.top.pac) .panel-form,.app:has(.top.pac) .fx{max-width:720px;margin-inline:auto}
+.app:has(.top.pac) .panel-form,.app:has(.top.pac) .fx{max-width:880px;margin-inline:auto}
 @media (min-width:900px){
   .app:has(.top.pac) .tiles{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
   .app:has(.top.pac) .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--s3);align-items:start}
@@ -1725,9 +1725,9 @@ body.mpac .acolhe .dlg-a .btn:not(.primary){background:#F4EFE5;border-color:#F4E
 .ft-pi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.ft-pi>span{font-weight:600}
 .ft-env{margin:14px 0 0;display:grid;gap:6px}.ft-env .ft-ei{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.88rem;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-ctl)}
 
-/* ===== Início: próxima sessão e ficha lado a lado ===== */
-.ini-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
-.ini-duo>.tile.big{grid-column:auto;justify-content:center;gap:4px;padding:20px 22px}
+/* ===== Início: próxima sessão e ficha empilhadas (coluna larga) ===== */
+.ini-duo{display:flex;flex-direction:column;gap:14px}
+.ini-duo>.tile.big{justify-content:center;gap:4px;padding:22px 24px}
 .ini-cal{margin-top:12px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:.82rem;font-weight:600;color:inherit;background:color-mix(in srgb,var(--c-white) 16%,transparent);border:0;border-radius:var(--r-pill);padding:7px 14px;cursor:pointer}
 .ini-cal:hover{background:color-mix(in srgb,var(--c-white) 26%,transparent)}
 .ini-ficha{display:flex;flex-direction:column;gap:10px;justify-content:center;background:var(--surface);border:1.5px solid var(--c-gold);border-radius:var(--r-card);padding:20px 22px;box-shadow:0 2px 10px color-mix(in srgb,var(--c-ink) 5%,transparent)}
@@ -1739,6 +1739,27 @@ body.mpac .acolhe .dlg-a .btn:not(.primary){background:#F4EFE5;border-color:#F4E
 @media (max-width:640px){.ini-duo{grid-template-columns:1fr}.ini-ficha .btn{align-self:stretch}}
 .ini-ficha.fx-pend{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px;background:var(--surface);border:1.5px solid var(--c-gold);padding:20px 22px}.ini-ficha.fx-pend[hidden]{display:none}.fx-duo[hidden]{display:none}
 @media (max-width:640px){.ini-ficha.fx-pend{padding:16px}}
+/* ordem no Início: próxima sessão → você e o profissional → primeiros passos → ficha (última) */
+.fx>.ini-duo{order:1}
+.fx>.fx-intro,.fx>.fx-prog,.fx>.fx-form{order:2}
+.fx>.vinc{order:3}
+.fx>.tour-card{order:4}
+.fx>.fx-cols{order:5}
+/* ficha não enviada (pendente, pela metade ou preenchida sem enviar): pulso ao redor para chamar atenção */
+@keyframes fxPulse{0%{box-shadow:0 2px 10px color-mix(in srgb,var(--c-ink) 5%,transparent),0 0 0 0 color-mix(in srgb,var(--c-gold) 55%,transparent)}70%{box-shadow:0 2px 10px color-mix(in srgb,var(--c-ink) 5%,transparent),0 0 0 14px transparent}100%{box-shadow:0 2px 10px color-mix(in srgb,var(--c-ink) 5%,transparent),0 0 0 0 transparent}}
+.ini-ficha.fx-pend{animation:fxPulse 2.2s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.ini-ficha.fx-pend{animation:none}}
+/* ficha enviada: barrinha recolhida "Concluída" que abre com resumo e opções */
+.fxdone{padding:0;overflow:hidden;border-left:8px solid var(--ok)}
+.fxbar-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:16px 18px}
+.fxbar-ic{flex:none;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--ok) 14%,var(--surface));color:var(--ok);display:flex;align-items:center;justify-content:center}
+.fxbar-tx{display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left}
+.fxbar-t1{font-family:var(--font-display);font-weight:700;font-size:1rem}
+.fxbar-done{display:inline-block;background:var(--ok);color:#fff;font-size:.68rem;font-weight:700;border-radius:var(--r-pill);padding:3px 10px;margin-left:8px;vertical-align:2px}
+.fxbar-t2{font-size:.82rem;color:var(--muted)}
+.fxbar-chev{margin-left:auto;color:var(--warm);transition:transform .25s;flex:none;display:flex}
+.fxdone.open .fxbar-chev{transform:rotate(180deg)}
+.fxbar-body{padding:14px 18px 18px;border-top:1px solid var(--line)}
 
 /* ============================================================
    ETAPA 4 — PADRÃO UNIFICADO DE CARTÃO
@@ -4074,7 +4095,7 @@ function fichaView(fi,antiga){
 function verFichaPopup(){var f=S.d.ficha;if(!f)return;dialogo({titulo:'Minha ficha',largo:true,corpo:[f.dados?fichaView(f):h('p',{class:'meta'},'Resumo indisponível. Atualize a página; se continuar, avise a equipe.')],botoes:[]})}
 function buildFicha(){
   var el=h('section',{class:'fx',role:'tabpanel'});
-  var form=h('form',{novalidate:true,autocomplete:'on'});
+  var form=h('form',{class:'fx-form',novalidate:true,autocomplete:'on'});
   var keys=[],stepKeys=[],cur=0,tm=null,wasMenor=null,AD=[];
   /* textos que mudam conforme o titular: a = falando com você · b = falando do paciente */
   function ad(el,a,b){if(b&&b!==a)AD.push({el:el,a:a,b:b});return el}
@@ -4164,19 +4185,25 @@ function buildFicha(){
   form.append(h('div',{class:'btns'},back,next));
 
   function fechaFicha(){if(S.d.ficha){P.fxEdit=false;P.fxRender()}else go('sessoes')}
-  var intro=h('div',{class:'card'},h('div',{class:'row'},h('h2',{},'Ficha de inscrição'),btn('✕ Fechar',function(){fechaFicha()},'small')),h('p',{class:'meta'},'Preencha os dados de quem será atendido. Campos com * são obrigatórios. Somente a equipe Emotiss terá acesso a estas informações (sigilo profissional e LGPD).'));
+  var intro=h('div',{class:'card fx-intro'},h('div',{class:'row'},h('h2',{},'Ficha de inscrição'),btn('✕ Fechar',function(){fechaFicha()},'small')),h('p',{class:'meta'},'Preencha os dados de quem será atendido. Campos com * são obrigatórios. Somente a equipe Emotiss terá acesso a estas informações (sigilo profissional e LGPD).'));
   var pn=h('b',{},'1'),pp=h('span',{},'25%'),pb=h('i',{style:'width:25%'}),pd=h('div',{class:'dots'},STEPS.map(function(s){return ad(h('span',{},s.n),s.n,s.n3)}));
-  var prog=h('div',{class:'card prog'},h('div',{class:'t'},h('span',{},'Etapa ',pn,' de '+STEPS.length),pp),h('div',{class:'pbar'},pb),pd);
-  var okmsg=h('p',{class:'meta'});
-  var okc=h('div',{class:'card stack',hidden:true},h('h2',{},'Ficha enviada'),okmsg,
-    h('h3',{},'O que acontece agora'),
-    h('div',{class:'nx'},h('b',{},'1'),h('span',{},'Nossa equipe analisa a sua ficha.')),
-    h('div',{class:'nx'},h('b',{},'2'),h('span',{},'O profissional envia o contrato para a sua assinatura.')),
-    h('div',{class:'nx'},h('b',{},'3'),h('span',{},'Você recebe as orientações para dar início ao acompanhamento.')),
-    h('p',{class:'meta'},'Dúvidas? Fale conosco pelos canais oficiais. WhatsApp: (31) 98837-4248 · E-mail: emotiss.psicologia@gmail.com'),
-    h('div',{class:'soc'},h('a',{class:'btn primary',href:'https://wa.me/5531988374248',target:'_blank',rel:'noopener noreferrer'},'WhatsApp'),
-      h('a',{class:'btn',href:'https://www.instagram.com/emotiss.psicologia/',target:'_blank',rel:'noopener noreferrer'},'Instagram'),
-      btn('Ver minha ficha',function(){verFichaPopup()},'primary'),btn('Atualizar minha ficha',function(){dialogo({titulo:'Atualizar a sua ficha?',icone:'clip',corpo:[h('p',{},'O novo preenchimento substituirá a ficha antiga, que deixará de valer.'),h('p',{},'A versão anterior fica guardada pela clínica. Suas respostas atuais já virão preenchidas: altere o que mudou e confirme o consentimento.')],botoes:[{t:'Continuar e atualizar',cls:'primary',fn:function(){preencheAtual();P.fxEdit=true;P.fxRender();mostra(cur,true)}},{t:'Manter como está'}]})},'')));
+  var prog=h('div',{class:'card prog fx-prog'},h('div',{class:'t'},h('span',{},'Etapa ',pn,' de '+STEPS.length),pp),h('div',{class:'pbar'},pb),pd);
+  var okmsg=h('div',{class:'fxbar-t2'},'');
+  var fxSum=h('div',{});
+  var fxAberto=false;
+  function atualizarFicha(){
+    dialogo({titulo:'Atualizar a sua ficha?',icone:'clip',corpo:[h('p',{},'O novo preenchimento substituirá a ficha antiga, que deixará de valer.'),h('p',{},'A versão anterior fica guardada pela clínica. Suas respostas atuais já virão preenchidas: altere o que mudou e confirme o consentimento.')],botoes:[{t:'Continuar e atualizar',cls:'primary',fn:function(){preencheAtual();P.fxEdit=true;P.fxAberto=false;if(typeof syncFxBar==='function')syncFxBar();P.fxRender();mostra(cur,true)}},{t:'Manter como está'}]});
+  }
+  var fxHead=h('button',{type:'button',class:'fxbar-head','aria-expanded':'false'},
+    h('span',{class:'fxbar-ic','aria-hidden':'true'},ico('clip',20)),
+    h('span',{class:'fxbar-tx'},h('span',{class:'fxbar-t1'},'Ficha cadastral',h('span',{class:'fxbar-done'},'✓ Concluída')),okmsg),
+    h('span',{class:'fxbar-chev','aria-hidden':'true'},ico('chev',18)));
+  var fxBody=h('div',{class:'fxbar-body',hidden:true},fxSum,
+    h('div',{class:'actions',style:'margin-top:12px'},btn('Ver minha ficha',function(){verFichaPopup()},'primary'),btn('Atualizar minha ficha',atualizarFicha,'')),
+    h('p',{class:'meta',style:'margin-top:10px'},'Nossa equipe analisa a ficha · o profissional envia o contrato para a sua assinatura · você recebe as orientações para começar. Dúvidas? WhatsApp (31) 98837-4248.'));
+  fxHead.addEventListener('click',function(){fxAberto=!fxAberto;syncFxBar()});
+  function syncFxBar(){fxBody.hidden=!fxAberto;fxHead.setAttribute('aria-expanded',fxAberto?'true':'false');okc.classList.toggle('open',fxAberto)}
+  var okc=h('div',{class:'card fxdone',hidden:true},fxHead,fxBody);
   P.fxTools=h('aside',{class:'card ft-card',hidden:true});
   el.append(h('div',{class:'fx-cols'},okc,P.fxTools),intro,prog,form);
 
@@ -4382,13 +4409,24 @@ function buildFicha(){
     var a=(S.d.agenda||[]).filter(function(x){return x.data>=todayKey&&(x.status==='agendada'||x.status==='confirmada')}).sort(function(x,y){return (x.data+x.hora).localeCompare(y.data+y.hora)})[0];
     proxCard.replaceChildren.apply(proxCard,a
       ?[h('span',{class:'tl'},'Próxima sessão'),h('b',{},longDay(a.data)),h('span',{class:'ts'},a.hora+' · '+(nomeSessao(a)||a.modalidade)),h('button',{type:'button',class:'ini-cal',onclick:function(){addAgenda(a)}},ico('calendar',14),'Adicionar à agenda')]
-      :[h('span',{class:'tl'},'Seu agendamento'),h('b',{},'A definir'),h('span',{class:'ts'},'Depois da ficha, você escolhe o dia e o horário em Minhas sessões.')]);
+      :[h('span',{class:'tl'},'Seu agendamento'),h('b',{},'A definir'),h('span',{class:'ts'},S.d.ficha?'Toque em Minhas sessões para escolher o dia e o horário.':'Depois da ficha, você escolhe o dia e o horário em Minhas sessões.')]);
   }
   el.prepend(duo);
   P.fxRender=function(){
-    var f=S.d.ficha,done=!!f&&!P.fxEdit;pend.hidden=!!f;duo.hidden=!!f;renderProx();
+    var f=S.d.ficha,done=!!f&&!P.fxEdit;pend.hidden=!!f;duo.hidden=false;renderProx();
     okc.hidden=!done;intro.hidden=done;prog.hidden=done;form.hidden=done;
-    if(done)okmsg.textContent=P.fxJust?'Recebemos a sua inscrição. Enviamos uma confirmação para o seu e-mail.':'Ficha enviada em '+brDate(f.atualizadoEm||f.criadoEm)+'. Se algo mudou, você pode enviar uma versão atualizada.';
+    if(done){
+      okmsg.textContent=P.fxJust?'Recebemos a sua inscrição · confirmação enviada ao seu e-mail.':'Enviada em '+brDate(f.atualizadoEm||f.criadoEm)+' · toque para ver ou atualizar.';
+      var dd={};try{dd=JSON.parse(f.dados||'{}')}catch(e){}
+      var linhas=[];
+      var nomeFx=dd.paciente||(S.d.perfil&&S.d.perfil.nome)||'';
+      if(nomeFx)linhas.push(['Nome',nomeFx]);
+      var smFx=[dd.servico,dd.modalidade].filter(Boolean).join(' · ');if(smFx)linhas.push(['Serviço e modalidade',smFx]);
+      var pgFx=[dd.pagamento,dd.pagamento_dia?'dia '+dd.pagamento_dia:''].filter(Boolean).join(' · ');if(pgFx)linhas.push(['Pagamento',pgFx]);
+      fxSum.hidden=!linhas.length;
+      if(linhas.length)fxSum.replaceChildren(infoBox(linhas));
+      syncFxBar();
+    }
     else if(!P.fxPre){P.fxPre=1;restaura();prefill();preSocial();mostra(cur,false)}
     renderFerrP();
   };
@@ -5721,19 +5759,18 @@ function renderTour(){
   var ps=tourPassos(),obr=ps.filter(function(p){return !p.opt}),feitos=obr.filter(function(p){return p.ok}).length;
   P.pTour.hidden=S.modo!=='paciente'||feitos===obr.length||!!lsGet(tourChave('x'));
   if(P.pTour.hidden)return;
-  var prox=obr.filter(function(p){return !p.ok&&!p.espera})[0];
-  P.pTour.replaceChildren.apply(P.pTour,[
+  var prox=obr.filter(function(p){return !p.ok&&!p.espera})[0]||obr.filter(function(p){return !p.ok})[0]||null;
+  var kids=[
     h('div',{class:'tour-hd'},h('h2',{},'Primeiros passos'),h('span',{class:'meta'},feitos+' de '+obr.length+' concluídos')),
-    h('div',{class:'tour-bar',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(obr.length),'aria-valuenow':String(feitos)},h('i',{style:'width:'+Math.round(feitos/obr.length*100)+'%'})),
-  ].concat(obr.map(function(p,k){
-      var atual=p===prox;
-      return h('div',{class:'tour-li'+(p.ok?' ok':'')+(p.espera&&!p.ok?' espera':'')},
-        h('span',{class:'tour-n','aria-hidden':'true'},p.ok?'✓':String(k+1)),
-        h('div',{class:'tour-tx'},h('b',{},p.t+(p.ok?' (feito)':'')),
-          p.ok?null:h('p',{class:'meta'},p.x),
-          atual?btn(p.irt,p.ir,'primary small pillb'):null));
-    }),[
-    h('div',{class:'actions'},btn('Ver passo a passo',function(){tourAbrir()},'small pillb'),btn('Dispensar',function(){lsSet(tourChave('x'),'1');renderTour()},'small pillb'))]));
+    h('div',{class:'tour-bar',role:'progressbar','aria-valuemin':'0','aria-valuemax':String(obr.length),'aria-valuenow':String(feitos)},h('i',{style:'width:'+Math.round(feitos/obr.length*100)+'%'}))];
+  if(prox){
+    var kN=obr.indexOf(prox)+1;
+    kids.push(h('div',{class:'tour-li'+(prox.espera?' espera':'')},
+      h('span',{class:'tour-n','aria-hidden':'true'},String(kN)),
+      h('div',{class:'tour-tx'},h('b',{},prox.t),h('p',{class:'meta'},prox.x),prox.irt?btn(prox.irt,prox.ir,'primary small pillb'):null)));
+  }
+  kids.push(h('div',{class:'actions'},btn('Ver passo a passo',function(){tourAbrir()},'small pillb'),btn('Dispensar',function(){lsSet(tourChave('x'),'1');renderTour()},'small pillb')));
+  P.pTour.replaceChildren.apply(P.pTour,kids);
 }
 function renderPFoot(){
   var el=document.getElementById('pfoot');if(!el)return;
