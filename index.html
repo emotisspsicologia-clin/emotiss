@@ -1821,7 +1821,11 @@ body.mpac .acolhe .dlg-a .btn:not(.primary){background:#F4EFE5;border-color:#F4E
 .ux-mn>summary{list-style:none;cursor:pointer;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--surface);color:var(--fg)}
 .ux-mn>summary::-webkit-details-marker{display:none}
 .ux-mn>summary:hover,.ux-mn[open]>summary{border-color:var(--warm)}
-.ux-pop{position:absolute;right:0;top:42px;z-index:30;min-width:240px;max-width:min(300px,86vw);display:grid;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-inner);box-shadow:var(--e2)}
+.ux-pop{position:absolute;right:0;top:42px;z-index:60;min-width:240px;max-width:min(300px,86vw);display:grid;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-inner);box-shadow:var(--e2)}
+/* cartão com menu aberto fica por cima do conteúdo seguinte (nada de menu cortado/escondido) */
+.ux-lc:has(.ux-mn[open]){position:relative;z-index:60}
+.tl-i:has(.ux-mn[open]),.tl-front:has(.ux-mn[open]){position:relative;z-index:60}
+.tl,.tl-stack,.tl-i,.tl-c,.tl-front,.ux-lc,.ux-ex{overflow:visible}
 .ux-pop button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;padding:9px 12px;border-radius:var(--r-ctl);font:600 .86rem var(--font-body);color:var(--fg);cursor:pointer}
 .ux-pop button:hover{background:var(--surface-2)}.ux-pop .dg{color:var(--bad)}
 .ux-pop small{padding:4px 12px 6px;color:var(--muted);font-size:.76rem;line-height:1.4}
