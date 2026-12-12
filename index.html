@@ -147,16 +147,16 @@ a.file{font-weight:600;font-size:.88rem;overflow-wrap:anywhere}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;display:flex;justify-content:center;pointer-events:none}
 #toast span{background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:var(--r-ctl);font-size:.88rem;max-width:520px;box-shadow:0 6px 24px color-mix(in srgb,var(--c-ink) 25%,transparent)}
 .svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-.svc{appearance:none;text-align:left;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctl);padding:16px 18px;display:flex;flex-direction:column;gap:8px;cursor:pointer;position:relative}
+.svc{appearance:none;text-align:left;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctl);padding:16px 18px;display:flex;flex-direction:row;align-items:flex-start;gap:18px;cursor:pointer;position:relative}
 .svc:hover{border-color:var(--accent)}
 /* destaque do selecionado (opção B): faixa lateral dourada + selo */
-.svc.sel{border:1.5px solid var(--line);border-left:8px solid var(--gold);padding-left:12px;background:var(--surface-2);gap:10px}
+.svc.sel{border:1.5px solid var(--line);border-left:8px solid var(--gold);padding-left:12px;background:var(--surface-2)}
 .svc-list{display:flex;flex-direction:column;gap:10px}
 .svc-selo{align-self:flex-start;display:inline-block;margin-top:4px;background:var(--fg);color:var(--bg);font-size:.68rem;font-weight:700;letter-spacing:.06em;border-radius:var(--r-pill);padding:4px 10px}
 /* modalidade dentro do cartão (pills) */
 .svc-modrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
 .svc-modlbl{font-size:.62rem;font-weight:700;letter-spacing:.1em;color:var(--warm)}
-.svc-pill{font-family:var(--font-display);font-weight:600;font-size:.82rem;border-radius:var(--r-pill);padding:6px 14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
+.svc-pill{font-family:var(--font-display);font-weight:600;font-size:.78rem;line-height:1.2;border-radius:var(--r-pill);padding:5px 12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
 .svc-pill.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .svc-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .svc-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:1px}
@@ -181,8 +181,18 @@ a.file{font-weight:600;font-size:.88rem;overflow-wrap:anywhere}
 .svc-preco .pk{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.1em;color:var(--warm);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 8px;margin-bottom:3px}
 .svc-chips{display:flex;gap:6px;flex-wrap:wrap}
 .svc-chip{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 10px}
-.svc-preco .pv{display:block;font-family:var(--font-display);font-weight:700;font-size:1.06rem;line-height:1.25;white-space:nowrap}
+.svc-preco .pv{display:block;font-family:var(--font-display);font-weight:700;font-size:1.32rem;line-height:1.2;white-space:nowrap}
 .svc-al{align-self:flex-start;display:inline-block;background:var(--fg);color:var(--bg);font-size:.68rem;font-weight:700;letter-spacing:.06em;border-radius:var(--r-pill);padding:4px 10px}
+/* conceito 3: duas metades (texto à esquerda, preço/modalidade à direita) + expansão ao selecionar */
+.svc-main{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;text-align:left}
+.svc-main>strong{font-family:var(--font-display);font-weight:700;font-size:1.3rem;line-height:1.2}
+.svc-side{display:flex;flex-direction:column;gap:10px;align-items:flex-end;text-align:right;flex:none;min-width:150px}
+.svc-side .svc-modrow{border-top:0;padding-top:0;margin-top:0;justify-content:flex-end}
+.svc-side .svc-selo{margin-top:0}
+@keyframes svcIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.svc.sel .svc-main>*{animation:svcIn .25s ease-out}
+@media (prefers-reduced-motion:reduce){.svc.sel .svc-main>*{animation:none}}
+@media (max-width:640px){.svc{flex-direction:column;gap:12px}.svc-side{flex-direction:row;align-items:center;flex-wrap:wrap;text-align:left;width:100%;min-width:0}.svc-side .svc-modrow{justify-content:flex-start}}
 .notice{border:2px solid var(--warm);background:var(--surface-2);border-radius:var(--r-ctl);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .notice .ttl{font-family:var(--font-display);font-weight:700;font-size:1.02rem;color:var(--warm)}
 .ok-box{border:1px solid var(--ok);color:var(--ok);border-radius:var(--r-ctl);padding:10px 12px;font-weight:600}
@@ -3550,6 +3560,8 @@ function calendario(slots){
     btn('›',function(){b.mes=new Date(y,mo+1,1);renderBooking()},'small',{'aria-label':'Próximo mês'})),h('div',{class:'cal'},cells));
 }
 function bkAl(){var b=S.bk||{};return !(S.d.agenda||[]).some(function(x){return x.id!==b.substituir&&x.status!=='cancelada'&&x.status!=='reagendada'})}
+/* alinhamento já marcado e ainda não realizado: enquanto isso, nada de outras marcações */
+function alinhPendente(exclId){return (S.d.agenda||[]).filter(function(a){return a.id!==exclId&&(a.status==='agendada'||a.status==='confirmada')&&ehAlinh(a)})[0]||null}
 async function confirmarAgendamento(){
   var b=S.bk;
   if(bkAl()&&!b.alCiente){
@@ -3616,6 +3628,16 @@ function renderBooking(){
         btnEquipe('Olá! Informei dificuldades financeiras na ficha e gostaria de saber sobre o agendamento.','pillb','Falar com a equipe'))));
     return;
   }
+  var pendAl=alinhPendente(b.substituir||'');
+  if(S.d.ficha&&pendAl){
+    P.bkTog.hidden=true;P.bkBox.hidden=false;P.bkMsg.replaceChildren();
+    P.bkBox.replaceChildren(h('div',{class:'lock-box aval',role:'note'},h('div',{class:'lock-ic','aria-hidden':'true'},ico('calendar',24)),
+      h('div',{class:'stack',style:'gap:8px'},h('strong',{},'Sua primeira sessão está marcada'),
+        h('p',{},AL_NOME+' · '+longDay(pendAl.data)+' às '+pendAl.hora+(pendAl.modalidade?' ('+pendAl.modalidade+')':'')+'.'),
+        h('p',{class:'meta'},'Depois que ela for realizada, você poderá marcar as próximas sessões normalmente, nos valores e durações habituais. Assim fica tudo mais claro, sem misturar os formatos.'),
+        btnEquipe('Olá! Minha Sessão de Alinhamento está marcada e gostaria de uma orientação.','pillb','Falar com a equipe'))));
+    return;
+  }
   P.bkTog.hidden=false;
   if(S.bkAberto===undefined)S.bkAberto=!vigentes().length;
   P.bkBox.hidden=!S.bkAberto;P.bkTog.textContent=S.bkAberto?'Fechar':'+ Novo agendamento';
@@ -3652,21 +3674,24 @@ function renderBooking(){
       var selecionado=s.id===b.servico;
       var profTxt=profsDe(s.id).map(function(p){return p.nome}).join(', ')||s.profissional||'Definido pela clínica';
       return h('button',{type:'button',class:'svc'+(selecionado?' sel':''),'aria-pressed':selecionado?'true':'false',onclick:function(){escolherServico(s.id);dica('Serviço selecionado: '+s.nome)}},
-        h('span',{class:'svc-top'},h('strong',{},s.nome),h('span',{class:'svc-preco'},h('span',{class:'pk'},semPreco?'VALOR':(s.id==='neuropsicologica'&&modoPreco==='completo'?'AVALIAÇÃO COMPLETA':'POR SESSÃO')),h('span',{class:'pv'},precoTxt))),
-        selecionado?h('span',{class:'body'},s.descricao):null,
-        selecionado&&bkAl()?h('span',{class:'svc-al'},'1ª SESSÃO (ALINHAMENTO) GRATUITA · ONLINE'):null,
-        selecionado&&valorSvcNota(s)?h('span',{class:'kv'},valorSvcNota(s)):null,
-        selecionado?h('span',{class:'kv'},h('b',{},profTxt)):null,
-        selecionado?h('span',{class:'svc-chips'},
-          h('span',{class:'svc-chip'},s.duracao+' min'),
-          s.modalidades.length===1?h('span',{class:'svc-chip'},'somente '+s.modalidades[0].toLowerCase()):null,
-          profsDe(s.id).length>1?h('span',{class:'svc-chip'},profsDe(s.id).length+' profissionais'):null):null,
-        selecionado&&s.modalidades.length>1?h('span',{class:'svc-modrow'},h('span',{class:'svc-modlbl'},'COMO PREFERE?'),s.modalidades.map(function(m){
-          var daFicha=!b.modManual&&!!(prefFicha()&&prefFicha().mod===m);
-          var lig=b.mod===m;
-          return h('span',{class:'svc-pill'+(lig?' on':''),role:'button',tabindex:'0','aria-pressed':lig?'true':'false','aria-label':m+(daFicha?' (da sua ficha)':''),onclick:function(e){e.stopPropagation();escolherModSvc(s.id,m)},onkeydown:function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();escolherModSvc(s.id,m)}}},daFicha?h('span',{class:'svc-dot','aria-hidden':'true'}):null,m);
-        })):null,
-        selecionado?h('span',{class:'svc-selo'},'✓ SELECIONADO'):null);
+        h('span',{class:'svc-main'},
+          h('strong',{},s.nome),
+          selecionado?h('span',{class:'body'},s.descricao):null,
+          selecionado&&bkAl()?h('span',{class:'svc-al'},'1ª SESSÃO (ALINHAMENTO) GRATUITA · ONLINE'):null,
+          selecionado&&valorSvcNota(s)?h('span',{class:'kv'},valorSvcNota(s)):null,
+          selecionado?h('span',{class:'kv'},h('b',{},profTxt)):null,
+          selecionado?h('span',{class:'svc-chips'},
+            h('span',{class:'svc-chip'},s.duracao+' min'),
+            s.modalidades.length===1?h('span',{class:'svc-chip'},'somente '+s.modalidades[0].toLowerCase()):null,
+            profsDe(s.id).length>1?h('span',{class:'svc-chip'},profsDe(s.id).length+' profissionais'):null):null),
+        h('span',{class:'svc-side'},
+          h('span',{class:'svc-preco'},h('span',{class:'pk'},semPreco?'VALOR':(s.id==='neuropsicologica'&&modoPreco==='completo'?'AVALIAÇÃO COMPLETA':'POR SESSÃO')),h('span',{class:'pv'},precoTxt)),
+          selecionado&&s.modalidades.length>1?h('span',{class:'svc-modrow'},h('span',{class:'svc-modlbl'},'COMO PREFERE?'),s.modalidades.map(function(m){
+            var daFicha=!b.modManual&&!!(prefFicha()&&prefFicha().mod===m);
+            var lig=b.mod===m;
+            return h('span',{class:'svc-pill'+(lig?' on':''),role:'button',tabindex:'0','aria-pressed':lig?'true':'false','aria-label':m+(daFicha?' (da sua ficha)':''),onclick:function(e){e.stopPropagation();escolherModSvc(s.id,m)},onkeydown:function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();escolherModSvc(s.id,m)}}},daFicha?h('span',{class:'svc-dot','aria-hidden':'true'}):null,m);
+          })):null,
+          selecionado?h('span',{class:'svc-selo'},'✓ SELECIONADO'):null));
     })));
     if(sv)kids.push(h('div',{class:'step'},
       sv.modalidades.length>1&&!b.modManual&&prefFicha()&&prefFicha().mod?h('p',{class:'meta'},'A modalidade da sua ficha vem marcada no cartão (ponto dourado); toque noutra para trocar.'):null,
