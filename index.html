@@ -2887,7 +2887,7 @@ function sessaoItem(a){
         a.serie?h('span',{class:'ag2-tag'},'↻ Semanal'):null,
         a.aceiteEm?h('span',{class:'ag2-tag aviso'},'Aceite registrado · enviar contrato'):null),
       h('div',{class:'ag2-foot'},sel,(pgDe(a.codigo)&&pgDe(a.codigo).telefone)?btn('WhatsApp',function(){abrirModelos(a.codigo,'lembrete')},'small'):null,
-        (a.status==='agendada'||a.status==='confirmada')&&!a.serie?btn('Reagendar',function(){reagendarDialogo(a)},'small'):null,
+        (a.status==='agendada'||a.status==='confirmada')?btn('Reagendar',function(){reagendarDialogo(a)},'small'):null,
         a.status!=='cancelada'&&!al?(a.serie
           ?confirmBtn('Desfixar',function(){desfixar(a)},'Remover repetições futuras?')
           :btn('Fixar toda semana',function(){fixar(a)},'small')):null,
@@ -2910,7 +2910,7 @@ function sessaoItemG(a,prox){
     h('div',{class:'ux-acts'},
       h('label',{class:'meta'},'Situação ',sel),
       (pgDe(a.codigo)&&pgDe(a.codigo).telefone)?btn('WhatsApp',function(){abrirModelos(a.codigo,'lembrete')},'small'):null,
-      (a.status==='agendada'||a.status==='confirmada')&&!a.serie?btn('Reagendar',function(){reagendarDialogo(a)},'small'):null,
+      (a.status==='agendada'||a.status==='confirmada')?btn('Reagendar',function(){reagendarDialogo(a)},'small'):null,
       a.status!=='cancelada'&&!al?(a.serie?confirmBtn('Desfixar',function(){desfixar(a)},'Remover repetições futuras?'):btn('Fixar toda semana',function(){fixar(a)},'small')):null,
       confirmBtn('Excluir',function(){excluir('Agenda',a.id)}))
   ].filter(Boolean);
@@ -2931,13 +2931,14 @@ function tlItemG(a,prox){
 function reagendarDialogo(a){
   var pad=function(n){return n<10?'0'+n:''+n};
   var pad2=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-  var dt=h('input',{type:'date',min:todayKey,value:pad2(addDays(parse(a.data),7))});
+  var defDt=addDays(parse(a.data),7);if(pad2(defDt)<todayKey)defDt=addDays(new Date(),1);
+  var dt=h('input',{type:'date',min:todayKey,value:pad2(defDt)});
   var tm=h('input',{type:'time',value:a.hora||'14:00'});
   var msg=h('p',{class:'meta',role:'status'});
   var fecha=dialogo({titulo:'Reagendar sessão',icone:'calendar',corpo:[
     h('p',{class:'meta'},'De '+longDay(a.data)+' às '+a.hora+(a.profissional?' com '+a.profissional:'')+' para:'),
     field('Novo dia',dt),field('Novo horário',tm),msg,
-    h('p',{class:'hint'},'A sessão antiga sai da agenda e o horário é liberado na hora. A nova entra no novo dia marcada como reagendada, e o paciente recebe o aviso.')],
+    h('p',{class:'hint'},a.serie?'Esta é uma ocorrência da repetição semanal: só ela será movida para o novo dia; as demais semanas continuam no horário fixo. A antiga sai da agenda e o horário é liberado.':'A sessão antiga sai da agenda e o horário é liberado na hora. A nova entra no novo dia marcada como reagendada, e o paciente recebe o aviso.')],
     botoes:[{t:'Cancelar'},{t:'Reagendar',cls:'primary',keep:true,fn:async function(){
       if(!dt.value||!/^\d{2}:\d{2}$/.test(tm.value)){msg.textContent='Informe o novo dia e horário.';return}
       msg.textContent='Reagendando…';
