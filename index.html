@@ -147,10 +147,11 @@ a.file{font-weight:600;font-size:.88rem;overflow-wrap:anywhere}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;display:flex;justify-content:center;pointer-events:none}
 #toast span{background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:var(--r-ctl);font-size:.88rem;max-width:520px;box-shadow:0 6px 24px color-mix(in srgb,var(--c-ink) 25%,transparent)}
 .svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-.svc{appearance:none;text-align:left;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctl);padding:14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;position:relative}
+.svc{appearance:none;text-align:left;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctl);padding:16px 18px;display:flex;flex-direction:column;gap:8px;cursor:pointer;position:relative}
 .svc:hover{border-color:var(--accent)}
 /* destaque do selecionado (opção B): faixa lateral dourada + selo */
-.svc.sel{border:1.5px solid var(--line);border-left:8px solid var(--gold);padding-left:8px;background:var(--surface-2)}
+.svc.sel{border:1.5px solid var(--line);border-left:8px solid var(--gold);padding-left:12px;background:var(--surface-2);gap:10px}
+.svc-list{display:flex;flex-direction:column;gap:10px}
 .svc-selo{align-self:flex-start;display:inline-block;margin-top:4px;background:var(--fg);color:var(--bg);font-size:.68rem;font-weight:700;letter-spacing:.06em;border-radius:var(--r-pill);padding:4px 10px}
 /* modalidade dentro do cartão (pills) */
 .svc-modrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
@@ -172,13 +173,13 @@ a.file{font-weight:600;font-size:.88rem;overflow-wrap:anywhere}
 .cb-payhd .cb-pv{font-family:var(--font-display);font-weight:700;font-size:1.9rem;line-height:1.2;margin-top:2px}
 .cb-payhd .cb-pm{font-size:.82rem;color:#cfc4ac;margin-top:2px}
 .svc strong{font-family:var(--font-display);font-size:1.02rem}
-.svc .body{color:var(--muted);font-size:.88rem}
+.svc .body{color:var(--muted);font-size:.88rem;line-height:1.55}
 .svc .kv{font-size:.86rem}
 .svc-top{display:flex;gap:12px;align-items:flex-start}
 .svc-top>strong{flex:1;min-width:0}
 .svc-preco{flex:none;text-align:right}
 .svc-preco .pk{display:block;font-size:.62rem;font-weight:700;letter-spacing:.1em;color:var(--warm)}
-.svc-preco .pv{display:block;font-family:var(--font-display);font-weight:700;font-size:1.06rem;line-height:1.25}
+.svc-preco .pv{display:block;font-family:var(--font-display);font-weight:700;font-size:1.06rem;line-height:1.25;white-space:nowrap}
 .svc-al{align-self:flex-start;display:inline-block;background:var(--fg);color:var(--bg);font-size:.68rem;font-weight:700;letter-spacing:.06em;border-radius:var(--r-pill);padding:4px 10px}
 .notice{border:2px solid var(--warm);background:var(--surface-2);border-radius:var(--r-ctl);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .notice .ttl{font-family:var(--font-display);font-weight:700;font-size:1.02rem;color:var(--warm)}
@@ -3641,22 +3642,25 @@ function renderBooking(){
 
   if(b.passo===1){
     kids.push(guia(b,(b.pre?'Já marcamos o que você informou na ficha; se quiser, é só trocar. ':'')+'Escolha o serviço desejado'+(sv&&sv.modalidades.length>1?' e como prefere ser atendido.':'.')));
-    kids.push(h('div',{class:'svc-grid'},lista.map(function(s){
-      var preco=valorSvcTxt(s),semPreco=/Informado/.test(preco);
-      return h('button',{type:'button',class:'svc'+(s.id===b.servico?' sel':''),'aria-pressed':s.id===b.servico?'true':'false',onclick:function(){escolherServico(s.id);dica('Serviço selecionado: '+s.nome)}},
-        h('span',{class:'svc-top'},h('strong',{},s.nome),h('span',{class:'svc-preco'},h('span',{class:'pk'},semPreco?'VALOR':(s.id==='neuropsicologica'?'AVALIAÇÃO COMPLETA':'VALOR DA SESSÃO')),h('span',{class:'pv'},preco))),
-        h('span',{class:'body'},s.descricao),
-        bkAl()?h('span',{class:'svc-al'},'1ª SESSÃO (ALINHAMENTO) GRATUITA · ONLINE'):null,
-        valorSvcNota(s)?h('span',{class:'kv'},valorSvcNota(s)):null,
-        h('span',{class:'kv'},h('b',{},'Profissional: '),profsDe(s.id).map(function(p){return p.nome}).join(', ')||s.profissional||'Definido pela clínica'),
-        h('span',{class:'kv'},h('b',{},'Duração: '),s.duracao+' min'),
-        s.modalidades.length===1?h('span',{class:'kv'},h('b',{},'Modalidade: '),'somente '+s.modalidades[0].toLowerCase()):null,
-        s.modalidades.length>1?h('span',{class:'svc-modrow'},h('span',{class:'svc-modlbl'},'COMO PREFERE?'),s.modalidades.map(function(m){
+    kids.push(h('div',{class:'svc-list'},lista.map(function(s){
+      var precoBruto=valorSvcTxt(s),semPreco=/Informado/.test(precoBruto);
+      var infosSvc=valorSvcInfos(s);
+      var modoPreco=infosSvc.some(function(i){return i.modo==='completo'})?'completo':'sessao';
+      var precoTxt=semPreco?'a definir':precoBruto.replace(/ por sessão$/,'').replace(/ \(avaliação completa\)$/,'').replace(/^de (R\$ [\d.,]+) a /,'$1–');
+      var selecionado=s.id===b.servico;
+      var profTxt=profsDe(s.id).map(function(p){return p.nome}).join(', ')||s.profissional||'Definido pela clínica';
+      return h('button',{type:'button',class:'svc'+(selecionado?' sel':''),'aria-pressed':selecionado?'true':'false',onclick:function(){escolherServico(s.id);dica('Serviço selecionado: '+s.nome)}},
+        h('span',{class:'svc-top'},h('strong',{},s.nome),h('span',{class:'svc-preco'},h('span',{class:'pk'},semPreco?'VALOR':(s.id==='neuropsicologica'&&modoPreco==='completo'?'AVALIAÇÃO COMPLETA':'POR SESSÃO')),h('span',{class:'pv'},precoTxt))),
+        selecionado?h('span',{class:'body'},s.descricao):null,
+        selecionado&&bkAl()?h('span',{class:'svc-al'},'1ª SESSÃO (ALINHAMENTO) GRATUITA · ONLINE'):null,
+        selecionado&&valorSvcNota(s)?h('span',{class:'kv'},valorSvcNota(s)):null,
+        selecionado?h('span',{class:'kv'},h('b',{},profTxt),' — '+s.duracao+' min'+(s.modalidades.length===1?' · somente '+s.modalidades[0].toLowerCase():'')):null,
+        selecionado&&s.modalidades.length>1?h('span',{class:'svc-modrow'},h('span',{class:'svc-modlbl'},'COMO PREFERE?'),s.modalidades.map(function(m){
           var daFicha=!b.modManual&&!!(prefFicha()&&prefFicha().mod===m);
-          var lig=s.id===b.servico&&b.mod===m;
+          var lig=b.mod===m;
           return h('span',{class:'svc-pill'+(lig?' on':''),role:'button',tabindex:'0','aria-pressed':lig?'true':'false','aria-label':m+(daFicha?' (da sua ficha)':''),onclick:function(e){e.stopPropagation();escolherModSvc(s.id,m)},onkeydown:function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();escolherModSvc(s.id,m)}}},daFicha?h('span',{class:'svc-dot','aria-hidden':'true'}):null,m);
         })):null,
-        s.id===b.servico?h('span',{class:'svc-selo'},'✓ SELECIONADO'):null);
+        selecionado?h('span',{class:'svc-selo'},'✓ SELECIONADO'):null);
     })));
     if(sv)kids.push(h('div',{class:'step'},
       sv.modalidades.length>1&&!b.modManual&&prefFicha()&&prefFicha().mod?h('p',{class:'meta'},'A modalidade da sua ficha vem marcada no cartão (ponto dourado); toque noutra para trocar.'):null,
