@@ -147,9 +147,30 @@ a.file{font-weight:600;font-size:.88rem;overflow-wrap:anywhere}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;display:flex;justify-content:center;pointer-events:none}
 #toast span{background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:var(--r-ctl);font-size:.88rem;max-width:520px;box-shadow:0 6px 24px color-mix(in srgb,var(--c-ink) 25%,transparent)}
 .svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-.svc{appearance:none;text-align:left;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctl);padding:14px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.svc{appearance:none;text-align:left;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-ctl);padding:14px;display:flex;flex-direction:column;gap:6px;cursor:pointer;position:relative}
 .svc:hover{border-color:var(--accent)}
-.svc.sel{border:2px solid var(--accent);padding:13px;background:var(--surface-2)}
+/* destaque do selecionado (opção B): faixa lateral dourada + selo */
+.svc.sel{border:1.5px solid var(--line);border-left:8px solid var(--gold);padding-left:8px;background:var(--surface-2)}
+.svc-selo{align-self:flex-start;display:inline-block;margin-top:4px;background:var(--fg);color:var(--bg);font-size:.68rem;font-weight:700;letter-spacing:.06em;border-radius:var(--r-pill);padding:4px 10px}
+/* modalidade dentro do cartão (pills) */
+.svc-modrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
+.svc-modlbl{font-size:.62rem;font-weight:700;letter-spacing:.1em;color:var(--warm)}
+.svc-pill{font-family:var(--font-display);font-weight:600;font-size:.82rem;border-radius:var(--r-pill);padding:6px 14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
+.svc-pill.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.svc-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.svc-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:1px}
+/* caixa de informações dos popups */
+.infobox{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:4px 0}
+.infobox td{padding:10px 16px;border-top:1px solid var(--line);font-size:.88rem;line-height:1.5;color:var(--fg)}
+.infobox tr:first-child td{border-top:0}
+.dlg-lead{font-weight:700;color:var(--fg);font-size:1.02rem;line-height:1.5}
+.infobox .lb{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:1px}
+.infobox .vl{font-weight:700}
+/* cabeçalho do pagamento Pix: escuro, quatro cantos arredondados */
+.cb-payhd{background:#17130f;color:#f5f0e8;text-align:center;padding:18px 16px;border-radius:16px;margin-bottom:2px}
+.cb-payhd .cb-pk{font-size:.64rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c4aa69}
+.cb-payhd .cb-pv{font-family:var(--font-display);font-weight:700;font-size:1.9rem;line-height:1.2;margin-top:2px}
+.cb-payhd .cb-pm{font-size:.82rem;color:#cfc4ac;margin-top:2px}
 .svc strong{font-family:var(--font-display);font-size:1.02rem}
 .svc .body{color:var(--muted);font-size:.88rem}
 .svc .kv{font-size:.86rem}
@@ -1873,6 +1894,12 @@ function obrBloco(chk,texto,m){
   return box;
 }
 
+/* caixa de informações dos popups: pares rótulo/valor em bloco areia */
+function infoBox(linhas){
+  return h('table',{class:'infobox',role:'presentation'},h('tbody',{},linhas.map(function(l){
+    return h('tr',{},h('td',{},h('div',{class:'lb'},l[0]),h('div',{class:'vl'},l[1])));
+  })));
+}
 function dialogo(o){
   var ov=h('div',{class:'dlg-ov',role:'dialog','aria-modal':'true','aria-label':o.titulo});
   function esc(e){if(e.key==='Escape')fecha()}
@@ -3412,7 +3439,7 @@ function calBaixar(a){
   document.body.append(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
 }
 function addAgenda(a){
-  dialogo({titulo:'Adicionar à minha agenda',tipo:'info',corpo:[h('p',{},longDay(a.data)+' às '+a.hora+(a.profissional?' · '+a.profissional:'')),h('p',{class:'meta'},'O lembrete avisa 1 dia e 1 hora antes. Escolha o seu aplicativo de agenda:')],
+  dialogo({titulo:'Adicionar à minha agenda',tipo:'info',corpo:[infoBox([['Data e horário',longDay(a.data)+' às '+a.hora],['Profissional',a.profissional||'Definido pela clínica'],['Modalidade',a.modalidade||'—']]),h('p',{class:'meta'},'O lembrete avisa 1 dia e 1 hora antes. Escolha o seu aplicativo de agenda:')],
     botoes:[{t:'Google Agenda',cls:'primary',fn:function(){window.open(calGoogle(a),'_blank','noopener')}},{t:'Apple / Outlook (.ics)',fn:function(){calBaixar(a)}},{t:'Fechar'}]});
 }
 /* Cartão de sessão (padrão unificado): selo · título + apoio · pílulas · expande para chips e ações (1 primária + ⋯) */
@@ -3476,6 +3503,13 @@ function escolherServico(id){
   b.passo=1;b.servico=id;b.mod=sv.modalidades.length===1?sv.modalidades[0]:modOk;b.prof=lp.length===1?lp[0].nome:'';b.data='';b.hora='';b.fixo=null;b.aceite=false;b.alCiente=false;b.ok='';b.mes=null;
   renderBooking();
 }
+/* pill de modalidade dentro do cartão: escolhe serviço + modalidade num toque só */
+function escolherModSvc(id,m){
+  var b=S.bk,lp=profsDe(id);
+  if(b.servico!==id){b.servico=id;b.prof=lp.length===1?lp[0].nome:'';b.data='';b.hora='';b.fixo=null;b.aceite=false;b.alCiente=false;b.ok='';b.mes=null}
+  b.passo=1;b.mod=m;b.modManual=1;
+  renderBooking();
+}
 function syncConfirm(){var b=S.bk;if(P.bkConfirm)P.bkConfirm.disabled=b.busy||!(b.servico&&b.mod&&b.data&&b.hora&&b.aceite)}
 function calendario(slots){
   var b=S.bk,m=b.mes,y=m.getFullYear(),mo=m.getMonth(),cells=[];
@@ -3496,10 +3530,9 @@ async function confirmarAgendamento(){
   var b=S.bk;
   if(bkAl()&&!b.alCiente){
     dialogo({titulo:'Sua primeira sessão é gratuita',tipo:'info',icone:'sparkles',corpo:[
-      h('p',{},'Antes de começar, faremos a '+AL_NOME+' — curta e sem cobrança:'),
-      h('ul',{},h('li',{},h('b',{},'Online'),' mesmo que você tenha escolhido o atendimento presencial'),
-        h('li',{},'Dura até '+AL_MIN+' minutos; o link da chamada chega no seu e-mail'),
-        h('li',{},'O valor da sessão só é cobrado ',h('b',{},'a partir da assinatura do contrato'),' e da ',h('b',{},'primeira sessão clínica'))),
+      h('p',{},'Antes de começar, faremos a '+AL_NOME+':'),
+      h('p',{class:'dlg-lead'},'Online, mesmo que você tenha escolhido o atendimento presencial.'),
+      infoBox([['Formato','Online · até '+AL_MIN+' minutos'],['Link da chamada','Chega no seu e-mail'],['Cobrança','Só após a assinatura do contrato e a 1ª sessão clínica']]),
       h('p',{},'A modalidade que você escolheu vale a partir da segunda sessão.')],
       botoes:[{t:'Voltar'},{t:'Entendi, continuar',cls:'primary',fn:function(){S.bk.alCiente=true;confirmarAgendamento()}}]});
     return;
@@ -3513,8 +3546,8 @@ async function confirmarAgendamento(){
     var nomeP=primeiroNome();
     await recarregar();renderBooking();
     if(alinhamento)dialogo({titulo:'Sucesso'+(nomeP?', '+nomeP:'')+'! ✓',corpo:[
-      h('p',{},'Agendamento realizado! A sua primeira sessão é a '+AL_NOME+', online, para acertar e repassar alguns detalhes com você! Ela é mais curta (no máximo '+AL_MIN+' min), não gera cobrança e o link da chamada vai no seu e-mail. O valor da sessão só é cobrado a partir da assinatura do contrato e da primeira sessão clínica. Depois disso emitimos o seu contrato e iniciamos os atendimentos já na semana seguinte, ok!?'),
-      h('p',{},'Sessão marcada para '+info+'.'),
+      h('p',{},'Agendamento realizado! A sua primeira sessão é a '+AL_NOME+', online, para acertar e repassar alguns detalhes com você. Depois disso emitimos o seu contrato e iniciamos os atendimentos já na semana seguinte, ok!?'),
+      infoBox([['Data e horário',info],['Formato',AL_NOME+' · online · até '+AL_MIN+' min'],['Link da chamada','Vai no seu e-mail'],['Cobrança','Sem cobrança na 1ª sessão; o valor vale após o contrato assinado e a 1ª sessão clínica']]),
       h('p',{},'Qualquer dúvida, nos acione pelos canais oficiais ou pelo WhatsApp (31) 98837-4248.'),
       h('p',{class:'hint'},'Se você estiver em sofrimento intenso, não espere a sessão: ligue 188 (CVV, 24h) ou 192 (SAMU), ou procure o CAPS ou a UPA mais próxima.')],botoes:[{t:'OK',cls:'primary'}]});
     else dialogo({titulo:b.substituir?'Sessão substituída ✓':'Sessão agendada ✓',corpo:[h('p',{},msgOk)],botoes:[{t:'OK',cls:'primary'}]});
@@ -3596,19 +3629,21 @@ function renderBooking(){
         valorSvcNota(s)?h('span',{class:'kv'},valorSvcNota(s)):null,
         h('span',{class:'kv'},h('b',{},'Profissional: '),profsDe(s.id).map(function(p){return p.nome}).join(', ')||s.profissional||'Definido pela clínica'),
         h('span',{class:'kv'},h('b',{},'Duração: '),s.duracao+' min'),
-        h('span',{class:'kv'},h('b',{},'Modalidade: '),s.modalidades.length>1?s.modalidades.join(' ou '):'somente '+s.modalidades[0].toLowerCase()));
+        s.modalidades.length===1?h('span',{class:'kv'},h('b',{},'Modalidade: '),'somente '+s.modalidades[0].toLowerCase()):null,
+        s.modalidades.length>1?h('span',{class:'svc-modrow'},h('span',{class:'svc-modlbl'},'COMO PREFERE?'),s.modalidades.map(function(m){
+          var daFicha=!b.modManual&&!!(prefFicha()&&prefFicha().mod===m);
+          var lig=s.id===b.servico&&b.mod===m;
+          return h('span',{class:'svc-pill'+(lig?' on':''),role:'button',tabindex:'0','aria-pressed':lig?'true':'false','aria-label':m+(daFicha?' (da sua ficha)':''),onclick:function(e){e.stopPropagation();escolherModSvc(s.id,m)},onkeydown:function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();escolherModSvc(s.id,m)}}},daFicha?h('span',{class:'svc-dot','aria-hidden':'true'}):null,m);
+        })):null,
+        s.id===b.servico?h('span',{class:'svc-selo'},'✓ SELECIONADO'):null);
     })));
-    if(sv)kids.push(h('div',{class:'step'},h('h3',{},'Modalidade'),
-      sv.modalidades.length>1?h('div',{class:'seg'},sv.modalidades.map(function(m){
-        var daFicha=!b.modManual&&!!(prefFicha()&&prefFicha().mod===m);
-        return h('button',{type:'button',class:'btn pillb'+(b.mod===m?' primary':''),'aria-pressed':b.mod===m?'true':'false',onclick:function(){b.mod=m;b.modManual=1;renderBooking()}},m+(daFicha?' · da ficha':''))}))
-      :h('p',{class:'meta'},sv.nome+': somente presencial.'),
-      !b.modManual&&prefFicha()&&prefFicha().mod?h('p',{class:'meta'},'Marcamos a modalidade que você informou na ficha; toque para trocar.'):null,
-      bkAl()?h('p',{class:'meta'},'A primeira sessão (alinhamento) é online e gratuita; a modalidade escolhida aqui vale a partir da segunda sessão.'):null));
+    if(sv)kids.push(h('div',{class:'step'},
+      sv.modalidades.length>1&&!b.modManual&&prefFicha()&&prefFicha().mod?h('p',{class:'meta'},'A modalidade da sua ficha vem marcada no cartão (ponto dourado); toque noutra para trocar.'):null,
+      bkAl()?h('p',{class:'meta'},'A primeira sessão (alinhamento) é online e gratuita; a modalidade escolhida vale a partir da segunda sessão.'):null));
     if(sv){var lp=profsDe(sv.id);
       if(lp.length>1)kids.push(h('div',{class:'step'},h('h3',{},'Com quem prefere atender?'),h('div',{class:'svc-grid'},lp.map(function(p){
         return h('button',{type:'button',class:'svc'+(p.nome===b.prof?' sel':''),'aria-pressed':p.nome===b.prof?'true':'false',onclick:function(){b.prof=p.nome;b.data='';b.hora='';b.mes=null;renderBooking()}},
-          h('span',{class:'prof'},avatar(p,48),h('span',{class:'stack',style:'gap:2px'},h('strong',{},p.nome),p.descricao?h('span',{class:'body'},p.descricao):null,h('span',{class:'kv'},h('b',{},'Valor: '),valorSvcTxt(sv,p.nome)))));
+          h('span',{class:'prof'},avatar(p,48),h('span',{class:'stack',style:'gap:2px'},h('strong',{},p.nome),p.descricao?h('span',{class:'body'},p.descricao):null,h('span',{class:'kv'},h('b',{},'Valor: '),valorSvcTxt(sv,p.nome)),p.nome===b.prof?h('span',{class:'svc-selo'},'✓ SELECIONADO'):null)));
       }))));
       else if(lp.length===1)kids.push(h('div',{class:'step'},h('h3',{},'Profissional'),h('div',{class:'prof'},avatar(lp[0],48),h('div',{},h('strong',{},lp[0].nome),lp[0].descricao?h('p',{class:'meta'},lp[0].descricao):null))));
     }
@@ -4672,9 +4707,14 @@ async function copiarTexto(t,msgEl){
 }
 function cobrancaPCard(c){
   var s=cbStatus(c),kids=[];
-  kids.push(h('div',{class:'row'},h('div',{class:'stack',style:'gap:2px'},h('h3',{},c.descricao||'Cobrança'),
-    h('span',{class:'meta'},'Vencimento '+dbr(c.vencimento)+(c.profissional?' · '+c.profissional:''))),
-    h('div',{class:'cb-val'},brl(c.valor))),cbBadge(c));
+  if(c.status==='pendente'&&c.pix){
+    kids.push(h('div',{class:'cb-payhd'},h('div',{class:'cb-pk'},c.descricao||'Cobrança'),h('div',{class:'cb-pv'},brl(c.valor)),h('div',{class:'cb-pm'},'Vence em '+dbr(c.vencimento)+(c.profissional?' · '+c.profissional:''))));
+    kids.push(h('div',{class:'row'},cbBadge(c)));
+  }else{
+    kids.push(h('div',{class:'row'},h('div',{class:'stack',style:'gap:2px'},h('h3',{},c.descricao||'Cobrança'),
+      h('span',{class:'meta'},'Vencimento '+dbr(c.vencimento)+(c.profissional?' · '+c.profissional:''))),
+      h('div',{class:'cb-val'},brl(c.valor))),cbBadge(c));
+  }
   if(c.status==='pendente'&&c.pix)kids.push(h('div',{},obrTag('Obrigatório: enviar comprovante')));
   if(c.status==='pendente'){
     if(c.motivo)kids.push(h('p',{class:'govbr'},h('b',{},'Comprovante não aceito. '),c.motivo));
@@ -4689,8 +4729,9 @@ function cobrancaPCard(c){
       },'primary small');
       kids.push(h('div',{class:'cb-pay'},qrBox(c.pix),h('div',{class:'stack',style:'gap:8px;flex:1;min-width:210px'},
         h('b',{},'1. Pague pelo Pix'),
-        h('p',{class:'meta'},'Valor: '+brl(c.valor)+'. Titular: '+(c.favorecido||'')+'. Escaneie o QR Code ou use o Pix copia e cola no app do seu banco.'),
-        ta,btn('Copiar código Pix',function(){copiarTexto(c.pix,msg)},'small'),msg)));
+        h('p',{class:'meta'},'Escaneie o QR Code no app do seu banco e confira o valor ('+brl(c.valor)+')'+(c.favorecido?'. Titular: '+c.favorecido:'')+'.'),
+        h('p',{class:'meta'},'Prefere copiar e cola? Use o código abaixo.'),
+        ta,btn('Copiar código Pix',function(){copiarTexto(c.pix,msg)},'primary small'),msg)));
       kids.push(h('div',{class:'cb-up'},h('b',{},'2. Envie o comprovante'),
         h('p',{class:'meta'},'O pagamento só é considerado pago depois que você enviar o comprovante e a clínica confirmar.'),
         h('div',{class:'ctr-up'},upBonito(inp),env),m2));
