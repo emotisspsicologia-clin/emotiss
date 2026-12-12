@@ -2862,7 +2862,7 @@ function buildAgendaForm(){
 }
 function toggleAgForm(pre){
   var f=P.ag;f.box.hidden=pre?false:!f.box.hidden;
-  if(pre){if(pre.codigo)f.patient.value=pre.codigo;if(pre.data)f.date.value=pre.data;if(pre.profissional)f.psy.value=pre.profissional;if(pre.servico)f.svc.value=pre.servico}
+  if(pre){if(pre.codigo)f.patient.value=pre.codigo;if(pre.data)f.date.value=pre.data;if(pre.hora)f.time.value=pre.hora;if(pre.profissional)f.psy.value=pre.profissional;if(pre.servico)f.svc.value=pre.servico}
   if(f.chkAl)f.chkAl();
   if(!f.box.hidden)f.box.scrollIntoView({block:'nearest'});
 }
@@ -3359,7 +3359,7 @@ function itemAtualizacao(m){
   var nova=m.situacao==='nova',feita=m.situacao==='resolvida',req=m.tipo==='solicitacao'||m.tipo==='cancelamento';
   var rot=TIPO_ROT[m.tipo]||'Atualização',nm=nomeDe(m.codigo,m.iniciais),corpo=limpaRef(m.mensagem);
   var salvo=m.tipo==='material'&&rsFeito('salvo:'+m.id),podeSalvar=m.tipo==='material'&&m.arquivoId&&!salvo;
-  function reag(){resolverMsg(m,'reagendamento iniciado');go('agenda');toggleAgForm({codigo:m.codigo,data:m.dataPreferida})}
+  function reag(){resolverMsg(m,'reagendamento iniciado');go('agenda');var hm=/às (\d{2}:\d{2})/.exec(String(m.mensagem||''));toggleAgForm({codigo:m.codigo,data:m.dataPreferida,hora:hm?hm[1]:undefined})}
   function resolver(){resolverMsg(m,'marcada como resolvida')}
   function retorno(){resolverMsg(m,'retorno em preparo');go('materiais');P.lib.para.value=m.codigo;P.lib.titulo.value='Retorno: '+(m.titulo||rot);P.lib.titulo.focus()}
   var prim=req?btn([ico('repeat',16),'Reagendar'],reag,'primary small')
@@ -3477,22 +3477,56 @@ function buildPSessoes(){
 var CANCEL_HORAS=24;function CANCELAR_H(){return CANCEL_HORAS}
 function podeCancelar(a){var d=parse(a.data),p=String(a.hora||'0:0').split(':');return new Date(d.getFullYear(),d.getMonth(),d.getDate(),+p[0],+p[1]).getTime()-Date.now()>=CANCEL_HORAS*3600000}
 function pedidoDialogo(a){
-  var ta=h('textarea',{placeholder:'Conte qual dia ou horário você prefere, ou o motivo.',maxlength:'500'});
-  var dt=h('input',{type:'date',min:todayKey});
-  var msg=h('p',{class:'meta'});
-  var ok=h('button',{type:'submit',class:'btn small primary'},'Enviar pedido');
-  var f=h('form',{class:'panel-form'},field('Data preferida (opcional)',dt),field('Recado',ta),msg,h('div',{class:'actions'},ok));
+  var ta=h('textarea',{placeholder:'Se quiser, conte o motivo ou uma observação.',maxlength:'500'});
+  var msg=h('p',{class:'meta',role:'status'});
+  var ok=h('button',{type:'submit',class:'btn small primary',disabled:true},'Enviar pedido');
+  var calBox=h('div',{class:'stack',style:'gap:8px'});
+  var fbDt=h('input',{type:'date',min:todayKey}),fbTm=h('input',{type:'time'});
+  var slots=null,mes=null,dataSel='',horaSel='',fallback=false;
+  function prefTxt(){return dataSel&&horaSel?longDay(dataSel)+' às '+horaSel:(fallback&&fbDt.value?longDay(fbDt.value)+(fbTm.value?' às '+fbTm.value:''):'')}
+  function renderCal(){
+    if(!slots){calBox.replaceChildren(h('p',{class:'meta'},'Carregando os horários do profissional…'));return}
+    var keys=Object.keys(slots).sort();
+    if(fallback||!keys.length){
+      fallback=true;ok.disabled=!fbDt.value;
+      calBox.replaceChildren(
+        h('p',{class:'meta'},'Não deu para carregar a agenda de horários. Escolha o dia e o horário pretendidos:'),
+        field('Dia pretendido',fbDt),field('Horário pretendido (opcional)',fbTm));
+      return;
+    }
+    if(!mes){var d0=parse(keys[0]);mes=new Date(d0.getFullYear(),d0.getMonth(),1)}
+    var y=mes.getFullYear(),mo=mes.getMonth(),cells=[];
+    ['D','S','T','Q','Q','S','S'].forEach(function(l){cells.push(h('span',{class:'dh','aria-hidden':'true'},l))});
+    for(var bi=0;bi<new Date(y,mo,1).getDay();bi++)cells.push(h('span',{}));
+    for(var d=1;d<=new Date(y,mo+1,0).getDate();d++)(function(d){
+      var key=ymd(new Date(y,mo,d)),okd=!!slots[key];
+      cells.push(h('button',{type:'button',class:(okd?'avail':'')+(key===dataSel?' sel':'')+(key===todayKey?' today':''),disabled:!okd,'aria-label':longDay(key)+(okd?' – há horários':' – indisponível'),'aria-pressed':key===dataSel?'true':'false',onclick:function(){dataSel=key;horaSel='';renderCal()}},d));
+    })(d);
+    var hs=dataSel?(slots[dataSel]||[]):[];
+    ok.disabled=!(dataSel&&horaSel);
+    calBox.replaceChildren(
+      h('div',{class:'row'},btn('‹',function(){mes=new Date(y,mo-1,1);renderCal()},'small',{'aria-label':'Mês anterior'}),
+        h('strong',{class:'weeklabel cap'},new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(mes)),
+        btn('›',function(){mes=new Date(y,mo+1,1);renderCal()},'small',{'aria-label':'Próximo mês'})),
+      h('div',{class:'cal'},cells),
+      h('div',{},h('strong',{class:'weeklabel'},dataSel?longDay(dataSel):'Horários'),
+        dataSel?h('div',{class:'hours mt-8'},hs.map(function(x){return h('button',{type:'button',class:'btn pillb'+(horaSel===x?' primary':''),'aria-pressed':horaSel===x?'true':'false',onclick:function(){horaSel=x;renderCal()}},x)})):h('p',{class:'none mt-8'},'Escolha um dia destacado no calendário.')));
+  }
+  fbDt.addEventListener('change',function(){ok.disabled=!fbDt.value});
+  var f=h('form',{class:'panel-form'},h('h3',{},'Escolha o novo dia e horário'),calBox,field('Recado (opcional)',ta),msg,h('div',{class:'actions'},ok));
   var fecha=null;
   f.addEventListener('submit',async function(ev){
-    ev.preventDefault();ok.disabled=true;msg.textContent='Enviando…';
+    ev.preventDefault();if(ok.disabled)return;ok.disabled=true;msg.textContent='Enviando…';
     try{
+      var pref=prefTxt();
       await api('enviarMensagem',ctx(),{tipo:'solicitacao',titulo:'Pedido de alteração de horário',
-        mensagem:'Sessão de '+longDay(a.data)+' às '+a.hora+(a.profissional?' com '+a.profissional:'')+'. '+ta.value.trim(),dataPreferida:dt.value,link:''},null);
+        mensagem:'Sessão de '+longDay(a.data)+' às '+a.hora+(a.profissional?' com '+a.profissional:'')+'. '+(pref?'Prefiro '+pref+'. ':'')+ta.value.trim(),dataPreferida:dataSel||fbDt.value||'',link:''},null);
       if(fecha)fecha();toast('Pedido enviado à clínica.');
-    }catch(e){msg.textContent=e.message}
-    ok.disabled=false;
+    }catch(e){msg.textContent=e.message;ok.disabled=false}
   });
-  fecha=dialogo({titulo:'Pedir alteração de horário',icone:'calendar',corpo:[h('p',{class:'meta'},'Sessão de '+longDay(a.data)+' às '+a.hora+'.'),f],botoes:[{t:'Fechar'}]});
+  fecha=dialogo({titulo:'Pedir alteração de horário',icone:'calendar',corpo:[h('p',{class:'meta'},'Sessão atual: '+longDay(a.data)+' às '+a.hora+(a.profissional?' com '+a.profissional:'')+'. Só aparecem os dias e horários disponíveis do profissional.'),f],botoes:[{t:'Fechar'}]});
+  renderCal();
+  api('getHorarios',ctx(),a.servico||'',a.profissional||'').then(function(r){slots=r||{};renderCal()}).catch(function(){slots={};renderCal()});
 }
 /* Linha do tempo das próximas sessões: linha sólida contínua e um único pulso, no ponto da próxima */
 function renderTimeline(){
