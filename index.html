@@ -975,6 +975,8 @@ body.gx-on .top{display:none!important}
 .alinh .sx-date,.alinh .ag2-time{background:color-mix(in srgb,var(--alc) 15%,var(--surface));color:var(--alc)}
 @media (prefers-reduced-motion: reduce){.alinh.futura{animation:none}}
 .al-tag{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;color:var(--alc,var(--x2c6e74));background:color-mix(in srgb,var(--alc,var(--x2c6e74)) 13%,var(--surface));border-radius:var(--r-ctl);padding:2px 9px}
+.reag-tag{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;color:var(--warm);background:color-mix(in srgb,var(--warm) 13%,var(--surface));border-radius:var(--r-pill);padding:3px 11px;align-self:flex-start}
+.ux-lc.reag{box-shadow:inset 4px 0 0 var(--gold),var(--e1)}
 .al-nota{margin:0;font-size:.84rem;color:var(--alc,var(--x2c6e74));font-weight:600}
 .notice.alinh-n{border-left:4px solid var(--x2c6e74)}
 /* linha do tempo das notificações */
@@ -2877,6 +2879,7 @@ function sessaoItem(a){
     h('div',{class:'ag2-main'},
       h('div',{class:'ag2-who'},pgDe(a.codigo)?linkPac(a.codigo,nomeRico(a.codigo,nomeDe(a.codigo,a.iniciais))):nomeRico(a.codigo,nomeDe(a.codigo,a.iniciais))),
       al?alTag():null,
+      a.reagDe?h('span',{class:'reag-tag'},'↻ Reagendada de '+a.reagDe):null,
       tags.length?h('div',{class:'ag2-meta'},tags.join(' · ')):null,
       al?h('p',{class:'al-nota'},'Primeira sessão · mais curta (até '+AL_MIN+' min) · sem cobrança'):null,
       h('div',{class:'ag2-chips'},
@@ -2884,6 +2887,7 @@ function sessaoItem(a){
         a.serie?h('span',{class:'ag2-tag'},'↻ Semanal'):null,
         a.aceiteEm?h('span',{class:'ag2-tag aviso'},'Aceite registrado · enviar contrato'):null),
       h('div',{class:'ag2-foot'},sel,(pgDe(a.codigo)&&pgDe(a.codigo).telefone)?btn('WhatsApp',function(){abrirModelos(a.codigo,'lembrete')},'small'):null,
+        (a.status==='agendada'||a.status==='confirmada')&&!a.serie?btn('Reagendar',function(){reagendarDialogo(a)},'small'):null,
         a.status!=='cancelada'&&!al?(a.serie
           ?confirmBtn('Desfixar',function(){desfixar(a)},'Remover repetições futuras?')
           :btn('Fixar toda semana',function(){fixar(a)},'small')):null,
@@ -2902,13 +2906,15 @@ function sessaoItemG(a,prox){
     det.length?h('div',{class:'sx-tags'},det.map(function(t){return h('span',{},t)})):null,
     a.profissional?h('div',{class:'sx-tags'},h('span',{class:'pchip',style:'--c:'+cor},dot(cor),a.profissional),a.serie?h('span',{},'↻ Semanal'):null,a.aceiteEm?h('span',{class:'ag2-tag aviso'},'Aceite registrado · enviar contrato'):null):null,
     al?h('div',{class:'ux-al'},alTag(),h('p',{class:'al-nota'},'Primeira sessão: mais curta (até '+AL_MIN+' min) e sem cobrança.')):null,
+    a.reagDe?h('div',{class:'ux-al'},h('span',{class:'reag-tag'},'↻ Reagendada de '+a.reagDe)):null,
     h('div',{class:'ux-acts'},
       h('label',{class:'meta'},'Situação ',sel),
       (pgDe(a.codigo)&&pgDe(a.codigo).telefone)?btn('WhatsApp',function(){abrirModelos(a.codigo,'lembrete')},'small'):null,
+      (a.status==='agendada'||a.status==='confirmada')&&!a.serie?btn('Reagendar',function(){reagendarDialogo(a)},'small'):null,
       a.status!=='cancelada'&&!al?(a.serie?confirmBtn('Desfixar',function(){desfixar(a)},'Remover repetições futuras?'):btn('Fixar toda semana',function(){fixar(a)},'small')):null,
       confirmBtn('Excluir',function(){excluir('Agenda',a.id)}))
   ].filter(Boolean);
-  var at={class:'ux-lc st-'+a.status+(al?' alinh':'')+(prox?' hi':'')};
+  var at={class:'ux-lc st-'+a.status+(al?' alinh':'')+(a.reagDe?' reag':'')+(prox?' hi':'')};
   if(prox)at.open=true;
   return h('details',at,
     h('summary',{},
@@ -2921,6 +2927,23 @@ function sessaoItemG(a,prox){
 }
 function tlItemG(a,prox){
   return h('li',{class:'tl-i'+(prox?' next':'')},h('span',{class:'tl-dot','aria-hidden':'true'}),h('div',{class:'tl-c'},sessaoItemG(a,prox)));
+}
+function reagendarDialogo(a){
+  var pad=function(n){return n<10?'0'+n:''+n};
+  var pad2=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+  var dt=h('input',{type:'date',min:todayKey,value:pad2(addDays(parse(a.data),7))});
+  var tm=h('input',{type:'time',value:a.hora||'14:00'});
+  var msg=h('p',{class:'meta',role:'status'});
+  var fecha=dialogo({titulo:'Reagendar sessão',icone:'calendar',corpo:[
+    h('p',{class:'meta'},'De '+longDay(a.data)+' às '+a.hora+(a.profissional?' com '+a.profissional:'')+' para:'),
+    field('Novo dia',dt),field('Novo horário',tm),msg,
+    h('p',{class:'hint'},'A sessão antiga sai da agenda e o horário é liberado na hora. A nova entra no novo dia marcada como reagendada, e o paciente recebe o aviso.')],
+    botoes:[{t:'Cancelar'},{t:'Reagendar',cls:'primary',keep:true,fn:async function(){
+      if(!dt.value||!/^\d{2}:\d{2}$/.test(tm.value)){msg.textContent='Informe o novo dia e horário.';return}
+      msg.textContent='Reagendando…';
+      try{await api('reagendarSessao',ctx(),a.id,{data:dt.value,hora:tm.value});fecha();await recarregar();toast('Sessão reagendada para '+longDay(dt.value)+' às '+tm.value+'.')}
+      catch(e){msg.textContent=e.message}
+    }}]});
 }
 async function fixar(a){try{var n=await api('fixarSessao',ctx(),a.id);await recarregar();toast(n?'Sessão fixa: '+n+' semanas criadas.':'Sessão fixa. Nenhuma semana nova (horários ocupados).')}catch(e){falha(e)}}
 async function desfixar(a){try{var n=await api('desfixarSessao',ctx(),a.id);await recarregar();toast('Repetição encerrada. '+n+' sessões futuras removidas.')}catch(e){falha(e)}}
@@ -2939,12 +2962,12 @@ function renderAgenda(){
   var ws=S.semana,we=addDays(ws,6),kws=ymd(ws),kwe=ymd(we);
   P.weekLabel.textContent=ws.getDate()+' '+mon(ws)+' – '+we.getDate()+' '+mon(we)+' '+we.getFullYear();
   var passa=function(a){return (!S.fProf||a.profissional===S.fProf)&&(!S.fServ||a.servico===S.fServ)};
-  var vivas=S.d.agenda.filter(function(a){return a.status!=='cancelada'&&passa(a)});
+  var vivas=S.d.agenda.filter(function(a){return a.status!=='cancelada'&&a.status!=='reagendada'&&passa(a)});
   var hoje=vivas.filter(function(a){return a.data===todayKey}).length;
   var sem=vivas.filter(function(a){return a.data>=kws&&a.data<=kwe}).length;
   var pend=S.d.agenda.filter(function(a){return a.status==='agendada'&&a.data>=todayKey&&passa(a)}).length;
   P.stats.replaceChildren.apply(P.stats,tiles([{l:'Hoje',v:hoje},{l:'Nesta semana',v:sem},{l:'A confirmar',v:pend},{l:'Atualizações novas',v:naoLidas()}]));
-  var semana=S.d.agenda.filter(function(a){return a.status!=='cancelada'&&a.data>=kws&&a.data<=kwe});
+  var semana=S.d.agenda.filter(function(a){return a.status!=='cancelada'&&a.status!=='reagendada'&&a.data>=kws&&a.data<=kwe});
   var opsP=[{v:'',l:'Todos'}].concat(profsAtivos().map(function(p){return {v:p.nome,l:p.nome+' ('+semana.filter(function(a){return a.profissional===p.nome}).length+')',cor:p.cor}}));
   var opsS=[{v:'',l:'Todos'}].concat(svcs().map(function(x){return {v:x.id,l:x.nome}}));
   P.filters.replaceChildren(
@@ -3525,6 +3548,7 @@ function sessCard(a,cancelavel,prox){
   var corpo=[
     det.length?h('div',{class:'sx-tags'},det.map(function(t){return h('span',{},t)})):null,
     al?h('div',{class:'ux-al'},alTag(),h('p',{class:'al-nota'},'Primeira sessão: mais curta (até '+AL_MIN+' min) e sem cobrança.')):null,
+    a.reagDe?h('div',{class:'ux-al'},h('span',{class:'reag-tag'},'↻ Reagendada de '+a.reagDe)):null,
     linkNow?h('div',{class:'ux-acts'},h('a',{class:'btn small primary',href:a.local,target:'_blank',rel:'noopener noreferrer'},'Entrar na chamada')):linkDepois?h('p',{class:'meta'},'O link da chamada aparece aqui 30 minutos antes da sessão.'):(a.modalidade==='Online'&&agoraMs<fimMs?h('p',{class:'meta'},'A clínica enviará o link da chamada.'):null),
     aberta?h('div',{class:'ux-acts'},
       h('button',{type:'button',class:'btn small primary',onclick:function(){addAgenda(a)}},ico('plus',16),'Adicionar à agenda'),
@@ -3534,7 +3558,7 @@ function sessCard(a,cancelavel,prox){
             :{nota:'O cancelamento pelo painel é permitido até '+CANCEL_HORAS+' h antes da sessão. Para cancelar agora, use “Pedir alteração” ou fale com a clínica.'}
       ])):null
   ].filter(Boolean);
-  var at={class:'ux-lc st-'+a.status+(al?' alinh':'')+(prox?' hi':'')};
+  var at={class:'ux-lc st-'+a.status+(al?' alinh':'')+(a.reagDe?' reag':'')+(prox?' hi':'')};
   if(prox)at.open=true;
   return h('details',at,
     h('summary',{},
@@ -3615,7 +3639,7 @@ async function confirmarAgendamento(){
   try{
     await api('agendarSessao',ctx(),{servico:b.servico,profissional:b.prof,data:b.data,hora:b.hora,modalidade:alinhamento?'Online':b.mod,aceite:true,fixo:b.fixo===true,substituir:b.substituir||undefined});
     var info=longDay(b.data)+' às '+b.hora;
-    S.bk=novoBk();S.bkAberto=false;S.bkMsg='';var msgOk=(b.substituir?'A sessão anterior foi cancelada. ':'')+'Sessão agendada para '+info+'. Seu contrato está sendo emitido e será enviado a você para assinatura.';S.slots={};
+    S.bk=novoBk();S.bkAberto=false;S.bkMsg='';var msgOk=(b.substituir?'A sessão anterior foi reagendada. ':'')+'Sessão agendada para '+info+'. Seu contrato está sendo emitido e será enviado a você para assinatura.';S.slots={};
     var nomeP=primeiroNome();
     await recarregar();renderBooking();
     if(alinhamento)dialogo({titulo:'Sucesso'+(nomeP?', '+nomeP:'')+'! ✓',corpo:[
@@ -3623,7 +3647,7 @@ async function confirmarAgendamento(){
       infoBox([['Data e horário',info],['Formato',AL_NOME+' · online · até '+AL_MIN+' min'],['Link da chamada','Vai no seu e-mail'],['Cobrança','Sem cobrança na 1ª sessão; o valor vale após o contrato assinado e a 1ª sessão clínica']]),
       h('p',{},'Qualquer dúvida, nos acione pelos canais oficiais ou pelo WhatsApp (31) 98837-4248.'),
       h('p',{class:'hint'},'Se você estiver em sofrimento intenso, não espere a sessão: ligue 188 (CVV, 24h) ou 192 (SAMU), ou procure o CAPS ou a UPA mais próxima.')],botoes:[{t:'OK',cls:'primary'}]});
-    else dialogo({titulo:b.substituir?'Sessão substituída ✓':'Sessão agendada ✓',corpo:[h('p',{},msgOk)],botoes:[{t:'OK',cls:'primary'}]});
+    else dialogo({titulo:b.substituir?'Sessão reagendada ✓':'Sessão agendada ✓',corpo:[h('p',{},msgOk)],botoes:[{t:'OK',cls:'primary'}]});
   }catch(e){
     b.busy=false;b.hora='';b.passo=2;falha(e);
     if(b.servico)await carregarSlots();else renderBooking();
@@ -3774,7 +3798,7 @@ function renderBooking(){
       h('p',{},(S.d.config&&S.d.config.contrato)||''),h('p',{class:'meta'},'Este sistema não emite contrato: o profissional o envia a você para assinatura.'),
       obrBloco(chk,'Li e aceito as informações, os valores e as condições do serviço escolhido.',{pend:'Sem este aceite não é possível confirmar o agendamento.',ok:'Aceite registrado.'})));
     if(bkAl())kids.splice(kids.length-1,0,h('div',{class:'notice alinh-n',role:'note'},h('div',{class:'ttl'},'Sua primeira sessão é gratuita'),h('p',{},'Ela fica registrada como '+AL_NOME+': online, no máximo '+AL_MIN+' minutos, para acertar e repassar alguns detalhes com você, e não gera cobrança. O link da chamada chega no seu e-mail. O valor da sessão só é cobrado a partir da assinatura do contrato e da primeira sessão clínica; a modalidade escolhida vale a partir da segunda sessão.')));
-    if(b.substituir)kids.splice(kids.length-1,0,h('div',{class:'notice',role:'alert'},h('div',{class:'ttl'},'Substituição'),h('p',{},'Ao confirmar, a sessão atual ('+b.substituirTxt+') será cancelada e trocada por esta.')));
+    if(b.substituir)kids.splice(kids.length-1,0,h('div',{class:'notice',role:'alert'},h('div',{class:'ttl'},'Reagendamento'),h('p',{},'Ao confirmar, a sessão atual ('+b.substituirTxt+') sai da agenda e esta entra no lugar como reagendada.')));
     P.bkConfirm=h('button',{type:'button',class:'btn primary pillb',onclick:confirmarAgendamento},b.substituir?'Confirmar e substituir':'Confirmar agendamento');
     kids.push(nav(btn('← Voltar',function(){b.passo=2;renderBooking()},'pillb'),P.bkConfirm));
     syncConfirm();
@@ -3972,7 +3996,7 @@ function renderPaciente(){
   renderHeader();renderVinculo();
   var aberta=function(a){return a.status==='agendada'||a.status==='confirmada'};
   var prox=S.d.agenda.filter(function(a){return a.data>=todayKey&&aberta(a)}).sort(function(a,b){return (a.data+a.hora).localeCompare(b.data+b.hora)});
-  var hist=S.d.agenda.filter(function(a){return prox.indexOf(a)<0}).sort(function(a,b){return (b.data+b.hora).localeCompare(a.data+a.hora)});
+  var hist=S.d.agenda.filter(function(a){return prox.indexOf(a)<0&&a.status!=='reagendada'}).sort(function(a,b){return (b.data+b.hora).localeCompare(a.data+a.hora)});
   var p0=prox[0];
   var nReal=S.d.agenda.filter(function(a){return a.status==='realizada'}).length;
   var esq=tiles([{l:'Próxima sessão',v:p0?longDay(p0.data):'—',s:p0?p0.hora+' · '+(nomeSessao(p0)||p0.modalidade):'Nenhuma marcada',big:1}])[0];
@@ -5458,7 +5482,7 @@ function renderPacienteG(){
     var porData=function(x,y){return (x.data+x.hora).localeCompare(y.data+y.hora)};
     var todas=S.d.agenda.filter(function(a){return a.codigo===c}).sort(porData);
     var proxS=todas.filter(function(a){return (a.status==='agendada'||a.status==='confirmada')&&inicioA(a)>Date.now()});
-    var histS=todas.filter(function(a){return proxS.indexOf(a)<0}).sort(function(x,y){return porData(y,x)});
+    var histS=todas.filter(function(a){return proxS.indexOf(a)<0&&a.status!=='reagendada'}).sort(function(x,y){return porData(y,x)});
     var tlDe=function(lista,comProx){return h('ol',{class:'tl ses-tl'},lista.map(function(a,i){return tlItemG(a,comProx&&i===0)}))};
     body=[h('div',{class:'actions'},btn('Agendar sessão',function(){acaoAgendar(c)},'primary small')),
       proxS.length?h('details',{class:'card fold',open:true},foldSum('calendar','Próximas sessões',proxS.length,'Próxima: '+longDay(proxS[0].data)+' · '+proxS[0].hora,true),h('div',{},tlDe(proxS,true))):null,
