@@ -172,6 +172,11 @@ a.file{font-weight:600;font-size:.88rem;overflow-wrap:anywhere}
 .cb-payhd .cb-pk{font-size:.64rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c4aa69}
 .cb-payhd .cb-pv{font-family:var(--font-display);font-weight:700;font-size:1.9rem;line-height:1.2;margin-top:2px}
 .cb-payhd .cb-pm{font-size:.82rem;color:#cfc4ac;margin-top:2px}
+/* cartão do Pix em telas largas: escuro à esquerda, QR/passos/upload à direita */
+.cb-paygrid{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:18px;align-items:stretch}
+.cb-paygrid .cb-payhd{display:flex;flex-direction:column;justify-content:center;margin-bottom:0}
+.cb-paymain{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (max-width:899px){.cb-paygrid{grid-template-columns:1fr}}
 .svc strong{font-family:var(--font-display);font-size:1.02rem}
 .svc .body{color:var(--muted);font-size:.88rem;line-height:1.55}
 .svc .kv{font-size:.86rem}
@@ -1327,7 +1332,7 @@ main,.top>.in{max-width:1080px}
 .app:has(.top.pac) .panel-form,.app:has(.top.pac) .fx{max-width:880px;margin-inline:auto}
 @media (min-width:900px){
   .app:has(.top.pac) .tiles{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-  .app:has(.top.pac) .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--s3);align-items:start}
+  .app:has(.top.pac) .list:not(.cb-list){display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--s3);align-items:start}
 }
 
 /* ---- início: UM pulso, só na próxima sessão ---- */
@@ -4812,47 +4817,46 @@ async function copiarTexto(t,msgEl){
 function cobrancaPCard(c){
   var s=cbStatus(c),kids=[];
   if(c.status==='pendente'&&c.pix){
-    kids.push(h('div',{class:'cb-payhd'},h('div',{class:'cb-pk'},c.descricao||'Cobrança'),h('div',{class:'cb-pv'},brl(c.valor)),h('div',{class:'cb-pm'},'Vence em '+dbr(c.vencimento)+(c.profissional?' · '+c.profissional:''))));
-    kids.push(h('div',{class:'row'},cbBadge(c)));
+    var msg=h('p',{class:'meta',role:'status'}),ta=h('textarea',{readonly:true,rows:3,class:'cb-code','aria-label':'Pix copia e cola'});ta.value=c.pix;
+    var inp=h('input',{type:'file',accept:'.pdf,.png,.jpg,.jpeg,.webp','aria-label':'Comprovante do Pix'}),m2=h('p',{class:'meta'});
+    var env=btn('Enviar comprovante',async function(){
+      if(!inp.files[0]){m2.textContent='Anexe o comprovante do Pix. Ele é obrigatório.';return}
+      env.disabled=true;m2.textContent='Enviando…';
+      try{var arq=await lerArquivo(inp.files[0]);await api('enviarComprovante',ctx(),c.id,arq);await recarregar();toast('Comprovante enviado. Aguarde a confirmação da clínica.')}
+      catch(e){m2.textContent=e.message;env.disabled=false}
+    },'primary small');
+    var payHead=h('div',{class:'cb-payhd'},h('div',{class:'cb-pk'},c.descricao||'Cobrança'),h('div',{class:'cb-pv'},brl(c.valor)),h('div',{class:'cb-pm'},'Vence em '+dbr(c.vencimento)+(c.profissional?' · '+c.profissional:'')));
+    var payMain=[h('div',{class:'row'},cbBadge(c)),h('div',{},obrTag('Obrigatório: enviar comprovante'))];
+    if(c.motivo)payMain.push(h('p',{class:'govbr'},h('b',{},'Comprovante não aceito. '),c.motivo));
+    payMain.push(
+      h('div',{class:'cb-pay'},qrBox(c.pix),h('div',{class:'stack',style:'gap:8px;flex:1;min-width:210px'},
+        h('b',{},'1. Pague pelo Pix'),
+        h('p',{class:'meta'},'Escaneie o QR Code no app do seu banco e confira o valor ('+brl(c.valor)+')'+(c.favorecido?'. Titular: '+c.favorecido:'')+'.'),
+        h('p',{class:'meta'},'Prefere copiar e cola? Use o código abaixo.'),
+        ta,btn('Copiar código Pix',function(){copiarTexto(c.pix,msg)},'primary small'),msg)),
+      h('div',{class:'cb-up'},h('b',{},'2. Envie o comprovante'),
+        h('p',{class:'meta'},'O pagamento só é considerado pago depois que você enviar o comprovante e a clínica confirmar.'),
+        h('div',{class:'ctr-up'},upBonito(inp),env),m2));
+    kids.push(h('div',{class:'cb-paygrid'},payHead,h('div',{class:'cb-paymain'},payMain)));
   }else{
     kids.push(h('div',{class:'row'},h('div',{class:'stack',style:'gap:2px'},h('h3',{},c.descricao||'Cobrança'),
       h('span',{class:'meta'},'Vencimento '+dbr(c.vencimento)+(c.profissional?' · '+c.profissional:''))),
       h('div',{class:'cb-val'},brl(c.valor))),cbBadge(c));
-  }
-  if(c.status==='pendente'&&c.pix)kids.push(h('div',{},obrTag('Obrigatório: enviar comprovante')));
-  if(c.status==='pendente'){
-    if(c.motivo)kids.push(h('p',{class:'govbr'},h('b',{},'Comprovante não aceito. '),c.motivo));
-    if(c.pix){
-      var msg=h('p',{class:'meta',role:'status'}),ta=h('textarea',{readonly:true,rows:3,class:'cb-code','aria-label':'Pix copia e cola'});ta.value=c.pix;
-      var inp=h('input',{type:'file',accept:'.pdf,.png,.jpg,.jpeg,.webp','aria-label':'Comprovante do Pix'}),m2=h('p',{class:'meta'});
-      var env=btn('Enviar comprovante',async function(){
-        if(!inp.files[0]){m2.textContent='Anexe o comprovante do Pix. Ele é obrigatório.';return}
-        env.disabled=true;m2.textContent='Enviando…';
-        try{var arq=await lerArquivo(inp.files[0]);await api('enviarComprovante',ctx(),c.id,arq);await recarregar();toast('Comprovante enviado. Aguarde a confirmação da clínica.')}
-        catch(e){m2.textContent=e.message;env.disabled=false}
-      },'primary small');
-      kids.push(h('div',{class:'cb-pay'},qrBox(c.pix),h('div',{class:'stack',style:'gap:8px;flex:1;min-width:210px'},
-        h('b',{},'1. Pague pelo Pix'),
-        h('p',{class:'meta'},'Escaneie o QR Code no app do seu banco e confira o valor ('+brl(c.valor)+')'+(c.favorecido?'. Titular: '+c.favorecido:'')+'.'),
-        h('p',{class:'meta'},'Prefere copiar e cola? Use o código abaixo.'),
-        ta,btn('Copiar código Pix',function(){copiarTexto(c.pix,msg)},'primary small'),msg)));
-      kids.push(h('div',{class:'cb-up'},h('b',{},'2. Envie o comprovante'),
-        h('p',{class:'meta'},'O pagamento só é considerado pago depois que você enviar o comprovante e a clínica confirmar.'),
-        h('div',{class:'ctr-up'},upBonito(inp),env),m2));
-    }else{
+    if(c.status==='pendente'){
+      if(c.motivo)kids.push(h('p',{class:'govbr'},h('b',{},'Comprovante não aceito. '),c.motivo));
       kids.push(h('p',{class:'govbr'},'Os dados de pagamento desta cobrança ainda não estão disponíveis. ',btnEquipe('Olá! Preciso dos dados para pagar a cobrança "'+(c.descricao||'')+'".','small')));
+    }else if(c.status==='comprovante'){
+      kids.push(h('p',{class:'ctr-msg'},'Recebemos o seu comprovante'+(c.enviadoEm?' em '+brDate(c.enviadoEm):'')+'. A clínica vai conferir e confirmar o pagamento.'));
+      if(c.arquivoId)kids.push(h('div',{class:'actions'},arquivosDe(c)));
+    }else if(c.status==='pago'){
+      kids.push(h('p',{class:'ctr-msg'},'Pagamento confirmado'+(c.pagoEm?' em '+brDate(c.pagoEm):'')+'. Obrigado!'));
     }
-  }else if(c.status==='comprovante'){
-    kids.push(h('p',{class:'ctr-msg'},'Recebemos o seu comprovante'+(c.enviadoEm?' em '+brDate(c.enviadoEm):'')+'. A clínica vai conferir e confirmar o pagamento.'));
-    if(c.arquivoId)kids.push(h('div',{class:'actions'},arquivosDe(c)));
-  }else if(c.status==='pago'){
-    kids.push(h('p',{class:'ctr-msg'},'Pagamento confirmado'+(c.pagoEm?' em '+brDate(c.pagoEm):'')+'. Obrigado!'));
   }
   return h('article',{class:'cb st-'+CB_ST[s]},kids);
 }
 function buildPPagamentos(){
   var el=h('section',{class:'stack',role:'tabpanel'});
-  P.cbTiles=h('div',{class:'tiles'});P.cbAberto=h('div',{class:'list'});P.cbHistSum=foldSum('clock','Histórico',null);P.cbHist=h('div',{class:'list'});
+  P.cbTiles=h('div',{class:'tiles'});P.cbAberto=h('div',{class:'list cb-list'});P.cbHistSum=foldSum('clock','Histórico',null);P.cbHist=h('div',{class:'list'});
   el.append(h('div',{class:'nt-head'},h('h2',{},'Pagamentos'),h('p',{class:'meta'},'Pague por Pix e envie o comprovante. Só depois do comprovante enviado e confirmado pela clínica o pagamento conta como pago.')),
     P.cbTiles,P.cbAberto,h('details',{class:'card fold'},P.cbHistSum,P.cbHist));
   return el;
