@@ -178,7 +178,9 @@ a.file{font-weight:600;font-size:.88rem;overflow-wrap:anywhere}
 .svc-top{display:flex;gap:12px;align-items:flex-start}
 .svc-top>strong{flex:1;min-width:0}
 .svc-preco{flex:none;text-align:right}
-.svc-preco .pk{display:block;font-size:.62rem;font-weight:700;letter-spacing:.1em;color:var(--warm)}
+.svc-preco .pk{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.1em;color:var(--warm);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 8px;margin-bottom:3px}
+.svc-chips{display:flex;gap:6px;flex-wrap:wrap}
+.svc-chip{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 10px}
 .svc-preco .pv{display:block;font-family:var(--font-display);font-weight:700;font-size:1.06rem;line-height:1.25;white-space:nowrap}
 .svc-al{align-self:flex-start;display:inline-block;background:var(--fg);color:var(--bg);font-size:.68rem;font-weight:700;letter-spacing:.06em;border-radius:var(--r-pill);padding:4px 10px}
 .notice{border:2px solid var(--warm);background:var(--surface-2);border-radius:var(--r-ctl);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -3654,7 +3656,11 @@ function renderBooking(){
         selecionado?h('span',{class:'body'},s.descricao):null,
         selecionado&&bkAl()?h('span',{class:'svc-al'},'1ª SESSÃO (ALINHAMENTO) GRATUITA · ONLINE'):null,
         selecionado&&valorSvcNota(s)?h('span',{class:'kv'},valorSvcNota(s)):null,
-        selecionado?h('span',{class:'kv'},h('b',{},profTxt),' — '+s.duracao+' min'+(s.modalidades.length===1?' · somente '+s.modalidades[0].toLowerCase():'')):null,
+        selecionado?h('span',{class:'kv'},h('b',{},profTxt)):null,
+        selecionado?h('span',{class:'svc-chips'},
+          h('span',{class:'svc-chip'},s.duracao+' min'),
+          s.modalidades.length===1?h('span',{class:'svc-chip'},'somente '+s.modalidades[0].toLowerCase()):null,
+          profsDe(s.id).length>1?h('span',{class:'svc-chip'},profsDe(s.id).length+' profissionais'):null):null,
         selecionado&&s.modalidades.length>1?h('span',{class:'svc-modrow'},h('span',{class:'svc-modlbl'},'COMO PREFERE?'),s.modalidades.map(function(m){
           var daFicha=!b.modManual&&!!(prefFicha()&&prefFicha().mod===m);
           var lig=b.mod===m;
