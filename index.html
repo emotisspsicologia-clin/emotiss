@@ -3267,7 +3267,29 @@ async function salvarNaPasta(m,el){
 /* menu ⋯ do padrão unificado: ações secundárias e destrutivas (it.confirma = segundo toque para confirmar) */
 function maisMenu(itens){
   var pop=h('div',{class:'ux-pop'});
-  var d=h('details',{class:'ux-mn'},h('summary',{'aria-label':'Mais ações',title:'Mais ações'},ico('more',20)),pop);
+  var sum=h('summary',{'aria-label':'Mais ações',title:'Mais ações'},ico('more',20));
+  var d=h('details',{class:'ux-mn'},sum,pop);
+  d._pop=pop;pop._owner=d;
+  /* o menu é redesenhado no corpo da página (fixed, junto ao botão): nenhum ancestral corta ou tapa */
+  function placePop(){
+    var r=sum.getBoundingClientRect(),pw=pop.offsetWidth||260,ph=pop.offsetHeight||120;
+    var left=Math.min(Math.max(8,r.right-pw),Math.max(8,window.innerWidth-pw-8));
+    var top=r.bottom+6;
+    if(top+ph>window.innerHeight-8)top=Math.max(8,r.top-ph-6);
+    pop.style.left=left+'px';pop.style.top=top+'px';pop.style.right='auto';pop.style.zIndex='200';
+  }
+  d._place=placePop;
+  d.addEventListener('toggle',function(){
+    if(d.open){
+      var pw0=pop.offsetWidth||260;
+      document.body.appendChild(pop);
+      pop.style.position='fixed';pop.style.margin='0';pop.style.minWidth='240px';pop.style.maxWidth=Math.min(300,window.innerWidth-16)+'px';
+      pop.style.width=pw0+'px';
+      placePop();
+    }else{
+      d.appendChild(pop);pop.style.cssText='';
+    }
+  });
   itens.filter(Boolean).forEach(function(it){
     if(it.nota){pop.append(h('small',{},it.nota));return}
     var lb=h('span',{},it.t),t=null,b=h('button',{type:'button',class:it.perigo?'dg':''},it.icone?ico(it.icone,16):null,lb);
@@ -3279,7 +3301,12 @@ function maisMenu(itens){
   });
   return d;
 }
-document.addEventListener('click',function(e){document.querySelectorAll('details.ux-mn[open]').forEach(function(d){if(!d.contains(e.target))d.open=false})});
+document.addEventListener('click',function(e){document.querySelectorAll('details.ux-mn[open]').forEach(function(d){if(!d.contains(e.target)&&!(d._pop&&d._pop.contains(e.target)))d.open=false})});
+/* menu "···" redesenhado acompanha o botão ao rolar/redimensionar */
+document.addEventListener('scroll',function(){document.querySelectorAll('details.ux-mn[open]').forEach(function(d){if(d._place)d._place()})},true);
+window.addEventListener('resize',function(){document.querySelectorAll('details.ux-mn[open]').forEach(function(d){if(d._place)d._place()})});
+/* se a tela redesenha com um menu aberto, o menu reposicionado no corpo da página é removido */
+new MutationObserver(function(){document.querySelectorAll('body>.ux-pop').forEach(function(p){if(p._owner&&!p._owner.isConnected)p.remove()})}).observe(document.body,{childList:true});
 /* caixa de entrada: cartões em linha, agrupados por dia */
 function caixaLista(itens,render){
   var ult='',out=[];
