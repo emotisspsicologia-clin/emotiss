@@ -1919,7 +1919,7 @@ var TPL=[
  {id:'ficha',nome:'Retorno: ficha recebida, falta agendar',t:'Olá, {nome}! Recebemos a sua ficha, obrigado. Posso te ajudar a escolher um horário? Se preferir, agende por aqui: {link}'},
  {id:'semficha',nome:'Retorno: cadastro sem ficha',t:'Olá, {nome}! Vimos que o seu cadastro foi iniciado. Falta preencher a ficha e escolher o horário: {link}\nSe precisar de ajuda, me chame por aqui.'},
  {id:'confirma',nome:'Confirmação de agendamento',t:'Olá, {nome}! Recebemos o seu agendamento para {quando}. Que bom que deu certo, te esperamos! Em breve enviaremos o contrato para assinatura pelo Gov.br.'},
- {id:'lembrete',nome:'Lembrete de sessão',t:'Olá, {nome}! Passando para lembrar da sua sessão {quando}. Qualquer imprevisto, é só nos avisar por aqui.'},
+ {id:'lembrete',nome:'Lembrete de sessão',t:'Olá, {nome}! Passando para lembrar da sua sessão {quando}.{chamada} Qualquer imprevisto, é só nos avisar por aqui.'},
  {id:'contrato',nome:'Envio do contrato',t:'Olá, {nome}! Enviamos o seu contrato para assinatura. Assine pelo Gov.br e devolva o arquivo assinado na aba Documentos do painel: {link}'},
  {id:'assinatura',nome:'Lembrar de devolver o contrato assinado',t:'Olá, {nome}! Passando para lembrar do contrato: assine pelo Gov.br e envie o arquivo assinado pelo painel: {link}\nSe tiver qualquer dúvida na assinatura, posso te ajudar.'}
 ];
@@ -1927,7 +1927,9 @@ function proxSessao(codigo){return S.d.agenda.filter(function(a){return a.codigo
 function textoModelo(id,p){
   var t=(TPL.filter(function(x){return x.id===id})[0]||TPL[0]).t,pr=p?proxSessao(p.codigo):null;
   var nome=p?String(p.nome||'').replace(/\s*\(.*?\)/g,'').trim().split(/\s+/)[0]:'';
-  return t.replace(/\{nome\}/g,nome||'').replace(/\{link\}/g,LINK_SISTEMA).replace(/\{quando\}/g,pr?longDay(pr.data)+' às '+pr.hora:'[dia e horário]').replace('Olá, !','Olá!');
+  var chamada='';
+  if(pr&&pr.modalidade==='Online')chamada=isHttp(pr.local)?'\nLink da chamada: '+pr.local:'\nA clínica enviará o link da chamada por aqui.';
+  return t.replace(/\{nome\}/g,nome||'').replace(/\{link\}/g,LINK_SISTEMA).replace(/\{quando\}/g,pr?longDay(pr.data)+' às '+pr.hora:'[dia e horário]').replace(/\{chamada\}/g,chamada).replace('Olá, !','Olá!');
 }
 var ACCEPT='.pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx';
 var MAX_BYTES=5*1024*1024;
@@ -3346,7 +3348,7 @@ function buildPSessoes(){
   },'primary');
   P.bkMsg=h('div',{});
   P.bkWrap=h('div',{class:'stack'},h('div',{class:'row bk-head'},h('h2',{},'Agendamento'),P.bkTog),P.bkMsg,P.bkBox);
-  el.append(P.pAlert,P.pTour,P.pTiles,P.pNudge,P.pFalta,P.pSessD,P.bkWrap,
+  el.append(P.pAlert,P.pTiles,P.pNudge,P.pFalta,P.pSessD,P.bkWrap,
     h('details',{class:'card fold'},foldSum('clock','Histórico',null),h('div',{style:'margin-top:10px'},P.pHist)));
   return el;
 }
@@ -3419,10 +3421,13 @@ function sessCard(a,cancelavel,prox){
   var al=ehAlinh(a),det=[svcNome(a.servico),a.profissional,isHttp(a.local)?'':a.local].filter(Boolean);
   var apoio=a.hora+(a.duracao?' · '+a.duracao+' min':'')+(a.modalidade?' · '+a.modalidade:'');
   var pode=aberta&&podeCancelar(a);
+  var iniMs=inicioA(a),fimMs=iniMs+(Number(a.duracao)||50)*60000,agoraMs=Date.now();
+  var linkNow=isHttp(a.local)&&agoraMs>=iniMs-30*60000&&agoraMs<=fimMs;
+  var linkDepois=isHttp(a.local)&&agoraMs<iniMs-30*60000;
   var corpo=[
     det.length?h('div',{class:'sx-tags'},det.map(function(t){return h('span',{},t)})):null,
     al?h('div',{class:'ux-al'},alTag(),h('p',{class:'al-nota'},'Primeira sessão: mais curta (até '+AL_MIN+' min) e sem cobrança.')):null,
-    isHttp(a.local)?h('div',{class:'ux-acts'},h('a',{class:'btn small primary',href:a.local,target:'_blank',rel:'noopener noreferrer'},'Entrar na chamada')):(a.modalidade==='Online'?h('p',{class:'meta'},'A clínica enviará o link da chamada.'):null),
+    linkNow?h('div',{class:'ux-acts'},h('a',{class:'btn small primary',href:a.local,target:'_blank',rel:'noopener noreferrer'},'Entrar na chamada')):linkDepois?h('p',{class:'meta'},'O link da chamada aparece aqui 30 minutos antes da sessão.'):(a.modalidade==='Online'&&agoraMs<fimMs?h('p',{class:'meta'},'A clínica enviará o link da chamada.'):null),
     aberta?h('div',{class:'ux-acts'},
       h('button',{type:'button',class:'btn small primary',onclick:function(){addAgenda(a)}},ico('plus',16),'Adicionar à agenda'),
       maisMenu([
@@ -3465,7 +3470,10 @@ function carregarSlots(){
 }
 function escolherServico(id){
   var b=S.bk,sv=svcs().filter(function(s){return s.id===id})[0],lp=profsDe(id);
-  b.passo=1;b.servico=id;b.mod=sv.modalidades.length===1?sv.modalidades[0]:'';b.prof=lp.length===1?lp[0].nome:'';b.data='';b.hora='';b.fixo=null;b.aceite=false;b.ok='';b.mes=null;
+  /* modalidade: mantém a atual se o serviço a tiver; senão usa a da ficha (a ficha já pergunta a modalidade) */
+  var pfFicha=prefFicha();
+  var modOk=sv.modalidades.indexOf(b.mod)>=0?b.mod:(pfFicha&&sv.modalidades.indexOf(pfFicha.mod)>=0?pfFicha.mod:'');
+  b.passo=1;b.servico=id;b.mod=sv.modalidades.length===1?sv.modalidades[0]:modOk;b.prof=lp.length===1?lp[0].nome:'';b.data='';b.hora='';b.fixo=null;b.aceite=false;b.alCiente=false;b.ok='';b.mes=null;
   renderBooking();
 }
 function syncConfirm(){var b=S.bk;if(P.bkConfirm)P.bkConfirm.disabled=b.busy||!(b.servico&&b.mod&&b.data&&b.hora&&b.aceite)}
@@ -3585,14 +3593,17 @@ function renderBooking(){
         h('span',{class:'svc-top'},h('strong',{},s.nome),h('span',{class:'svc-preco'},h('span',{class:'pk'},semPreco?'VALOR':(s.id==='neuropsicologica'?'AVALIAÇÃO COMPLETA':'VALOR DA SESSÃO')),h('span',{class:'pv'},preco))),
         h('span',{class:'body'},s.descricao),
         bkAl()?h('span',{class:'svc-al'},'1ª SESSÃO (ALINHAMENTO) GRATUITA · ONLINE'):null,
+        valorSvcNota(s)?h('span',{class:'kv'},valorSvcNota(s)):null,
         h('span',{class:'kv'},h('b',{},'Profissional: '),profsDe(s.id).map(function(p){return p.nome}).join(', ')||s.profissional||'Definido pela clínica'),
         h('span',{class:'kv'},h('b',{},'Duração: '),s.duracao+' min'),
         h('span',{class:'kv'},h('b',{},'Modalidade: '),s.modalidades.length>1?s.modalidades.join(' ou '):'somente '+s.modalidades[0].toLowerCase()));
     })));
     if(sv)kids.push(h('div',{class:'step'},h('h3',{},'Modalidade'),
       sv.modalidades.length>1?h('div',{class:'seg'},sv.modalidades.map(function(m){
-        return h('button',{type:'button',class:'btn pillb'+(b.mod===m?' primary':''),'aria-pressed':b.mod===m?'true':'false',onclick:function(){b.mod=m;renderBooking()}},m)}))
+        var daFicha=!b.modManual&&!!(prefFicha()&&prefFicha().mod===m);
+        return h('button',{type:'button',class:'btn pillb'+(b.mod===m?' primary':''),'aria-pressed':b.mod===m?'true':'false',onclick:function(){b.mod=m;b.modManual=1;renderBooking()}},m+(daFicha?' · da ficha':''))}))
       :h('p',{class:'meta'},sv.nome+': somente presencial.'),
+      !b.modManual&&prefFicha()&&prefFicha().mod?h('p',{class:'meta'},'Marcamos a modalidade que você informou na ficha; toque para trocar.'):null,
       bkAl()?h('p',{class:'meta'},'A primeira sessão (alinhamento) é online e gratuita; a modalidade escolhida aqui vale a partir da segunda sessão.'):null));
     if(sv){var lp=profsDe(sv.id);
       if(lp.length>1)kids.push(h('div',{class:'step'},h('h3',{},'Com quem prefere atender?'),h('div',{class:'svc-grid'},lp.map(function(p){
@@ -3626,7 +3637,7 @@ function renderBooking(){
     kids.push(guia(b,'Confira os dados e confirme o aceite.'));
     var linha=function(l,v){return [h('dt',{},l),h('dd',{},v)]};
     kids.push(h('dl',{class:'fv resumo'},
-      linha('Serviço',bkAl()?AL_NOME+' ('+sv.nome+')':sv.nome),linha('Valor',bkAl()?'Sem cobrança':valorSvcTxt(sv,b.prof)),linha('Profissional',b.prof||sv.profissional||'Definido pela clínica'),
+      linha('Serviço',bkAl()?AL_NOME+' ('+sv.nome+')':sv.nome),linha('Valor',bkAl()?'Sem cobrança':valorSvcTxt(sv,b.prof)+(valorSvcNota(sv,b.prof)?' — '+valorSvcNota(sv,b.prof):'')),linha('Profissional',b.prof||sv.profissional||'Definido pela clínica'),
       linha('Duração',bkAl()?'Até '+AL_MIN+' min':sv.duracao+' min'),linha('Modalidade',bkAl()?'Online (alinhamento)':b.mod),linha('Data',longDay(b.data)),linha('Horário',b.hora),linha('Dia e horário fixos',b.fixo?'Sim: toda '+CT_DIAS[(parse(b.data).getDay()+6)%7].toLowerCase()+' às '+b.hora:'Não, apenas esta sessão')));
     kids.push(h('div',{class:'actions'},btn('Alterar serviço',function(){b.passo=1;renderBooking()},'small pillb'),btn('Alterar dia e horário',function(){b.passo=2;renderBooking()},'small pillb')));
     var chk=h('input',{id:'bk-aceite',type:'checkbox'});chk.checked=b.aceite;
@@ -4424,7 +4435,7 @@ function buildProfissionais(){
   f.pixc=h('input',{id:'pf-pixc',type:'text',autocomplete:'off',placeholder:'e-mail, CPF/CNPJ, +5531… ou chave aleatória'});
   f.pixn=h('input',{id:'pf-pixn',type:'text',autocomplete:'off',placeholder:'Nome completo do titular da chave'});
   f.pixcid=h('input',{id:'pf-pixcid',type:'text',autocomplete:'off',value:'Belo Horizonte'});
-  f.valores={};
+  f.valores={};f.modos={};
   f.msg=h('p',{class:'meta'});
   f.ok=h('button',{type:'submit',class:'btn primary pillb'},'Cadastrar profissional');
   f.cancel=h('button',{type:'button',class:'btn pillb',hidden:true},'Cancelar edição');
@@ -4439,7 +4450,7 @@ function buildProfissionais(){
     try{f.foto=await reduzirFoto(f.arq.files[0]);f.msg.textContent='';preview()}catch(e){f.msg.textContent=e.message;f.arq.value=''}
   });
   f.limpar=function(){
-    f.id='';f.foto='';f.sel=[];f.valores={};f.nome.value='';f.desc.value='';f.email.value='';f.tel.value='';f.arq.value='';f.crp.value='';f.gen.value='';f.end.value='';f.linkSala.value='';f.pixc.value='';f.pixn.value='';f.pixcid.value='Belo Horizonte';f.ativo.checked=true;f.msg.textContent='';
+    f.id='';f.foto='';f.sel=[];f.valores={};f.modos={};f.nome.value='';f.desc.value='';f.email.value='';f.tel.value='';f.arq.value='';f.crp.value='';f.gen.value='';f.end.value='';f.linkSala.value='';f.pixc.value='';f.pixn.value='';f.pixcid.value='Belo Horizonte';f.ativo.checked=true;f.msg.textContent='';
     f.ok.textContent='Cadastrar profissional';f.cancel.hidden=true;f.sum.textContent='+ Cadastrar profissional';preview();renderProfSvc();
   };
   f.cancel.addEventListener('click',f.limpar);
@@ -4447,7 +4458,7 @@ function buildProfissionais(){
     h('div',{class:'fields'},field('Nome',f.nome),field('E-mail',f.email),field('Telefone / WhatsApp',f.tel),field('Foto',upBonito(f.arq,{noChip:1,t:'Escolher uma foto',s:'JPG ou PNG, será recortada em quadrado'})),field('Tratamento nas mensagens ao paciente',f.gen),field('CRP (aparece no contrato)',f.crp),field('Endereço do atendimento presencial (preenche o contrato)',f.end,true),field('Link da sala online (vai nas mensagens e na 1ª sessão)',f.linkSala,true),field('Apresentação',f.desc,true)),
     f.prev,h('div',{class:'step'},h('h3',{},'Recebimento por Pix'),h('p',{class:'meta'},'Cada profissional recebe na própria chave. Deixe a chave em branco para remover o Pix deste profissional. A chave só aparece para o paciente dentro de uma cobrança dele.'),
       h('div',{class:'fields'},field('Chave Pix',f.pixc),field('Nome do titular',f.pixn),field('Cidade',f.pixcid))),
-    h('div',{class:'step'},h('h3',{},'Serviços que atende e valor da sessão'),h('p',{class:'meta'},'Marque os serviços e informe o valor de cada sessão. Com valor preenchido, a cobrança é criada sozinha quando a sessão é agendada. Sem valor (ex.: avaliação neuropsicológica, que depende do total de sessões), nada é cobrado automaticamente e o item aparece no painel Hoje como valor a definir.'),f.svc),
+    h('div',{class:'step'},h('h3',{},'Serviços que atende e valores'),h('p',{class:'meta'},'Marque os serviços e informe o valor de cada sessão. Com valor por sessão preenchido, a cobrança é criada sozinha quando a sessão é agendada. Na avaliação neuropsicológica você escolhe: valor por sessão, ou valor completo da avaliação (que depende do número de sessões e varia conforme a demanda — nesse caso a cobrança é combinada manualmente). Sem valor, nada é cobrado automaticamente e o item aparece no painel Hoje como valor a definir.'),f.svc),
     h('label',{class:'f check'},f.ativo,h('span',{},'Ativo: aparece para o paciente no agendamento.')),
     f.msg,h('div',{class:'actions'},f.ok,f.cancel));
   form.addEventListener('submit',async function(ev){
@@ -4464,32 +4475,64 @@ function buildProfissionais(){
   preview();
   return el;
 }
-function valoresLimpos(f){var o={};f.sel.forEach(function(id){var v=String(f.valores[id]||'').trim();if(v)o[id]=v});return o}
-function valorProf(p,sid){var m={};try{m=JSON.parse(p.valores||'{}')}catch(e){}return m[sid]||''}
+function valoresLimpos(f){var o={};f.sel.forEach(function(id){var bruto=f.valores[id];var v=String(bruto&&typeof bruto==='object'?(bruto.v||''):bruto||'').trim();if(!v)return;var modo=(bruto&&typeof bruto==='object'&&bruto.m)||(f.modos&&f.modos[id])||'';o[id]=(id==='neuropsicologica'&&modo==='completo')?{valor:v,modo:'completo'}:v});return o}
+/* valor guardado: texto "150,00" (por sessão) ou objeto {v:"1800,00",m:"completo"} (só avaliação);
+   valorProf devolve só o texto (compatível); valorInfo traz número + modo. */
+function valorProf(p,sid){var m={};try{m=JSON.parse(p.valores||'{}')}catch(e){}var r=m[sid];return r&&typeof r==='object'?(r.v||''):r||''}
+function valorInfo(p,sid){var m={};try{m=JSON.parse(p.valores||'{}')}catch(e){}var r=m[sid];if(r&&typeof r==='object')return {num:numVal(r.v),modo:r.m==='completo'?'completo':'sessao',txt:r.v||''};return {num:numVal(r),modo:'sessao',txt:r||''}}
 /* valores são guardados como texto em reais (ex.: "150,00"); converte para número sem virar NaN */
 function numVal(v){var t=String(v==null?'':v).replace(/[^\d.,]/g,'').trim();if(!t)return 0;var n=t.indexOf(',')>=0?Number(t.replace(/\./g,'').replace(',','.')):Number(t);return isFinite(n)&&n>0?n:0}
 function valorFmt(v){var n=numVal(v);return n?brl(n):'a definir'}
+function valorSvcInfos(s,profNome){
+  var lista=profNome?profsAtivos().filter(function(p){return p.nome===profNome}):profsDe(s.id);
+  return lista.map(function(p){return valorInfo(p,s.id)}).filter(function(i){return i.num>0});
+}
 /* valor mostrado ao paciente: vem do cadastro de cada profissional; se o serviço tem mais de um, mostra a faixa */
 function valorSvcTxt(s,profNome){
-  var lista=profNome?profsAtivos().filter(function(p){return p.nome===profNome}):profsDe(s.id);
-  var vs=lista.map(function(p){return numVal(valorProf(p,s.id))}).filter(Boolean).sort(function(a,b){return a-b});
-  var fim=s.id==='neuropsicologica'?'':' por sessão';
-  if(vs.length){var a=vs[0],b=vs[vs.length-1];return a===b?brl(a)+fim:'de '+brl(a)+' a '+brl(b)+fim}
+  var infos=valorSvcInfos(s,profNome);
+  var faixa=function(vs){vs=vs.slice().sort(function(a,b){return a-b});var a=vs[0],b=vs[vs.length-1];return a===b?brl(a):'de '+brl(a)+' a '+brl(b)};
+  if(infos.length){
+    if(s.id==='neuropsicologica'){
+      var comp=infos.filter(function(i){return i.modo==='completo'}).map(function(i){return i.num});
+      var porS=infos.filter(function(i){return i.modo!=='completo'}).map(function(i){return i.num});
+      if(comp.length&&!porS.length)return faixa(comp)+' (avaliação completa)';
+      if(porS.length&&!comp.length)return faixa(porS)+' por sessão';
+      return faixa(infos.map(function(i){return i.num}));
+    }
+    return faixa(infos.map(function(i){return i.num}))+' por sessão';
+  }
   var t=String(s.valor||'');return !t||/000,00/.test(t)?'Informado pela clínica':t;
+}
+/* lembrete do valor completo da avaliação (depende do nº de sessões e da demanda) */
+function valorSvcNota(s,profNome){
+  if(!s||s.id!=='neuropsicologica')return '';
+  return valorSvcInfos(s,profNome).some(function(i){return i.modo==='completo'})?'O valor completo da avaliação varia conforme o número de sessões e a demanda.':'';
 }
 function renderProfSvc(){
   var f=P.pf;if(!f)return;
+  if(!f.modos)f.modos={};
   f.svc.replaceChildren.apply(f.svc,svcs().map(function(sv){
     var c=h('input',{type:'checkbox'});c.checked=f.sel.indexOf(sv.id)>=0;
-    var v=h('input',{type:'text',inputmode:'decimal',placeholder:'Valor da sessão, ex.: 150,00','aria-label':'Valor da sessão de '+sv.nome,style:'max-width:210px'});v.value=f.valores[sv.id]||'';v.hidden=!c.checked;
+    var bruto=f.valores[sv.id], ehObj=bruto&&typeof bruto==='object';
+    var v=h('input',{type:'text',inputmode:'decimal',placeholder:sv.id==='neuropsicologica'?'Valor, ex.: 250,00':'Valor da sessão, ex.: 150,00','aria-label':'Valor de '+sv.nome,style:'max-width:210px'});
+    v.value=ehObj?(bruto.v||''):String(bruto||'');v.hidden=!c.checked;
     v.addEventListener('input',function(){f.valores[sv.id]=v.value});
-    c.addEventListener('change',function(){f.sel=f.sel.filter(function(x){return x!==sv.id});if(c.checked)f.sel.push(sv.id);v.hidden=!c.checked});
-    return h('div',{class:'row',style:'align-items:center;gap:10px'},h('label',{class:'f check'},c,h('span',{},sv.nome)),v);
+    var extras=[];
+    if(sv.id==='neuropsicologica'){
+      var modoSel=h('select',{'aria-label':'Tipo de valor da avaliação neuropsicológica',style:'max-width:230px'},h('option',{value:'sessao'},'Valor por sessão'),h('option',{value:'completo'},'Valor completo da avaliação'));
+      modoSel.value=ehObj?(bruto.m||'sessao'):(f.modos[sv.id]||'sessao');modoSel.hidden=!c.checked;
+      var dica=h('p',{class:'meta',style:'margin:0'},'O valor completo depende do número de sessões e varia conforme a demanda; nesse caso a cobrança é combinada manualmente (não é por sessão).');
+      var syncModo=function(){f.modos[sv.id]=modoSel.value;dica.hidden=modoSel.value!=='completo'||!c.checked};
+      modoSel.addEventListener('change',syncModo);syncModo();
+      extras=[modoSel,dica];
+    }
+    c.addEventListener('change',function(){f.sel=f.sel.filter(function(x){return x!==sv.id});if(c.checked)f.sel.push(sv.id);v.hidden=!c.checked;extras.forEach(function(e2){e2.hidden=!c.checked||(e2===extras[1]&&modoSel&&modoSel.value!=='completo')})});
+    return h('div',{class:'stack',style:'gap:6px'},h('div',{class:'row',style:'align-items:center;gap:10px'},h('label',{class:'f check'},c,h('span',{},sv.nome)),v,extras[0]||null),extras[1]||null);
   }));
 }
 function editarProf(p){
   var f=P.pf;
-  f.id=p.id;f.foto=p.foto||'';f.sel=profServ(p);try{f.valores=JSON.parse(p.valores||'{}')}catch(e){f.valores={}}f.nome.value=p.nome;f.desc.value=p.descricao||'';f.email.value=p.email||'';f.tel.value=p.telefone||'';f.crp.value=p.crp||'';f.gen.value=p.genero||'';f.end.value=p.endereco||'';f.linkSala.value=p.linkSala||'';f.pixc.value=p.pixChave||'';f.pixn.value=p.pixNome||'';f.pixcid.value=p.pixCidade||'Belo Horizonte';f.arq.value='';
+  f.id=p.id;f.foto=p.foto||'';f.sel=profServ(p);f.modos={};try{f.valores=JSON.parse(p.valores||'{}')}catch(e){f.valores={}}f.nome.value=p.nome;f.desc.value=p.descricao||'';f.email.value=p.email||'';f.tel.value=p.telefone||'';f.crp.value=p.crp||'';f.gen.value=p.genero||'';f.end.value=p.endereco||'';f.linkSala.value=p.linkSala||'';f.pixc.value=p.pixChave||'';f.pixn.value=p.pixNome||'';f.pixcid.value=p.pixCidade||'Belo Horizonte';f.arq.value='';
   f.ativo.checked=p.ativo!=='nao';f.msg.textContent='';f.ok.textContent='Salvar alterações';f.cancel.hidden=false;f.sum.textContent='Editando: '+p.nome;
   f.preview();renderProfSvc();P.pfBox.open=true;P.pfBox.scrollIntoView({block:'nearest'});f.nome.focus();
 }
@@ -4510,7 +4553,7 @@ function renderProfs(){
     if(p.email)contatos.push(h('a',{href:'mailto:'+p.email},p.email));
     if(p.telefone)contatos.push(h('span',{},p.telefone));
     if(dig.length>=10)contatos.push(h('a',{href:'https://wa.me/55'+dig,target:'_blank',rel:'noopener noreferrer'},'WhatsApp'));
-    var tags=profServ(p).map(function(id){var v=valorProf(p,id);return h('span',{class:'pill tag'},(svcNome(id)||id)+(numVal(v)?' · '+brl(numVal(v)):' · valor a definir'))});
+    var tags=profServ(p).map(function(id){var inf=valorInfo(p,id);return h('span',{class:'pill tag'},(svcNome(id)||id)+(inf.num?' · '+brl(inf.num)+(inf.modo==='completo'?' (completo)':''):' · valor a definir'))});
     return h('article',{class:'item'},h('div',{class:'prof'},avatar(p,64),h('div',{class:'stack',style:'flex:1;gap:6px'},
       h('div',{class:'row'},h('h3',{},dot(p.cor||'#6b6358'),p.nome),
         h('div',{class:'actions'},h('span',{class:'pill '+(p.ativo==='nao'?'tag':'confirmada')},p.ativo==='nao'?'Inativo':'Ativo'),h('span',{class:'pill '+(p.pixChave?'confirmada':'tag')},p.pixChave?'Pix ativo ✓':'Sem Pix'),p.crp?h('span',{class:'pill tag'},'CRP '+p.crp):h('span',{class:'pill tag'},'Sem CRP'),h('span',{class:'pill '+(p.endereco?'confirmada':'tag')},p.endereco?'Endereço presencial ✓':'Sem endereço presencial'),h('span',{class:'pill '+(p.linkSala?'confirmada':'tag')},p.linkSala?'Link online ✓':'Sem link online'),h('span',{class:'pill tag'},fut+' sessão(ões) futura(s)'))),
@@ -5317,6 +5360,19 @@ function semValor(){
   });
   return out;
 }
+/* sessões online futuras cujo profissional não tem link da sala cadastrado (nem link na sessão) */
+function semLink(){
+  var out=[],vistos={};
+  (S.d.agenda||[]).forEach(function(a){
+    if(a.data<todayKey||(a.status!=='agendada'&&a.status!=='confirmada'))return;
+    if(a.modalidade!=='Online')return;
+    var pr=profPor(a.profissional);if(!pr||pr.linkSala)return;
+    if(isHttp(a.local))return;
+    if(vistos[a.profissional])return;vistos[a.profissional]=1;
+    out.push({codigo:a.codigo,prof:a.profissional,motivo:'Link da sala faltando para '+a.profissional+': cadastre em Profissionais para ele ir nas mensagens ao paciente.'});
+  });
+  return out;
+}
 /* ---- Hoje: página da profissional (Meus) e visão da clínica (Geral) ---- */
 function codsDe(pn){var m={},n=0,tem={};(S.d.agenda||[]).forEach(function(a){tem[a.codigo]=1;if(a.profissional===pn&&!m[a.codigo]){m[a.codigo]=1;n++}});return {m:m,n:n,tem:tem}}
 function hjAlvo(){var o=S.hjOutra?profPor(S.hjOutra):null;return o||(escopoMeus()?euProf():null)}
@@ -5333,7 +5389,7 @@ function hjPerfil(p){
     h('div',{class:'hj-id'},avIni(p,88),h('h3',{},p.nome),h('p',{class:'meta'},p.crp?'CRP '+p.crp:'Profissional da Emotiss')),
     h('div',{},h('p',{class:'hj-lb'},'Apresentação'),p.descricao?h('p',{class:'hj-tx'},p.descricao):h('p',{class:'meta'},'Ainda não preenchida.')),
     h('div',{},h('p',{class:'hj-lb'},'Serviços que atende'),servs.length?h('div',{},servs.map(function(s){return h('span',{class:'hj-chip'},svcNome(s)||s)})):h('p',{class:'meta'},'Nenhum serviço marcado.')),
-    servs.length?h('div',{},h('p',{class:'hj-lb'},'Valor da sessão'),servs.map(function(s){var v=valorProf(p,s);return h('div',{class:'hj-val'},h('span',{},svcNome(s)||s),h('b',{},valorFmt(v)))})):null,
+    servs.length?h('div',{},h('p',{class:'hj-lb'},'Valores'),servs.map(function(s){var inf=valorInfo(p,s);return h('div',{class:'hj-val'},h('span',{},svcNome(s)||s),h('b',{},inf.num?brl(inf.num)+(inf.modo==='completo'?' (completo)':''):'a definir'))})):null,
     btn(S.eu===p.nome?'Editar meu perfil':'Editar perfil',function(){go('profissionais');setTimeout(function(){try{editarProf(p)}catch(e){}},80)},'primary'),
     btn('Ver como o paciente vê',function(){hjVerComoPaciente(p)}));
 }
@@ -5375,11 +5431,13 @@ function hjFilaDe(p){
   var rec=itensRecepcao().filter(function(x){return x.k!=='semficha'&&ok(x.p.codigo)});
   var nl=(S.d.mensagens||[]).filter(function(m){return m.situacao==='nova'&&ok(m.codigo)}).length;
   var sv=semValor().filter(function(x){return !p||x.prof===p.nome});
+  var sl=semLink().filter(function(x){return !p||x.prof===p.nome});
   var fila=[];
   conf.forEach(function(c){fila.push({cat:'fin',tg:'Comprovante',cod:c.codigo,tit:'Comprovante enviado · '+brl(c.valor)+(c.descricao?' · '+c.descricao:''),bs:[btn('Conferir',function(){S.fnFiltro='conferir';S.fnProf='';go('financeiro')},'primary small')]})});
   if(nl)fila.push({cat:'ent',tg:'Atualizações',tit:nl+(nl===1?' atualização nova':' atualizações novas')+' de pacientes',bs:[btn('Ler',function(){go('entrada')},'primary small')]});
   rec.forEach(function(x){fila.push({cat:'rec',tg:x.k==='contrato'?'Contrato a enviar':x.k==='assinatura'?'Aguardando assinatura':'Recepção',cod:x.p.codigo,nome:x.p.nome,tit:x.tit,bs:[x.k==='contrato'?btn('Gerar contrato',function(){irContrato(x.p.codigo);resolverRec(x,'contrato encaminhado')},'primary small'):btn('WhatsApp',function(){abrirModelos(x.p.codigo,x.tpl);resolverRec(x,'contato iniciado por WhatsApp')},'primary small')]})});
   sv.forEach(function(x){fila.push({cat:'fin',tg:'Cobrança',cod:x.codigo,tit:x.motivo,bs:[btn('Definir cobrança',function(){acaoCobrar(x.codigo,{desc:x.desc,prof:x.prof})},'primary small')]})});
+  sl.forEach(function(x){fila.push({cat:'fin',tg:'Link faltando',cod:x.codigo,tit:x.motivo,bs:[btn('Cadastrar link',function(){var pr=profPor(x.prof);go('profissionais');setTimeout(function(){try{if(pr)editarProf(pr)}catch(e){}},80)},'primary small')]})});
   venc.forEach(function(c){fila.push({cat:'fin',tg:'Vencida',cod:c.codigo,tit:'Cobrança vencida em '+dbr(c.vencimento)+' · '+brl(c.valor),bs:[btn('Ver',function(){S.fnFiltro='pendente';S.fnProf='';go('financeiro')},'small')]})});
   return {fila:fila,conf:conf,venc:venc,rec:rec,nl:nl};
 }
@@ -6379,7 +6437,9 @@ P.fabTop=h('button',{type:'button',class:'fab-topo',hidden:true,'aria-label':'Vo
 window.addEventListener('scroll',atualizaFabX,{passive:true});window.addEventListener('resize',atualizaFabX);try{new ResizeObserver(atualizaFabX).observe(document.body)}catch(e){}
 document.getElementById('hsearch').addEventListener('click',ckAbrir);
 PANELS.p_sessoes=buildPSessoes();PANELS.p_avisos=buildPAvisos();PANELS.p_inicio=buildFicha();PANELS.p_pagamentos=buildPPagamentos();PANELS.p_docs=buildDocsWrap(buildPDocs(),buildPContratos());PANELS.p_perfil=buildPPerfil();
-P.pVinc=h('section',{class:'vinc',hidden:true,'aria-label':'Seu acompanhamento'});P.pTiles.before(P.pVinc);
+P.pVinc=h('section',{class:'vinc',hidden:true,'aria-label':'Seu acompanhamento'});
+/* Primeiros passos + Você e o profissional vivem agora no Início (logo após o cartão de próxima sessão/ficha) */
+(function(){var ini=PANELS.p_inicio;if(!ini)return;var duo=ini.firstChild;var ref=duo?duo.nextSibling:null;if(P.pTour)ini.insertBefore(P.pTour,ref);ini.insertBefore(P.pVinc,P.pTour&&P.pTour.nextSibling?P.pTour.nextSibling:ref)})();
 P.idStrip=h('div',{class:'idstrip',hidden:true});main.prepend(P.idStrip);
 Object.keys(SECS).forEach(function(k){
   var el=PANELS[k],c=SECS[k];if(!el)return;
