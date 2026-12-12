@@ -1375,6 +1375,25 @@ main,.top>.in{max-width:1080px}
 .week.wk-cols>*{scroll-snap-align:start}
 @media (max-width:720px){.week.wk-cols{display:flex;flex-direction:column;overflow:visible;scroll-snap-type:none}}
 .ag2{border-radius:var(--r-card)}
+/* agenda nova: semana sem scroll horizontal (7 colunas que encolhem), mês compacto, seletor Dia·Semana·Mês */
+.week.wk-cols{grid-template-columns:repeat(7,minmax(0,1fr));overflow:visible;scroll-snap-type:none}
+.wk-cols .dia2{min-width:0;padding:10px}
+.wk-cols .dia2-t strong{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag2-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag2-foot .ux-mn{margin-left:auto}
+.ag-seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px;gap:2px}
+.ag-segb{border:0;background:transparent;font:600 .8rem var(--font-body);color:var(--muted);border-radius:var(--r-pill);padding:6px 14px;cursor:pointer}
+.ag-segb.on{background:var(--fg);color:var(--bg)}
+.wk-meswrap{display:flex;flex-direction:column;gap:14px}
+.ag-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ag-mcell{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-height:58px;padding:6px 7px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0;overflow:hidden}
+.ag-mcell .dn{font:700 .78rem var(--font-display)}
+.ag-mcell.today{border-color:var(--fg)}
+.ag-mcell.sel{border:2px solid var(--gold);background:var(--surface-2)}
+.ag-mchip{display:flex;align-items:center;gap:4px;font-size:.62rem;font-weight:700;background:var(--surface-2);border-radius:6px;padding:2px 6px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-mchip i{width:6px;height:6px;border-radius:50%;flex:none}
+.ag-mhead{font-size:.62rem;font-weight:700;letter-spacing:.08em;color:var(--muted);text-align:center;padding:2px 0}
+@media (max-width:720px){.ag-mcell{min-height:44px;padding:4px}.ag-mchip{font-size:.55rem;padding:1px 4px}}
 
 /* ---- .fx-cols: flex → grid (substitui as 5 regras antigas) ---- */
 .fx-cols{display:grid;grid-template-columns:1fr;gap:var(--s4);align-items:start}
@@ -2400,7 +2419,7 @@ function arquivosDe(m,onBaixar){
   if(isHttp(m.link)) out.push(h('a',{class:'file',href:m.link,target:'_blank',rel:'noopener noreferrer'},'Abrir link'));
   return out;
 }
-function limpaRef(t){return String(t||'').replace(/\s*\[contrato:[^\]]+\]/g,'')}
+function limpaRef(t){return String(t||'').replace(/\s*\[(contrato|sessao):[^\]]+\]/g,'')}
 function assinadoDe(m){return (S.d.mensagens||[]).filter(function(x){return x.tipo==='material'&&String(x.mensagem||'').indexOf('[contrato:'+m.id+']')>=0}).sort(byNew)[0]||null}
 function contratoCard(m){
   var ass=assinadoDe(m);
@@ -2816,17 +2835,30 @@ function buildAgenda(){
   var el=h('section',{class:'stack',role:'tabpanel'});
   P.weekLabel=h('strong',{class:'weeklabel'});
   P.stats=h('div',{class:'tiles'});
-  P.filters=h('div',{class:'filters'});
   P.ag=buildAgendaForm();
   P.week=h('div',{class:'week'});
+  P.agSegBtns={};
+  var segBtn=function(v,l){var b=h('button',{type:'button',class:'ag-segb'+(v==='semana'?' on':''),'aria-pressed':v==='semana'?'true':'false',onclick:function(){S.agView=v;renderAgenda()}},l);P.agSegBtns[v]=b;return b};
   el.append(
     h('div',{class:'bar'},
-      h('div',{class:'seg'},btn('‹',function(){S.semana=addDays(S.semana,-7);renderAgenda()},'',{'aria-label':'Semana anterior'}),
-        btn('Hoje',function(){S.semana=mondayOf(new Date());renderAgenda()}),
-        btn('›',function(){S.semana=addDays(S.semana,7);renderAgenda()},'',{'aria-label':'Próxima semana'})),
-      P.weekLabel,btn('Nova sessão',function(){toggleAgForm()},'primary')),
-    P.stats,P.filters,P.ag.box,P.week);
+      h('div',{class:'seg'},btn('‹',function(){agNav(-1)},'',{'aria-label':'Período anterior'}),
+        btn('Hoje',function(){agHoje()}),
+        btn('›',function(){agNav(1)},'',{'aria-label':'Próximo período'})),
+      P.weekLabel,
+      h('div',{class:'ag-seg',style:'margin-left:auto'},segBtn('dia','Dia'),segBtn('semana','Semana'),segBtn('mes','Mês')),
+      btn('Nova sessão',function(){toggleAgForm()},'primary')),
+    P.stats,P.ag.box,P.week);
   return el;
+}
+function agNav(dir){
+  var v=S.agView||'semana';
+  if(v==='dia'){S.agDia=ymd(addDays(parse(S.agDia||todayKey),dir));S.semana=mondayOf(parse(S.agDia))}
+  else if(v==='mes'){var m0=S.agMes||new Date();S.agMes=new Date(m0.getFullYear(),m0.getMonth()+dir,1);S.semana=mondayOf(S.agMes)}
+  else S.semana=addDays(S.semana,7*dir);
+  renderAgenda();
+}
+function agHoje(){
+  var t=new Date();S.semana=mondayOf(t);S.agDia=todayKey;S.agMes=new Date(t.getFullYear(),t.getMonth(),1);renderAgenda();
 }
 function buildAgendaForm(){
   var f={};
@@ -2873,25 +2905,26 @@ function sessaoItem(a){
     try{var novo=sel.value;await api('atualizarSessao',ctx(),a.id,novo);await recarregar();if(novo==='realizada'&&!ehAlinh(a))toastAcao('Sessão marcada como realizada.','Cobrar esta sessão',function(){acaoCobrar(a.codigo,{desc:'Sessão de '+dbr(a.data),prof:a.profissional,sessaoId:a.id})})}catch(e){falha(e);sel.value=a.status}
   });
   var cor=corProf(a.profissional);
-  var al=ehAlinh(a),tags=[al?svcNome(a.servico):svcNome(a.servico),a.modalidade,a.local].filter(Boolean);
-  return h('li',{class:'ag2 st-'+a.status+(al?' alinh'+(a.data>=todayKey&&a.status!=='realizada'&&a.status!=='faltou'?' futura':''):''),style:'--c:'+(a.profissional?cor:'var(--line)')},
+  var al=ehAlinh(a),meta=[svcNome(a.servico),a.modalidade,a.duracao?a.duracao+' min':'',a.local].filter(Boolean).join(' · ');
+  var temTel=!!(pgDe(a.codigo)&&pgDe(a.codigo).telefone);
+  var acoes=[
+    temTel?{t:'WhatsApp',icone:'chat',fn:function(){abrirModelos(a.codigo,'lembrete')}}:null,
+    (a.status==='agendada'||a.status==='confirmada')?{t:'Reagendar',icone:'repeat',fn:function(){reagendarDialogo(a)}}:null,
+    a.status!=='cancelada'&&!al?(a.serie?{t:'Desfixar (encerrar repetição)',icone:'x',fn:function(){desfixar(a)}}:{t:'Fixar toda semana',icone:'repeat',fn:function(){fixar(a)}}):null,
+    {t:'Excluir sessão',icone:'x',perigo:1,confirma:'Toque de novo para excluir',fn:function(){excluir('Agenda',a.id)}}
+  ];
+  return h('li',{class:'ag2 st-'+a.status+(al?' alinh'+(a.data>=todayKey&&a.status!=='realizada'&&a.status!=='faltou'?' futura':''):'')+(a.reagDe?' reag':''),style:'--c:'+(a.profissional?cor:'var(--line)')},
     h('div',{class:'ag2-time'},h('b',{},a.hora),a.duracao?h('small',{},a.duracao+' min'):null),
     h('div',{class:'ag2-main'},
       h('div',{class:'ag2-who'},pgDe(a.codigo)?linkPac(a.codigo,nomeRico(a.codigo,nomeDe(a.codigo,a.iniciais))):nomeRico(a.codigo,nomeDe(a.codigo,a.iniciais))),
       al?alTag():null,
       a.reagDe?h('span',{class:'reag-tag'},'↻ Reagendada de '+a.reagDe):null,
-      tags.length?h('div',{class:'ag2-meta'},tags.join(' · ')):null,
-      al?h('p',{class:'al-nota'},'Primeira sessão · mais curta (até '+AL_MIN+' min) · sem cobrança'):null,
+      meta?h('div',{class:'ag2-meta'},meta):null,
       h('div',{class:'ag2-chips'},
         a.profissional?h('span',{class:'pchip',style:'--c:'+cor},dot(cor),a.profissional):h('span',{class:'meta'},'Sem profissional'),
         a.serie?h('span',{class:'ag2-tag'},'↻ Semanal'):null,
         a.aceiteEm?h('span',{class:'ag2-tag aviso'},'Aceite registrado · enviar contrato'):null),
-      h('div',{class:'ag2-foot'},sel,(pgDe(a.codigo)&&pgDe(a.codigo).telefone)?btn('WhatsApp',function(){abrirModelos(a.codigo,'lembrete')},'small'):null,
-        (a.status==='agendada'||a.status==='confirmada')?btn('Reagendar',function(){reagendarDialogo(a)},'small'):null,
-        a.status!=='cancelada'&&!al?(a.serie
-          ?confirmBtn('Desfixar',function(){desfixar(a)},'Remover repetições futuras?')
-          :btn('Fixar toda semana',function(){fixar(a)},'small')):null,
-        confirmBtn('Excluir',function(){excluir('Agenda',a.id)}))));
+      h('div',{class:'ag2-foot'},sel,maisMenu(acoes))));
 }
 /* Sessão no perfil do paciente (gestão): mesmo cartão/timeline do painel do paciente, com as ações da gestão */
 function sessaoItemG(a,prox){
@@ -2959,37 +2992,59 @@ function janelaItem(j){
   return h('li',{class:'win',style:'--c:'+cor},h('b',{},j.inicio+'–'+j.fim),h('span',{},j.profissional||'Todos os profissionais'));
 }
 function renderAgenda(){
-  S.fProf=S.fProf||'';S.fServ=S.fServ||'';
-  var ws=S.semana,we=addDays(ws,6),kws=ymd(ws),kwe=ymd(we);
-  P.weekLabel.textContent=ws.getDate()+' '+mon(ws)+' – '+we.getDate()+' '+mon(we)+' '+we.getFullYear();
-  var passa=function(a){return (!S.fProf||a.profissional===S.fProf)&&(!S.fServ||a.servico===S.fServ)};
-  var vivas=S.d.agenda.filter(function(a){return a.status!=='cancelada'&&a.status!=='reagendada'&&passa(a)});
-  var hoje=vivas.filter(function(a){return a.data===todayKey}).length;
-  var sem=vivas.filter(function(a){return a.data>=kws&&a.data<=kwe}).length;
-  var pend=S.d.agenda.filter(function(a){return a.status==='agendada'&&a.data>=todayKey&&passa(a)}).length;
+  if(!S.agView||S.agView==='lista')S.agView='semana';
+  if(!S.agDia)S.agDia=todayKey;
+  if(!S.agMes){var t0=new Date();S.agMes=new Date(t0.getFullYear(),t0.getMonth(),1)}
+  var v=S.agView,ws=S.semana,we=addDays(ws,6);
+  if(P.agSegBtns)Object.keys(P.agSegBtns).forEach(function(k){var b=P.agSegBtns[k];b.classList.toggle('on',k===v);b.setAttribute('aria-pressed',k===v?'true':'false')});
+  if(v==='dia')P.weekLabel.textContent=longDay(S.agDia);
+  else if(v==='mes'){var ml=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(S.agMes);P.weekLabel.textContent=ml.charAt(0).toUpperCase()+ml.slice(1)}
+  else P.weekLabel.textContent=ws.getDate()+' '+mon(ws)+' – '+we.getDate()+' '+mon(we)+' '+we.getFullYear();
+  var viva=function(a){return a.status!=='cancelada'&&a.status!=='reagendada'};
+  var hoje=S.d.agenda.filter(function(a){return viva(a)&&a.data===todayKey}).length;
+  var wk0=mondayOf(new Date()),wk1=addDays(wk0,6);
+  var sem=S.d.agenda.filter(function(a){return viva(a)&&a.data>=ymd(wk0)&&a.data<=ymd(wk1)}).length;
+  var pend=S.d.agenda.filter(function(a){return a.status==='agendada'&&a.data>=todayKey}).length;
   P.stats.replaceChildren.apply(P.stats,tiles([{l:'Hoje',v:hoje},{l:'Nesta semana',v:sem},{l:'A confirmar',v:pend},{l:'Atualizações novas',v:naoLidas()}]));
-  var semana=S.d.agenda.filter(function(a){return a.status!=='cancelada'&&a.status!=='reagendada'&&a.data>=kws&&a.data<=kwe});
-  var opsP=[{v:'',l:'Todos'}].concat(profsAtivos().map(function(p){return {v:p.nome,l:p.nome+' ('+semana.filter(function(a){return a.profissional===p.nome}).length+')',cor:p.cor}}));
-  var opsS=[{v:'',l:'Todos'}].concat(svcs().map(function(x){return {v:x.id,l:x.nome}}));
-  P.filters.replaceChildren(
-    chipBar('Profissional',opsP,S.fProf,function(v){S.fProf=v;renderAgenda()}),
-    chipBar('Serviço',opsS,S.fServ,function(v){S.fServ=v;renderAgenda()}),
-    chipBar('Visão',[{v:'lista',l:'Lista por dia'},{v:'semana',l:'Semana em colunas'}],S.agView==='semana'?'semana':'lista',function(v){S.agView=v;renderAgenda()}),
-    chipBar('Exibir',[{v:'1',l:'Horários de atendimento'}],S.semDisp?'':'1',function(){S.semDisp=!S.semDisp;renderAgenda()}));
-  P.week.replaceChildren();
-  var disp=S.d.disponibilidade||[];
-  var lista=S.agView!=='semana';
-  P.week.className='week '+(lista?'wk-lista':'wk-cols');
-  for(var i=0;i<7;i++){(function(d,key){
-    var itens=S.d.agenda.filter(function(a){return a.data===key&&passa(a)}).sort(function(a,b){return (a.hora||'').localeCompare(b.hora||'')});
-    var wins=S.semDisp?[]:disp.filter(function(j){return +j.diaSemana===d.getDay()&&janelaVisivel(j,S.fProf,S.fServ)}).sort(function(a,b){return a.inicio.localeCompare(b.inicio)});
-    var add=h('button',{type:'button',class:'btn small add','aria-label':'Nova sessão em '+longDay(key),onclick:function(){toggleAgForm({data:key,profissional:S.fProf,servico:S.fServ})}},'+ Sessão');
-    P.week.append(h('section',{class:'dia2'+(key===todayKey?' today':'')+(key<todayKey?' past':'')+(itens.length?'':' vazio')},
+  var itensDe=function(key){return S.d.agenda.filter(function(a){return a.data===key&&viva(a)}).sort(function(a,b){return (a.hora||'').localeCompare(b.hora||'')})};
+  function diaSec(key){
+    var d=parse(key),itens=itensDe(key);
+    var add=h('button',{type:'button',class:'btn small add','aria-label':'Nova sessão em '+longDay(key),onclick:function(){toggleAgForm({data:key})}},"＋ Sessão".replace('＋','+'));
+    return h('section',{class:'dia2'+(key===todayKey?' today':'')+(key<todayKey?' past':'')+(itens.length?'':' vazio')},
       h('header',{},h('div',{class:'dia2-d'},h('b',{},d.getDate()),h('small',{},mon(d))),
         h('div',{class:'dia2-t'},h('strong',{},longDay(key)),h('span',{class:'meta'},itens.length?itens.length+(itens.length===1?' sessão':' sessões'):'Sem sessões')),add),
-      wins.length?h('ul',{class:'wins row','aria-label':'Horários de atendimento'},wins.map(janelaItem)):null,
-      itens.length?h('ul',{class:'ag2-grid'},itens.map(sessaoItem)):null));
-  })(addDays(ws,i),ymd(addDays(ws,i)))}
+      itens.length?h('ul',{class:'ag2-grid'},itens.map(sessaoItem)):h('p',{class:'none'},'Sem sessões neste dia.'));
+  }
+  P.week.replaceChildren();
+  if(v==='dia'){
+    P.week.className='week wk-lista';
+    P.week.append(diaSec(S.agDia));
+  }else if(v==='mes'){
+    P.week.className='week wk-meswrap';
+    var y=S.agMes.getFullYear(),mo=S.agMes.getMonth(),cells=[];
+    ['D','S','T','Q','Q','S','S'].forEach(function(l){cells.push(h('div',{class:'ag-mhead','aria-hidden':'true'},l))});
+    for(var bi=0;bi<new Date(y,mo,1).getDay();bi++)cells.push(h('div',{class:'ag-mcell',style:'visibility:hidden'}));
+    for(var dd=1;dd<=new Date(y,mo+1,0).getDate();dd++)(function(dd){
+      var key=ymd(new Date(y,mo,dd)),its=itensDe(key);
+      var cell=h('button',{type:'button',class:'ag-mcell'+(key===todayKey?' today':'')+(key===S.agDia?' sel':''),'aria-label':longDay(key)+(its.length?', '+its.length+' sessões':'')+(key===S.agDia?', selecionado':''),'aria-pressed':key===S.agDia?'true':'false',onclick:function(){S.agDia=key;renderAgenda()}},
+        h('span',{class:'dn'},dd),
+        its.slice(0,2).map(function(a){return h('span',{class:'ag-mchip'},h('i',{style:'background:'+(a.profissional?corProf(a.profissional):'var(--line)')}),'')}));
+      its.slice(0,2).forEach(function(a,ix){cell.children[1+ix].append(document.createTextNode((a.hora||'')+' '+(iniciaisDe(nomeDe(a.codigo,a.iniciais))||'')))});
+      if(its.length>2)cell.append(h('span',{class:'ag-mchip'},'+'+(its.length-2)));
+      cells.push(cell);
+    })(dd);
+    P.week.append(h('div',{class:'ag-mes'},cells),diaSec(S.agDia));
+  }else{
+    P.week.className='week wk-cols';
+    for(var i=0;i<7;i++)(function(d,key){
+      var itens=itensDe(key);
+      var add=h('button',{type:'button',class:'btn small add','aria-label':'Nova sessão em '+longDay(key),onclick:function(){toggleAgForm({data:key})}},"＋ Sessão".replace('＋','+'));
+      P.week.append(h('section',{class:'dia2'+(key===todayKey?' today':'')+(key<todayKey?' past':'')+(itens.length?'':' vazio')},
+        h('header',{},h('div',{class:'dia2-d'},h('b',{},d.getDate()),h('small',{},mon(d))),
+          h('div',{class:'dia2-t'},h('strong',{},longDay(key)),h('span',{class:'meta'},itens.length?itens.length+(itens.length===1?' sessão':' sessões'):'Sem sessões')),add),
+        itens.length?h('ul',{class:'ag2-grid'},itens.map(sessaoItem)):null));
+    })(addDays(ws,i),ymd(addDays(ws,i)));
+  }
 }
 
 function buildPacientes(){
@@ -3359,7 +3414,27 @@ function itemAtualizacao(m){
   var nova=m.situacao==='nova',feita=m.situacao==='resolvida',req=m.tipo==='solicitacao'||m.tipo==='cancelamento';
   var rot=TIPO_ROT[m.tipo]||'Atualização',nm=nomeDe(m.codigo,m.iniciais),corpo=limpaRef(m.mensagem);
   var salvo=m.tipo==='material'&&rsFeito('salvo:'+m.id),podeSalvar=m.tipo==='material'&&m.arquivoId&&!salvo;
-  function reag(){resolverMsg(m,'reagendamento iniciado');go('agenda');var hm=/às (\d{2}:\d{2})/.exec(String(m.mensagem||''));toggleAgForm({codigo:m.codigo,data:m.dataPreferida,hora:hm?hm[1]:undefined})}
+  function reag(){
+    var refM=/\[sessao:([^\]]+)\]/.exec(String(m.mensagem||''));
+    var sess=refM?(S.d.agenda||[]).filter(function(x){return x.id===refM[1]})[0]:null;
+    var hmP=/Prefiro .*?às (\d{2}:\d{2})/.exec(String(m.mensagem||''));
+    var horaN=hmP?hmP[1]:'';
+    if(sess&&(sess.status==='agendada'||sess.status==='confirmada')&&m.dataPreferida&&horaN){
+      /* pedido já traz sessão vinculada + novo dia/hora: reagenda direto, sem abrir a Agenda */
+      var msg2=h('p',{class:'meta',role:'status'});
+      var fecha2=dialogo({titulo:'Reagendar sessão',icone:'calendar',corpo:[
+        h('p',{},'Mover a sessão de '+longDay(sess.data)+' às '+sess.hora+' para '+longDay(m.dataPreferida)+' às '+horaN+(sess.profissional?' com '+sess.profissional:'')+'?'),
+        h('p',{class:'hint'},'A antiga sai da agenda e o horário é liberado; o paciente recebe o aviso.'),
+        msg2],
+        botoes:[{t:'Cancelar'},{t:'Confirmar reagendamento',cls:'primary',keep:true,fn:async function(){
+          msg2.textContent='Reagendando…';
+          try{await api('reagendarSessao',ctx(),sess.id,{data:m.dataPreferida,hora:horaN});fecha2();resolverMsg(m,'reagendamento concluído');await recarregar();toast('Sessão reagendada para '+longDay(m.dataPreferida)+' às '+horaN+'.')}
+          catch(e){msg2.textContent=e.message}
+        }}]});
+      return;
+    }
+    resolverMsg(m,'reagendamento iniciado');go('agenda');var hm=/às (\d{2}:\d{2})/.exec(String(m.mensagem||''));toggleAgForm({codigo:m.codigo,data:m.dataPreferida,hora:hm?hm[1]:undefined});
+  }
   function resolver(){resolverMsg(m,'marcada como resolvida')}
   function retorno(){resolverMsg(m,'retorno em preparo');go('materiais');P.lib.para.value=m.codigo;P.lib.titulo.value='Retorno: '+(m.titulo||rot);P.lib.titulo.focus()}
   var prim=req?btn([ico('repeat',16),'Reagendar'],reag,'primary small')
@@ -3520,7 +3595,7 @@ function pedidoDialogo(a){
     try{
       var pref=prefTxt();
       await api('enviarMensagem',ctx(),{tipo:'solicitacao',titulo:'Pedido de alteração de horário',
-        mensagem:'Sessão de '+longDay(a.data)+' às '+a.hora+(a.profissional?' com '+a.profissional:'')+'. '+(pref?'Prefiro '+pref+'. ':'')+ta.value.trim(),dataPreferida:dataSel||fbDt.value||'',link:''},null);
+        mensagem:'Sessão de '+longDay(a.data)+' às '+a.hora+(a.profissional?' com '+a.profissional:'')+'. '+(pref?'Prefiro '+pref+'. ':'')+ta.value.trim()+(a.id?' [sessao:'+a.id+']':''),dataPreferida:dataSel||fbDt.value||'',link:''},null);
       if(fecha)fecha();toast('Pedido enviado à clínica.');
     }catch(e){msg.textContent=e.message;ok.disabled=false}
   });
