@@ -2000,7 +2000,7 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 /* ---------- WhatsApp da equipe e modelos de mensagem ---------- */
 var WHATS='5531988374248';
-var LINK_SISTEMA='https://emotisspsicologia-clin.github.io/emotiss/';
+var LINK_SISTEMA='https://siage.emotiss.com.br/';
 function waUrl(texto,tel){var n=tel?foneWa(tel):WHATS;return 'https://wa.me/'+n+'?text='+encodeURIComponent(texto||'')}
 function foneWa(t){var d=String(t||'').replace(/\D/g,'');return d.length<=11?'55'+d:d}
 function btnEquipe(texto,cls,rot){return h('a',{class:'btn wa '+(cls||''),href:waUrl(texto),target:'_blank',rel:'noopener noreferrer'},ico('chat',17),rot||'Falar com a equipe Emotiss')}
@@ -6160,7 +6160,7 @@ function refreshSelects(){
     return ['O ', 'contrato', ' de prestação de serviços será enviado ' + pela + ' ' + seu + ' profissional em breve e estará no Sistema de Agendamento e Gestão Emotiss, o SiAGE. No sistema, acesse: Documentos>Aceite. Assine digitalmente pelo ', 'Gov.br', ' e envie pelo campo que acompanha o arquivo. Acione ' + a + ' ' + seu + ' profissional se tiver qualquer dúvida!'];
   };
   const assunto = (w) => 'Boas-vindas à Emotiss, ' + w.nome;
-  const ctt = 'Emotiss · (31) 98837-4248 · emotiss.psicologia@gmail.com';
+  const ctt = 'Emotiss · (31) 98837-4248 · contato@emotiss.com.br';
 
   /* ---------- e-mail: HTML com estilos inline (tabelas), pronto para colar no Gmail/Outlook ---------- */
   function emailHTML(w, logo) {
