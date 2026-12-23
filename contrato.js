@@ -30,7 +30,8 @@ window.EMOTISS_FONTS2={outfit:"AAEAAAAQAQAABAAAR0RFRkfFYf8AAAIoAAABckdQT1MUu4r2A
   const DISCLAIMER = 'Documento clínico sem validade diagnóstica e de uso e responsabilidade exclusivos do paciente.';
   const FOOT = [
     'Emotiss — Psicologia Clínica & Neuropsicologia.',
-    'Tel: (31) 98837-4248 | E-mail: contato@emotiss.com.br | Site: https://emotiss.com.br'
+    'Tel: (31) 98837-4248 | E-mail: contato@emotiss.com.br | Site: https://emotiss.com.br',
+    'Financeiro: financeiro@emotiss.com.br'
   ];
   const san = (s) => String(s)
     .replace(/\r/g, '')

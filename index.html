@@ -3756,7 +3756,7 @@ async function confirmarAgendamento(){
     if(alinhamento)dialogo({titulo:'Sucesso'+(nomeP?', '+nomeP:'')+'! ✓',corpo:[
       h('p',{},'Agendamento realizado! A sua primeira sessão é a '+AL_NOME+', online, para acertar e repassar alguns detalhes com você. Depois disso emitimos o seu contrato e iniciamos os atendimentos já na semana seguinte, ok!?'),
       infoBox([['Data e horário',info],['Formato',AL_NOME+' · online · até '+AL_MIN+' min'],['Link da chamada','Vai no seu e-mail'],['Cobrança','Sem cobrança na 1ª sessão; o valor vale após o contrato assinado e a 1ª sessão clínica']]),
-      h('p',{},'Qualquer dúvida, nos acione pelos canais oficiais ou pelo WhatsApp (31) 98837-4248.'),
+      h('p',{},'Qualquer dúvida, nos acione pelos canais oficiais ou pelo WhatsApp (31) 98837-4248. Agendamento: ',h('a',{href:'mailto:agenda.siage@emotiss.com.br'},'agenda.siage@emotiss.com.br'),'.'),
       h('p',{class:'hint'},'Se você estiver em sofrimento intenso, não espere a sessão: ligue 188 (CVV, 24h) ou 192 (SAMU), ou procure o CAPS ou a UPA mais próxima.')],botoes:[{t:'OK',cls:'primary'}]});
     else dialogo({titulo:b.substituir?'Sessão reagendada ✓':'Sessão agendada ✓',corpo:[h('p',{},msgOk)],botoes:[{t:'OK',cls:'primary'}]});
   }catch(e){
@@ -4057,7 +4057,7 @@ function renderContratosP(){
   if(acs.length)acs.forEach(function(a){
     kids.push(h('article',{class:'item aceite'},h('div',{class:'row'},h('h3',{},nomeSessao(a)),h('span',{class:'pill aceite-ok'},'Aceite registrado')),
       h('p',{class:'meta'},'Aceite em '+brDate(a.aceiteEm)),
-      h('p',{class:'body'},'O contrato de serviço é emitido pelo profissional e enviado a você para assinatura. Para desistir do início ou da continuidade do acompanhamento, informe pelos canais oficiais (e-mail).')));
+      h('p',{class:'body'},'O contrato de serviço é emitido pelo profissional e enviado a você para assinatura. Para desistir do início ou da continuidade do acompanhamento, informe pelos canais oficiais (e-mail). Contrato e cobrança: financeiro@emotiss.com.br.')));
   });
   else kids.push(empty('Nenhum aceite ainda','O aceite é registrado quando você agenda uma sessão.'));
   P.cList.replaceChildren.apply(P.cList,kids);
@@ -4993,7 +4993,7 @@ function cobrancaPCard(c){
 function buildPPagamentos(){
   var el=h('section',{class:'stack',role:'tabpanel'});
   P.cbTiles=h('div',{class:'tiles'});P.cbAberto=h('div',{class:'list cb-list'});P.cbHistSum=foldSum('clock','Histórico',null);P.cbHist=h('div',{class:'list'});
-  el.append(h('div',{class:'nt-head'},h('h2',{},'Pagamentos'),h('p',{class:'meta'},'Pague por Pix e envie o comprovante. Só depois do comprovante enviado e confirmado pela clínica o pagamento conta como pago.')),
+  el.append(h('div',{class:'nt-head'},h('h2',{},'Pagamentos'),h('p',{class:'meta'},'Pague por Pix e envie o comprovante. Só depois do comprovante enviado e confirmado pela clínica o pagamento conta como pago. Dúvidas financeiras: ',h('a',{href:'mailto:financeiro@emotiss.com.br'},'financeiro@emotiss.com.br'),'.')),
     P.cbTiles,P.cbAberto,h('details',{class:'card fold'},P.cbHistSum,P.cbHist));
   return el;
 }
