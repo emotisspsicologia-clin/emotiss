@@ -2595,23 +2595,53 @@ function buildGate(){
         ocupado(false);
       }
     }
-    function montarGoogle(){
-      if(!(window.google&&google.accounts&&google.accounts.id)) return false;
-      google.accounts.id.initialize({
-        client_id:'960084497036-b32prlu3ge009rctjeq94hhn06t6d0ln.apps.googleusercontent.com',
-        callback:entrarComGoogle,
-        auto_select:false,ux_mode:'popup',context:'signin'
+    var FB_CFG={apiKey:'AIzaSyCKeV_r47AlP2IMAZ760c9aLn0bSQBhypg',authDomain:'central-emotiss.firebaseapp.com',projectId:'central-emotiss',appId:'1:960084497036:web:3222ff23ff842823ace1a9'};
+    function tokenFirebase_(){
+      return new Promise(function(resolve,reject){
+        if(!(window.firebase&&firebase.auth)){reject(new Error('Firebase indisponível'));return}
+        try{
+          if(!firebase.apps.length) firebase.initializeApp(FB_CFG);
+          var prov=new firebase.auth.GoogleAuthProvider();
+          prov.setCustomParameters({prompt:'select_account'});
+          firebase.auth().signInWithPopup(prov).then(function(r){
+            var t=r&&r.credential&&r.credential.idToken;
+            if(!t) reject(new Error('Token do Google não recebido'));else resolve(t);
+          }).catch(reject);
+        }catch(e){reject(e)}
       });
-      gHost.innerHTML='';
-      google.accounts.id.renderButton(gHost,{theme:'outline',size:'large',text:'signin_with',shape:'pill',logo_alignment:'left',width:240,locale:'pt-BR'});
-      return true;
     }
-    gFallback.addEventListener('click',function(){
-      if(!montarGoogle()){
-        gMsg.textContent='Carregando login com Google...';gMsg.className='gx-msg';
+    function tokenGsi_(){
+      return new Promise(function(resolve,reject){
+        if(!(window.google&&google.accounts&&google.accounts.id)){reject(new Error('Google indisponível'));return}
+        try{
+          google.accounts.id.initialize({
+            client_id:'960084497036-b32prlu3ge009rctjeq94hhn06t6d0ln.apps.googleusercontent.com',
+            callback:function(resp){resp&&resp.credential?resolve(resp.credential):reject(new Error('Token do Google não recebido'))},
+            auto_select:false,ux_mode:'popup',context:'signin'
+          });
+          var box=document.createElement('div');
+          box.style.cssText='position:fixed;left:-9999px;top:0;width:240px;height:44px';
+          document.body.appendChild(box);
+          google.accounts.id.renderButton(box,{type:'standard',size:'large',width:240});
+          var b=box.querySelector('[role=button]');
+          if(!b){box.remove();reject(new Error('Botão do Google não abriu'));return}
+          b.click();
+          setTimeout(function(){box.remove()},60000);
+        }catch(e){reject(e)}
+      });
+    }
+    gFallback.addEventListener('click',async function(){
+      if(G.busy)return;
+      gMsg.textContent='Abrindo o Google...';gMsg.className='gx-msg';
+      try{
+        var tk=(window.firebase&&firebase.auth)?await tokenFirebase_():await tokenGsi_();
+        await entrarComGoogle({credential:tk});
+      }catch(e){
+        var m=String((e&&e.message)||'');
+        gMsg.textContent=(m.indexOf('popup-closed')>=0||m.indexOf('canceled')>=0)?'Login com Google cancelado.':('Não foi possível abrir o Google: '+m);
+        gMsg.className='gx-msg err';
       }
     });
-    if(!montarGoogle()){var gTent=0;var gIv=setInterval(function(){gTent++;if(montarGoogle()||gTent>30)clearInterval(gIv)},300)}
     function chip(k,t){return h('span',{class:'gx-chip'},gi(k,15,null,2.2),t)}
     function item(k,t,d){return h('li',{},h('span',{class:'ic'},gi(k,22)),h('span',{class:'tx'},h('b',{},t),h('span',{class:'t'},d)))}
     return {
@@ -6785,6 +6815,8 @@ Object.keys(PANELS).forEach(function(k){if(k!=='gate')PANELS[k].hidden=true;main
 retomarSessao();
 })();
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </body>
 </html>
