@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com https://www.googleapis.com https://oauth2.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://accounts.google.com https://*.firebaseapp.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <base target="_top">
@@ -831,16 +831,15 @@ body.gx-on .top{display:none!important}
 .gx-btn{min-height:52px;border-radius:var(--r-pill);border:0;background:var(--c-cream);color:var(--c-ink);font:700 16px var(--font-body);cursor:pointer;padding:0 22px;box-shadow:0 6px 16px color-mix(in srgb,var(--x000000) 33%,transparent);transition:transform .15s,box-shadow .15s}
 .gx-btn:hover{transform:translateY(-1px);box-shadow:0 9px 20px color-mix(in srgb,var(--x000000) 40%,transparent)}
 .gx-btn[disabled]{opacity:.6;cursor:default;transform:none}
-.gx-google{display:flex;flex-direction:column;gap:10px;padding-top:2px}
-.gx-google-lbl{font-size:13px;font-weight:600;color:var(--xcdc5b6);text-align:center}
-.gx-google-host{display:flex;justify-content:center;min-height:52px}
-.gx-google-host>div{max-width:100%}
-.gx-gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;border-radius:var(--r-pill);border:1px solid color-mix(in srgb,var(--c-cream) 32%,transparent);background:var(--c-cream);color:#1f1f1f;font:700 15px var(--font-body);cursor:pointer;padding:0 20px}
-.gx-gbtn:hover{filter:brightness(.96)}
-.gx-gbtn svg{width:20px;height:20px;flex:none}
 .gx-link{appearance:none;background:none;border:0;padding:0;font:700 14px var(--font-body);color:var(--gold);cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .gx-link:hover{text-decoration:underline}
 .gx-link[disabled]{opacity:.5;cursor:default;text-decoration:none}
+/* Google e opções secundárias */
+.gx-google{min-height:44px;display:flex;justify-content:center;align-items:center;color-scheme:light}
+.gx-gwait{font-size:13px;line-height:1.45;text-align:center;color:var(--xcdc5b6)}
+.gx-ou{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--xcdc5b6)}
+.gx-ou::before,.gx-ou::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--c-cream) 18%,transparent)}
+.gx-card .gx-btn.sec{background:transparent;color:var(--c-cream);border:1px solid color-mix(in srgb,var(--c-cream) 40%,transparent);box-shadow:none}
 .gx-div{height:1px;background:color-mix(in srgb,var(--c-cream) 13%,transparent)}
 .gx-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--xcdc5b6)}
 .gx-row.sp{justify-content:space-between;gap:10px}
@@ -2553,29 +2552,69 @@ function buildGate(){
     h('a',{href:'https://outlook.live.com',target:'_blank',rel:'noopener noreferrer'},'Abrir Outlook'))}
   function nota(kids,ic){return h('div',{class:'gx-note'},gi(ic||'info',18),h('span',{},kids))}
 
+  /* ---------- Google (acesso principal) ---------- */
+  var GOOGLE_CLIENT_ID='960084497036-b32prlu3ge009rctjeq94hhn06t6d0ln.apps.googleusercontent.com';
+  var gsiPronto=null, gsiAlvo=null;
+  function carregarGoogle(){
+    if(gsiPronto)return gsiPronto;
+    gsiPronto=new Promise(function(ok,falhou){
+      var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+      var t=setTimeout(function(){falhou(new Error('tempo esgotado'))},10000);
+      sc.onload=function(){clearTimeout(t);try{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:entrarComGoogle,ux_mode:'popup'});ok()}catch(e){falhou(e)}};
+      sc.onerror=function(){clearTimeout(t);falhou(new Error('bloqueado'))};
+      document.head.appendChild(sc);
+    });
+    gsiPronto.catch(function(){gsiPronto=null}); // permite tentar de novo na próxima tela
+    return gsiPronto;
+  }
+  function blocoGoogle(lembrarBox){
+    var alvo=h('div',{class:'gx-google'},h('span',{class:'gx-gwait'},'Carregando o botão do Google…'));
+    gsiAlvo={el:alvo,lembrar:lembrarBox};
+    carregarGoogle().then(function(){
+      if(!alvo.isConnected)return;
+      var w=Math.max(220,Math.min(400,alvo.clientWidth||320));
+      alvo.textContent='';
+      google.accounts.id.renderButton(alvo,{type:'standard',theme:'outline',size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:w,locale:'pt-BR'});
+    }).catch(function(){
+      alvo.textContent='';
+      alvo.appendChild(h('span',{class:'gx-gwait'},'O botão do Google não carregou. Entre pelo e-mail abaixo ou recarregue a página.'));
+    });
+    // navegadores internos de aplicativos são recusados pelo Google
+    if(/Instagram|FBAN|FBAV|Line\/|; wv\)/.test(navigator.userAgent))
+      return h('div',{},alvo,h('p',{class:'gx-gwait'},'Para usar o Google, abra esta página no Chrome ou no Safari.'));
+    return alvo;
+  }
+  async function entrarComGoogle(resposta){
+    if(G.busy||!resposta||!resposta.credential)return;
+    if(gsiAlvo&&gsiAlvo.lembrar)G.lembrar=gsiAlvo.lembrar.checked;
+    ocupado(true);dizer('Entrando com o Google…');
+    try{
+      var r=await api('loginGooglePaciente',resposta.credential,G.lembrar);
+      if(r&&r.cadastrar){ // conta Google ainda sem cadastro
+        G.id=r.email||'';G.nomeGoogle=r.nome||'';mostrar('cadastro',true);
+        dizer('Não encontramos cadastro com este e-mail. Complete os dados abaixo.');return;
+      }
+      if(!r||!r.token)throw new Error('O servidor não devolveu o acesso. Entre pelo e-mail.');
+      G.id=r.email||r.codigo;
+      await concluir(r);
+    }catch(e){
+      S.modo=null;
+      dizer(/Operação não permitida/.test(e.message)?'O login com Google ainda não foi ativado no servidor. Entre pelo e-mail.':e.message,true);
+    }finally{ocupado(false)}
+  }
+  function ou(t){return h('div',{class:'gx-ou'},h('span',{},t))}
+
   /* ---------- 1) entrada ---------- */
   function vEntrada(){
     var inp=h('input',{id:'gx-id',type:'text',inputmode:'email',autocomplete:'username',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:'voce@exemplo.com',required:true,value:G.id});
     var lem=checkLembrar('Manter conectado neste aparelho por 30 dias. Não use em computadores compartilhados.');
     R.msg=h('p',{class:'gx-msg',role:'status','aria-live':'polite'});
-    R.btn=h('button',{type:'submit',class:'gx-btn'},'Receber código por e-mail');R.foco=inp;
-    var gMsg=h('p',{class:'gx-msg',role:'status','aria-live':'polite'});
-    var gHost=h('div',{class:'gx-google-host'});
-    var gLogo=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    gLogo.setAttribute('viewBox','0 0 48 48');gLogo.setAttribute('aria-hidden','true');
-    gLogo.innerHTML='<path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.5z"/>';
-    var gFallback=h('button',{type:'button',class:'gx-gbtn'},gLogo,h('span',{},'Entrar com Google'));
-    gHost.appendChild(gFallback);
-    var gBlock=h('div',{class:'gx-google'},
-      h('div',{class:'gx-div'}),
-      h('div',{class:'gx-google-lbl'},'Ou continuar com'),
-      gHost,gMsg);
+    R.btn=h('button',{type:'submit',class:'gx-btn sec'},'Receber código por e-mail');R.foco=null;
     var f=h('form',{class:'gx-card'},
-      h('div',{class:'gx-sec'},h('h2',{},'Entrar'),h('p',{},'Vamos enviar um código de confirmação e um botão de acesso direto para o seu e-mail.')),
+      h('div',{class:'gx-sec'},h('h2',{},'Entrar'),h('p',{},'Use sua conta Google, sem senha nova e sem esperar código.')),
+      blocoGoogle(lem.box),lem.el,R.msg,ou('ou entre por e-mail'),
       h('div',{class:'gx-fld'},h('label',{for:'gx-id'},'E-mail ou código do paciente'),inp),
-      lem.el,R.msg,R.btn,
-      gBlock,
-      h('div',{class:'gx-div'}),
+      R.btn,h('div',{class:'gx-div'}),
       h('div',{class:'gx-row sp'},h('span',{},'Primeira vez aqui?'),linkBtn('Criar cadastro',function(){G.id=inp.value.trim();mostrar('cadastro',true)},'pill')),
       lgpd('in','Seus dados são protegidos e tratados conforme a LGPD. Seu acesso é só seu.'));
     f.addEventListener('submit',function(ev){
@@ -2583,70 +2622,11 @@ function buildGate(){
       if(!G.id){dizer('Informe seu e-mail ou código do paciente.',true);inp.focus();return}
       pedirCodigo(false);
     });
-    async function entrarComGoogle(resp){
-      if(!resp||!resp.credential){gMsg.textContent='Não foi possível entrar com Google.';gMsg.className='gx-msg err';return}
-      gMsg.textContent='Entrando...';gMsg.className='gx-msg';ocupado(true);
-      try{
-        G.lembrar=lem.box.checked;
-        var r=await api('loginGooglePaciente',resp.credential,G.lembrar);
-        await concluir(r);
-      }catch(e){
-        S.modo=null;gMsg.textContent=(e&&e.message)||'Erro ao entrar com Google.';gMsg.className='gx-msg err';
-        ocupado(false);
-      }
-    }
-    var FB_CFG={apiKey:'AIzaSyCKeV_r47AlP2IMAZ760c9aLn0bSQBhypg',authDomain:'central-emotiss.firebaseapp.com',projectId:'central-emotiss',appId:'1:960084497036:web:3222ff23ff842823ace1a9'};
-    function tokenFirebase_(){
-      return new Promise(function(resolve,reject){
-        if(!(window.firebase&&firebase.auth)){reject(new Error('Firebase indisponível'));return}
-        try{
-          if(!firebase.apps.length) firebase.initializeApp(FB_CFG);
-          var prov=new firebase.auth.GoogleAuthProvider();
-          prov.setCustomParameters({prompt:'select_account'});
-          firebase.auth().signInWithPopup(prov).then(function(r){
-            var t=r&&r.credential&&r.credential.idToken;
-            if(!t) reject(new Error('Token do Google não recebido'));else resolve(t);
-          }).catch(reject);
-        }catch(e){reject(e)}
-      });
-    }
-    function tokenGsi_(){
-      return new Promise(function(resolve,reject){
-        if(!(window.google&&google.accounts&&google.accounts.id)){reject(new Error('Google indisponível'));return}
-        try{
-          google.accounts.id.initialize({
-            client_id:'960084497036-b32prlu3ge009rctjeq94hhn06t6d0ln.apps.googleusercontent.com',
-            callback:function(resp){resp&&resp.credential?resolve(resp.credential):reject(new Error('Token do Google não recebido'))},
-            auto_select:false,ux_mode:'popup',context:'signin'
-          });
-          var box=document.createElement('div');
-          box.style.cssText='position:fixed;left:-9999px;top:0;width:240px;height:44px';
-          document.body.appendChild(box);
-          google.accounts.id.renderButton(box,{type:'standard',size:'large',width:240});
-          var b=box.querySelector('[role=button]');
-          if(!b){box.remove();reject(new Error('Botão do Google não abriu'));return}
-          b.click();
-          setTimeout(function(){box.remove()},60000);
-        }catch(e){reject(e)}
-      });
-    }
-    gFallback.addEventListener('click',async function(){
-      if(G.busy)return;
-      gMsg.textContent='Abrindo o Google...';gMsg.className='gx-msg';
-      try{
-        var tk=(window.firebase&&firebase.auth)?await tokenFirebase_():await tokenGsi_();
-        await entrarComGoogle({credential:tk});
-      }catch(e){
-        var m=String((e&&e.message)||'');
-        gMsg.textContent=(m.indexOf('popup-closed')>=0||m.indexOf('canceled')>=0)?'Login com Google cancelado.':('Não foi possível abrir o Google: '+m);
-        gMsg.className='gx-msg err';
-      }
-    });
     function chip(k,t){return h('span',{class:'gx-chip'},gi(k,15,null,2.2),t)}
     function item(k,t,d){return h('li',{},h('span',{class:'ic'},gi(k,22)),h('span',{class:'tx'},h('b',{},t),h('span',{class:'t'},d)))}
     return {
       left:[hero({eye:'Área do paciente',titulo:'Agende suas sessões e acompanhe tudo em um só lugar.',
-          texto:h('p',{class:'gx-desk'},'Entre com o seu e-mail. Sem senha para criar nem para decorar: enviamos um código e um botão de acesso direto.')}),
+          texto:h('p',{class:'gx-desk'},'Entre com a sua conta Google. Se preferir, também enviamos um código de acesso para o seu e-mail.')}),
         h('div',{class:'gx-chips'},chip('cal','Agendar'),chip('doc','Documentos'),chip('pix','Pagamentos')),
         h('ul',{class:'gx-feat'},
           item('cal','Agende pelo celular','Escolha entre os horários livres, sem trocar mensagens.'),
@@ -2660,15 +2640,15 @@ function buildGate(){
   function vVolta(){
     var lem=checkLembrar('Manter conectado neste aparelho por 30 dias.');
     R.msg=h('p',{class:'gx-msg',role:'status','aria-live':'polite'});
-    R.btn=h('button',{type:'button',class:'gx-btn'},'Enviar código para o meu e-mail');R.foco=R.btn;
+    R.btn=h('button',{type:'button',class:'gx-btn sec'},'Enviar código para o meu e-mail');R.foco=null;
     R.btn.addEventListener('click',function(){G.lembrar=lem.box.checked;pedirCodigo(false)});
     var naoSou=linkBtn('Não sou '+G.nome,function(){esquecer();G.id='';G.nome='';G.mail='';G.lembrar=false;mostrar('entrada',true)});
     var card=h('section',{class:'gx-card'},
       h('div',{class:'gx-who'},h('span',{class:'gx-av','aria-hidden':'true'},G.nome.charAt(0).toUpperCase()),
         h('div',{},h('b',{},G.nome),G.mail?h('span',{},G.mail):null)),
-      lem.el,R.msg,R.btn,naoSou);
+      blocoGoogle(lem.box),lem.el,R.msg,ou('ou'),R.btn,naoSou);
     return {
-      left:[hero({eye:'Área do paciente',titulo:'Olá de volta, '+G.nome+'!',texto:h('p',{},'Que bom ver você por aqui. Para entrar, é só pedir o código de confirmação.')})],
+      left:[hero({eye:'Área do paciente',titulo:'Olá de volta, '+G.nome+'!',texto:h('p',{},'Que bom ver você por aqui. Entre com o Google ou peça um código por e-mail.')})],
       right:[card,nota(['No e-mail você terá um botão ',h('b',{},'Entrar agora'),'. Tocando nele, você entra direto, sem digitar nada.'],'mail')]
     };
   }
@@ -2725,7 +2705,7 @@ function buildGate(){
 
   /* ---------- cadastro (primeiro acesso) ---------- */
   function vCadastro(){
-    var cn=h('input',{id:'gx-nome',type:'text',required:true,autocomplete:'name',placeholder:'Nome completo'});
+    var cn=h('input',{id:'gx-nome',type:'text',required:true,autocomplete:'name',placeholder:'Nome completo',value:G.nomeGoogle||''});
     var ce=h('input',{id:'gx-email',type:'email',required:true,autocomplete:'email',autocapitalize:'off',placeholder:'voce@exemplo.com',value:G.id.indexOf('@')>0?G.id:''});
     var ct=h('input',{id:'gx-tel',type:'tel',autocomplete:'tel',placeholder:'(31) 90000-0000'});
     var cc=h('input',{type:'checkbox'});
@@ -2898,6 +2878,7 @@ async function retomarSessao(){
   finally{esqueleto(false)}
 }
 function sair(msg){
+  try{google.accounts.id.disableAutoSelect()}catch(e){}
   sesLimpar();S.longo=false;
   ckFechar();novoFechar();S.alertaVisto=false;S.pacAberto=null;S.prev=null;S.ultSub={};S.hjOutra='';S.hjFiltro='tudo';if(P.fab)P.fab.hidden=true;setTimeout(atualizaFabX,0);document.title='SiAGE | Sistema de Agendamento e Gestão Emotiss';
   clearInterval(S.timer);if(P.fxReset)P.fxReset();S.modo=null;S.token='';S.ptoken='';S.d={config:S.d.config,pacientes:[],agenda:[],materiais:[],mensagens:[],disponibilidade:[],contratos:[],fichas:[],ficha:null,perfil:null};
@@ -6815,8 +6796,5 @@ Object.keys(PANELS).forEach(function(k){if(k!=='gate')PANELS[k].hidden=true;main
 retomarSessao();
 })();
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 </body>
 </html>
