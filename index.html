@@ -851,6 +851,7 @@ body.gx-on .top{display:none!important}
 .gx-lgpd .gx-i{margin-top:1px;color:var(--gold)}
 .gx-lgpd.out{display:none;color:var(--muted);font-size:12px}
 .gx-lgpd.out .gx-i{color:var(--muted)}
+.gx-lgpd.out.fixo.fixo{display:flex;justify-content:center}
 .gx-hint{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--xa59d8d)}
 .gx-hint .gx-i{color:var(--gold)}
 
@@ -2607,16 +2608,15 @@ function buildGate(){
   /* ---------- 1) entrada ---------- */
   function vEntrada(){
     var inp=h('input',{id:'gx-id',type:'text',inputmode:'email',autocomplete:'username',autocapitalize:'off',autocorrect:'off',spellcheck:'false',placeholder:'voce@exemplo.com',required:true,value:G.id});
-    var lem=checkLembrar('Manter conectado neste aparelho por 30 dias. Não use em computadores compartilhados.');
+    var lem=checkLembrar('Manter conectado por 30 dias (só no seu aparelho).');
     R.msg=h('p',{class:'gx-msg',role:'status','aria-live':'polite'});
     R.btn=h('button',{type:'submit',class:'gx-btn sec'},'Receber código por e-mail');R.foco=null;
     var f=h('form',{class:'gx-card'},
-      h('div',{class:'gx-sec'},h('h2',{},'Entrar'),h('p',{},'Use sua conta Google, sem senha nova e sem esperar código.')),
-      blocoGoogle(lem.box),lem.el,R.msg,ou('ou entre por e-mail'),
+      h('h2',{},'Entrar'),
+      blocoGoogle(lem.box),ou('ou'),
       h('div',{class:'gx-fld'},h('label',{for:'gx-id'},'E-mail ou código do paciente'),inp),
-      R.btn,h('div',{class:'gx-div'}),
-      h('div',{class:'gx-row sp'},h('span',{},'Primeira vez aqui?'),linkBtn('Criar cadastro',function(){G.id=inp.value.trim();mostrar('cadastro',true)},'pill')),
-      lgpd('in','Seus dados são protegidos e tratados conforme a LGPD. Seu acesso é só seu.'));
+      R.btn,lem.el,R.msg,
+      h('div',{class:'gx-row'},h('span',{},'Primeira vez aqui?'),linkBtn('Criar cadastro',function(){G.id=inp.value.trim();mostrar('cadastro',true)})));
     f.addEventListener('submit',function(ev){
       ev.preventDefault();G.id=inp.value.trim();G.lembrar=lem.box.checked;
       if(!G.id){dizer('Informe seu e-mail ou código do paciente.',true);inp.focus();return}
@@ -2632,7 +2632,7 @@ function buildGate(){
           item('cal','Agende pelo celular','Escolha entre os horários livres, sem trocar mensagens.'),
           item('doc','Documentos e contratos','Receba, assine e devolva sem sair do painel.'),
           item('pix','Pagamentos por Pix','Veja as cobranças e envie o comprovante.'))],
-      right:[f,lgpd('out','Seus dados são protegidos e tratados conforme a LGPD.')]
+      right:[f,lgpd('out fixo','Seus dados são protegidos e tratados conforme a LGPD.')]
     };
   }
 
